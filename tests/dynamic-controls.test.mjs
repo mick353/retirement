@@ -178,7 +178,8 @@ test("active return drives Command Centre frontier outputs", () => {
   assert.match(dashboard, /FrontierCurve rail=\{rail\}[^>]*realReturn=\{realReturn\}/);
   assert.match(dashboard, /Estate · active \{pct\(realReturn, 1\)\}/);
   assert.match(dashboard, /FrontierCurve[^]*targetAge/);
-  assert.match(dashboard, /ledgerEndingAtAge\(rail, candidateSpend, realReturn, targetAge, taxYear\)/);
+  assert.match(dashboard, /operationalLedger\(rail, candidateSpend, realReturn, taxYear\)\.slice\(1, targetAge - 60 \+ 1\)/);
+  assert.match(dashboard, /projection\.find\(row => row\.shortfall >= FUNDING_TOLERANCE\)/);
   assert.doesNotMatch(dashboard, /Interactive spending and age-75 estate frontier/);
 });
 
@@ -242,7 +243,9 @@ test("V23 Plan controls use one accessible collapsible summary on desktop and mo
   assert.match(v23, /function setPlanControlsExpanded\(expanded/);
   assert.match(v23, /function togglePlanControls/);
   assert.match(v23, /togglePlanControls\(\{scroll:true\}\)/);
-  assert.match(v23, /exact\.addEventListener\("input",commitExact\)/);
+  assert.match(v23, /exact\.addEventListener\("change",commitExact\)/);
+  assert.match(v23, /event.key==="Enter"\)exact\.blur\(\)/);
+  assert.match(v23, /!exact\.checkValidity\(\)/);
   assert.match(v23, /window\.syncV23PrecisionControls\?\.\(\);/);
   assert.match(v23, /button class="rm"[^>]*aria-label="Remove band from age/);
   assert.doesNotMatch(v23, /body\.v23-mobile-compact \.control-bar\{display:none\}/);

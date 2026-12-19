@@ -5,6 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium, devices, webkit } from "playwright";
+import { verifyV2316 } from "./verify-v2316.mjs";
 
 const { values: { artifact = "pages", url, "mobile-engine": mobileEngine } } = parseArgs({
   options: { artifact: { type: "string" }, url: { type: "string" }, "mobile-engine": { type: "string" } },
@@ -1335,6 +1336,7 @@ try {
       await exerciseInvestmentGoalsAndExports(page, preview.base);
       await exerciseGuideHelp(page, preview.base);
       if (!mobileEngine && width === 1440) await exerciseSideMenu(page, preview.base);
+      await verifyV2316(page, preview.base);
       await exerciseAIContextPrivacy(page, preview.base);
       assert.deepEqual(errors, [], `Browser errors at ${width}px`);
       console.log(`Retirement browser journeys passed at ${width}px${mobileEngine ? ` (${mobileEngine} profile)` : ""} on ${preview.base.href}`);

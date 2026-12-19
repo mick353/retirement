@@ -2,6 +2,12 @@
 
 GitHub **Validate** runs TypeScript, the calculation and website checks, and the browser journeys on pull requests. **Deploy GitHub Pages** runs the checks against the artifact it will publish. The screenshot comparison remains a separate, manually dispatched workflow.
 
+## V23.16 acceptance
+
+The December review is covered by `tools/verify-v2316.mjs` in the browser suite. Use a disposable browser context for every run. Fixtures clear their own browser storage and use synthetic records. They cover reset and recovery, legacy clears, validation, histogram membership, a small funding miss, early retirement, health timing, Frontier previews, Compare links, pension-only Risk, essentials, bank drafts and redacted sharing, and 320/340px Annual Review. Run on both artifacts. Check the preview totals against the canonical ledger and trace, including $414,055 unpaid at 75 under the $160,000 prudent 70/30 reserve case.
+
+The migration guard preserves the old ledger fixture. For rows above the old salary cap it checks both converters against a separate closed-form top-bracket inverse before comparing all other fields. The budget comparison checks the 600 Risk paths at both checkpoints and independently recounts preview shortfalls from annual rows.
+
 ## Local checks
 
 Run `npm ci` in the relevant checkout. Install the pinned Chromium once for each browser-tool version:

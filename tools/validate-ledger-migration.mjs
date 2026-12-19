@@ -27,14 +27,34 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
   const json = (value) => JSON.parse(JSON.stringify(value));
   let cases = 0;
   let correctedRows = 0;
+  // The frozen converters clipped top-bracket income. Test the exact inverse
+  // independently and retain strict comparison for every other field.
+  const inverse = (net, year) => 500000 + (net - (year === "2026-27" ? 299130 : 299398)) / .53;
+  const verifyRows = (actual, expected, year, message) => {
+    const rows = json(actual);
+    rows.forEach((row,i) => {
+      const gross = inverse(expected[i].netIncome, year);
+      if (gross <= 500000) return;
+      assert.equal(expected[i].grossEquivalent, 500000);
+      assert.ok(Math.abs(row.grossEquivalent - gross) < 1e-6, message + " uncapped salary");
+      row.grossEquivalent = 500000;
+    });
+    assert.deepEqual(rows, json(expected), message);
+  };
+  for (const year of ["2026-27", "2027-28"]) {
+    for (const net of [300000, 650000]) {
+      assert.ok(Math.abs(dashboard.grossForNet(net, year) - inverse(net, year)) < 1e-6);
+      assert.ok(Math.abs(vm.runInContext('grossForNet('+net+',"'+year+'")', currentAtlas) - inverse(net, year)) < 1e-6);
+    }
+  }
   for (const rail of rails) for (const spend of [0,76000,90000,110000,167104,300000]) {
     for (const rate of [0,.02,.05,.065,.075]) for (const taxYear of ["2026-27","2027-28"]) {
       const expected = oldDashboard.operationalLedger(rail,spend,rate,taxYear);
       const actual = dashboard.operationalLedger(rail,spend,rate,taxYear);
-      assert.deepEqual(json(actual),json(expected), "Command Centre full-row parity");
+      verifyRows(actual,expected,taxYear, "Command Centre full-row parity");
       vm.runInContext("state.taxYear="+JSON.stringify(taxYear),oldAtlas);
       vm.runInContext("state.taxYear="+JSON.stringify(taxYear),currentAtlas);
-      assert.deepEqual(json(currentAtlas.ledger(rail,spend,rate)),json(oldAtlas.ledger(rail,spend,rate)), "Atlas full-row parity");
+      verifyRows(currentAtlas.ledger(rail,spend,rate),oldAtlas.ledger(rail,spend,rate),taxYear, "Atlas full-row parity");
       const input={...rail,spend,realReturn:rate};
       const engineRows=core.calculateFlatRetirementLedger(input);
       assert.deepEqual(json(browserEngine.calculateFlatRetirementLedger(input)),json(engineRows),"Browser/source engine parity");
@@ -73,7 +93,7 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
           grossEquivalent: oldDashboard.grossForNet(netIncome, taxYear),
         };
       });
-      assert.deepEqual(json(dashboard.operationalLedger(rail, spend, .05, taxYear, sequence)), json(expected), "Volatile rows match the frozen ledger except for corrected withdrawal cash flow");
+      verifyRows(dashboard.operationalLedger(rail, spend, .05, taxYear, sequence), expected, taxYear, "Volatile rows match the frozen ledger except for corrected withdrawal cash flow");
       const input = { ...rail, spend, realReturn: .05, annualReturns: sequence };
       const engineRows = core.calculateFlatRetirementLedger(input);
       assert.deepEqual(json(browserEngine.calculateFlatRetirementLedger(input)), json(engineRows), "Browser/source engine parity for sampled returns");
@@ -97,6 +117,18 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
   assert.deepEqual(json(audit.funding[15]), {
     capital: 427, lifestyle: 11, lifestyleAndCapital: 11, essentials: 16, essentialsAndCapital: 16,
   }, "Capital and funded-budget outcomes are counted on the same 600 paths");
+  const paths = Array.from({length:600}, (_, i) => dashboard.commandMarketPath(auditRail,.05,.12,20260814,i));
+  const plan = {...auditRail, realReturn:.05, spend:160000};
+  const [early, late] = core.compareFlatBudgets(plan,170000,[75,85],500000,paths);
+  for (const {current,preview} of [early,late]) {
+    const match = audit.funding[current.age - 60];
+    assert.equal(current.fundedPaths,match.lifestyle);
+    assert.equal(current.jointPaths,match.lifestyleAndCapital);
+    assert.equal(preview.fundedPaths,paths.filter(path => dashboard.operationalLedger(auditRail,170000,.05,"2026-27",path)
+      .slice(1,current.age - 59).every(row => row.shortfall < .005)).length);
+  }
+  assert.deepEqual([early.current,early.preview].map(x=>[x.years,Math.round(x.capital),Math.round(x.funded),Math.round(x.unpaid),x.first]),
+    [[15,717616,1985945,414055,69],[15,717616,1968596,581404,68]]);
   assert.equal(audit.funding[25].capital, 518);
   assert.equal(audit.funding[25].lifestyleAndCapital, 0);
   assert.equal(audit.misses.budget.findLast(group => group.age <= 75).cumulative, 589);

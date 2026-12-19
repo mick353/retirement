@@ -1,13 +1,32 @@
 ROBINSON RETIREMENT MODEL REFERENCE
 Static, crawler-readable documentation
-Source reconciliation: 9 September 2026. Guide review: 27 November 2026.
-Canonical retirement-engine version 2026-11-27.1. Detailed workbench V23.15.
+Source reconciliation: 9 September 2026. Guide review: 20 December 2026.
+Canonical retirement-engine version 2026-12-20.1. Detailed workbench V23.16.
 
 PUBLIC INTERFACES
 - Interactive Command Centre: ./
 - Visual explorer (formerly Atlas), inside Scenario: ./?section=scenario&tool=explore
 - Full V23 workbench: ./deep-model.html
 - HTML model reference: ./model-reference.html
+
+CHECK A RESULT BEFORE ACTING
+Read the whole result. On Overview, Compare and Frontier, read the amount requested, how much was actually paid, the first missed spending year and investments left together. Open Inspect to see the year. Age 75 means 15 spending years from 60. The opening birthday has no spending. The home is excluded. Compare can preview an example in V23 without first switching the active plan.
+
+Try a budget change. In Scenario → Frontier, try $5,000 or $10,000 more or less per year. Review both birthdays when a later check is selected. Apply changes the plan. Cancel leaves it alone. At 5% real growth, Rail B prudent 70/30 with Pool C kept invested, raising $160,000 to $170,000 moves the first gap from 68–69 to 67–68. By 75 the unpaid total rises from $414,055 to $581,404. Both leave about $717,616 invested. Spending more early leaves less earning returns, so even the total paid can fall.
+
+Compare like with like. Check the net pension and opening pools, spending years, one-offs and Pool C rule. Surface can use Pool C after Pool A. V23 can vary spending by age. Frontier and Risk compare the budget and investment goal on 600 matching paths. Compare uses 360 per example. The volume filter tracks Pool A alone. It starts with 1,500 paths on narrow screens or 6,000 on larger ones. An empty Pool A can go with a fully paid budget. Check the seed and run count before comparing simulations.
+
+Separate a choice from a shortage. If the budget is below essentials, preview what meeting essentials would cost. An unfunded amount means money requested but unpaid. Even one small missed payment matters if a rounded percentage looks like 100%. An average of funded spending uses only dollars paid across all spending years. The $2,908.56 fortnightly pay on 10 September 2026 is after payroll deductions. Household bills still come out of it.
+
+Read the V23 ranges. The histogram counts each result once. If the minimum is $1.5 million and the profile target is $1 million, the minimum is harder to reach. A $1.2 million result reaches the target alone. Equal thresholds share a boundary. The median is the middle of the actual results in that range. A dash means there were none. Cumulative counts overlap, so do not add them.
+
+Check the dates. Start a new band on a birthday from retirement through 94. Check the first spending year shown for older saved bands. Health costs before retirement sit outside the forecast. For ongoing care only the years inside the forecast count. Apply any pending calendar dates separately from calculating cash. The low point compares opening cash with every day-end balance. A deposit on day one can make opening cash the low point. The first negative day checks day-end cash only.
+
+Keep a private copy. Before a reset or import, save a full backup somewhere private. Browser recovery stays on that device and can be replaced. Reset V23 keeps saved scenarios, names, notes and review records. Check import previews for changed, added or removed payments, even on the same date. For sharing in Command Centre select Omit bank cash and payment dates and read the preview. Other financial figures remain visible.
+
+Allow for a loss. With $100,000 in Pool A and a 30% loss, only $70,000 is available. With $100,000 net pension and a $200,000 budget, $170,000 is paid and $30,000 is unfunded if Pool C stays invested and there is no Pool B.
+
+Check which 100% pension. At a $122,000 annual budget the 8.2 / 5 / 2.5 basis gives $143,104.26 net PSS and $21,104.26 surplus. The prudent 6 / 5 / 3 basis gives $135,575.70 net PSS and $13,575.70 surplus. These are annual model figures before other events. The flat model invests the surplus in Pool C. A gross salary equivalent is a separate comparison, which can exceed $500,000.
 
 PURPOSE AND BOUNDARIES
 This document describes the source inputs, formulas, scenario engines, controls and provenance used by the three public interfaces. It contains no JavaScript and is intended for people, accessibility tools, search engines and AI retrieval.
@@ -31,7 +50,7 @@ DECISION AND REVIEW
 - In V23 Compare alternatives or Command Centre Risk, use When spending first falls short to see each history's first missed year for the full budget or essentials. The typical gap is the median unpaid amount in the first missed year. Inspect one path to see its pension and withdrawals.
 - Inspect the first missed year to trace what the pension and each pool paid. The Brief print pack includes the investment goal and plan ID. Export settings previews a plan-only file with active inputs, including any manual figures. Download a full backup to also keep notes, saved comparisons and review records. Either file can be imported into the same workspace on the other host.
 - The Scenario Lab payment calendar separates planned living costs, estimated PSS payments and the financial-year ABP minimum. Enter provider dates and balances when available. The calendar uses Schedule 7 as at 1 July 2026.
-- Cash until the first pension payments uses bank cash at retirement, entered dated payments and extra bills, and daily costs from the active annual budget. Read the lowest closing balance, its date and the first day that ends short of cash. Plan-only exports include entered cash and payment assumptions.
+- Cash until the first pension payments uses bank cash at retirement, entered dated payments and extra bills, and daily costs from the active annual budget. Read the lowest opening or closing balance, its date and the first day that ends short of cash. Standard plan exports include cash and payment assumptions unless omitted for sharing.
 - Preview data before sending in either AI panel. Saved reviews, personal notes and recent chat are independent choices and start off.
 - Risk and Monte Carlo use the same market histories at your target and optional later age. The joint result counts histories that meet the budget in every preceding spending year and reach the investment goal on the chosen birthday.
 - V23 can keep Pool C invested, use it after Pools A and B, or use only the amount above a reserve. With $320,000 available and $300,000 reserved, Pool C can pay up to $20,000 of a remaining gap. Market losses can take it below the reserve. Switch on one-off access to use the same cap for an extra expense.
@@ -88,7 +107,7 @@ TRANSFER BALANCE AND OPENING POOLS
 POST-RETIREMENT OPERATIONAL LEDGER
 mandatoryDraw = openingPoolA x ageBasedMinimumRate
 lifestyleGap = max(0, targetTotalSpending - netPssPension)
-actualDraw = min(openingPoolA, max(mandatoryDraw, lifestyleGap))
+actualDraw = min(openingPoolA, max(0, openingPoolA * (1 + realReturn)), max(mandatoryDraw, lifestyleGap))
 netIncomeAvailable = netPssPension + actualDraw
 fundedSpend = min(targetTotalSpending, netIncomeAvailable)
 shortfall = max(0, targetTotalSpending - netIncomeAvailable)
@@ -97,11 +116,11 @@ poolCDrag = openingPoolC x 0.0035
 closingPoolA = max(0, openingPoolA x (1 + realReturn) - actualDraw)
 closingPoolC = max(0, openingPoolC x (1 + realReturn) - poolCDrag + reinvestment)
 
-This treatment matters for 100% pension. At net spending targets of $90k, $100k, $110k or $130k, voluntary portfolio draw is $0 and the PSS surplus is respectively $53,104.26, $43,104.26, $33,104.26 or $13,104.26 a year before other events. The surplus is invested in Pool C; it is not silently classified as spending.
+This example uses the 8.2 / 5 / 2.5 basis for 100% pension. At net spending targets of $90k, $100k, $110k or $130k, voluntary portfolio draw is $0 and the PSS surplus is respectively $53,104.26, $43,104.26, $33,104.26 or $13,104.26 a year before other events. The surplus is invested in Pool C; it is not silently classified as spending.
 
 V23 has two spending contexts:
 1. A Command Centre shared target (including its visual explorer) is total net spending. V23 derives either the portfolio gap or the PSS surplus.
-2. Manual V23 age bands are gap-above-PSS controls. Editing a band clears the imported total target. Each band maps to its own lifestyle phase, and the display subdivides a phase whenever its funding routine changes.
+2. Manual V23 age bands can set a whole budget, extra above net PSS, a share of positive earnings or a share of the mandatory draw. Editing a band clears the imported total target. Each band maps to its own lifestyle phase, and the display subdivides a phase whenever its funding routine changes.
 
 V23 ADAPTIVE POLICY COMPARATOR
 The Guardrail spending page keeps advisory instructions as the default and offers an opt-in comparison with a closed-loop adaptive rule. Enter annual essential total spending explicitly; this is the amount the rule must not cut and is not automatically the PSS pension. At each year’s opening, the rule observes current investment capital, adjusts only desired spending above essentials, and sends the permitted total through the existing annual ledger. The changed closing balance informs the next year. Running a comparison does not alter the saved plan.

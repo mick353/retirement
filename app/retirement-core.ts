@@ -355,7 +355,7 @@ export function fundingMissTimeline(paths: PathFundingMisses[], kind: FundingMis
  * Pool B, one-off and policy-aware workbench ledger until that richer domain
  * can be migrated with its own parity contract.
  */
-export const RETIREMENT_ENGINE_VERSION = "2026-11-27.1";
+export const RETIREMENT_ENGINE_VERSION = "2026-12-20.1";
 export const TRANSFER_BALANCE_CAP = 2_100_000;
 export const TRANSFER_BALANCE_BUFFER = 5_000;
 export const HOSTPLUS_OPENING_ANCHOR = 317_447.66;
@@ -689,4 +689,43 @@ export function calculateFlatRetirementLedger(input: FlatRetirementLedgerInput):
     });
   }
   return rows;
+}
+
+/** Command Centre keeps the external reserve invested. Reuse Risk's histories for both budgets. */
+export type BudgetProjection = Pick<FlatRetirementLedgerInput, "poolA" | "poolC" | "netPension" | "spend" | "realReturn">;
+
+export function flatBudgetChecks(plan: BudgetProjection, ages: number[], annualReturns?: readonly number[]) {
+  const ledger = calculateFlatRetirementLedger({
+    poolA: plan.poolA, poolC: plan.poolC, netPension: plan.netPension, spend: plan.spend,
+    realReturn: plan.realReturn, annualReturns, endAge: Math.max(...ages),
+  });
+  const years = ledger.map(row => ({ age: row.age, planned: row.spend, funded: row.fundedSpend, capital: row.ending }));
+  return ages.map(age => {
+    const check = assessSpending(years, age, 0, null);
+    const detail = ledger.find(row => row.age === (check.firstBudgetMiss?.age ?? age))!;
+    return {
+      age, detail, years: check.years, planned: check.planned, funded: check.funded,
+      unpaid: Math.max(0, check.planned - check.funded), first: check.firstBudgetMiss?.age ?? null,
+      capital: check.capital!,
+    };
+  });
+}
+
+export function compareFlatBudgets(plan: BudgetProjection, draft: number, ages: number[], floor: number,
+  paths: readonly (readonly number[])[]) {
+  const alternatives = [plan, { ...plan, spend: commandCentreSpend(draft) }];
+  const results = alternatives.map(input => flatBudgetChecks(input, ages).map(check => ({
+    ...check, budget: input.spend, fundedPaths: 0, jointPaths: 0,
+  })));
+  for (const returns of paths) {
+    alternatives.forEach((input, side) => {
+      flatBudgetChecks(input, ages, returns).forEach(({ first, capital }, i) => {
+        if (first === null) {
+          results[side][i].fundedPaths++;
+          if (capital >= floor) results[side][i].jointPaths++;
+        }
+      });
+    });
+  }
+  return results[0].map((current, i) => ({ current, preview: results[1][i], runs: paths.length }));
 }

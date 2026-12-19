@@ -20,6 +20,12 @@ Command Centre uses a flat annual net-spending comparison. V23 keeps its separat
 5. Use the on-site Guide for the controls and examples. Export settings can share the active plan inputs or back up notes, saved comparisons and review records.
 6. Read the static model reference for source dates, calculation boundaries and tax assumptions. [Read the guide](https://mick353.github.io/retirement/model-reference.html#using-the-planner)
 
+## Checking a change in V23.16
+
+Start with the planned budget, the amount paid and the first year they differ. Inspect the year before interpreting the balance. In Scenario → Frontier, preview an annual change of $5,000 or $10,000 at both checkpoints, then apply it or cancel. Risk checks funding separately from a Pool A balance. Compare can open the example itself in V23.
+
+Keep full backups private. V23 reset preserves notes, scenario names, saved slots and review records. For Command Centre sharing, select **Omit bank cash and payment dates**, then inspect the plan-only preview. Review changed payments and the applied retirement date before importing.
+
 ## What is included
 
 - Integrated command centre with Rail A plus two selectable, source-backed Rail B provider bases

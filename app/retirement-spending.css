@@ -1,0 +1,45 @@
+.spending-summary, .spending-tradeoffs {
+  min-width: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.spending-summary {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+.spending-summary .spending-basis { margin: 0; font-size: .9rem; color: var(--muted); }
+.spending-basis b, .spending-summary .spending-check dd { color: var(--text); }
+.spending-check { padding-top: .8rem; }
+.spending-check + .spending-check { margin-top: .9rem; border-top: 1px solid var(--line); }
+.spending-miss { color: var(--danger); }
+.spending-paid { color: var(--green); }
+.spending-summary .spending-check dl { margin: .75rem 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.spending-summary .spending-check dt { color: var(--muted); font-size: .875rem; }
+.spending-summary .spending-check dd { font-size: 1.05rem; margin: 0; font-weight: 700; }
+.spending-tradeoffs details { margin-top: 1rem; }
+.spending-year-detail summary, .spending-tradeoffs summary { color: var(--blue); cursor: pointer; padding: .45rem 0; font-size: .95rem; font-weight: 700; }
+.spending-tradeoffs article { padding: .85rem; background: var(--panel-2); border-radius: 12px; margin: .8rem 0; }
+.spending-tradeoffs h4 { margin: 1rem 0 .4rem; font-size: 1.1rem; }
+.spending-tradeoffs article h4 { margin-top: 0; }
+.budget-choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.budget-choices button { min-height: 44px; font-size: .95rem; }
+.budget-choices button[aria-pressed=true] { color: var(--green); border-color: currentColor; }
+.budget-choices button:disabled { opacity: .45; cursor: default; }
+.budget-results > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .55rem 0; border-bottom: 1px solid var(--line); gap: .5rem; text-align: right; }
+.budget-results > div > :first-child { text-align: left; }
+.budget-results > div:first-child { color: var(--muted); }
+@container (max-width: 620px) {
+  .spending-summary .spending-check dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .budget-results > div { grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: left; }
+  .budget-results > div > :first-child, .budget-results > div > :last-child { grid-column: span 2; }
+  .budget-results > div:first-child > :first-child, .budget-results > div:first-child > :last-child { display: none; }
+  .budget-results > div > strong::before { content: "Change · "; font-weight: 400; color: var(--muted); }
+}
+@container (max-width: 245px) {
+  .spending-summary .spending-check dl { grid-template-columns: 1fr; }
+}

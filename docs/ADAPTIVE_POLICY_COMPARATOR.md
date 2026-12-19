@@ -8,6 +8,10 @@ Each annual row starts with the prior closing Pool A/B/C balances. The policy ch
 
 The default multipliers are the existing advisory zone values: 70%, 90%, 100%, 120% and 135%. The essential total budget is entered separately and is never multiplied. If essentials exceed desired spending, the comparison stops. V23's percentage-of-current-return spending rule is ex-post; adaptive comparison rejects it until a lagged rule is designed and validated.
 
+## Checking a gap
+
+If the spending instruction falls below essentials, inspect the affected years before changing it. The essentials preview shows a different spending instruction and requires an explicit choice to apply it. Unpaid spending measures a shortfall against the instruction itself. The common V23 verdict shows the active schedule. Use the comparator table for the two policies. Command Centre Frontier uses a separate set of 600 paths to compare two flat budgets.
+
 ## Comparison contract
 
 - **Same total lifestyle:** the selected election's desired total is carried across elections, including every dollar band and growth step. A larger PSS pension can create a surplus routed by the existing ledger.
