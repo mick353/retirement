@@ -42,11 +42,12 @@ assert.equal(engineAddress(v23Source), atlasEngine, "V23 and Atlas load the same
 assert.ok(serviceWorker.includes(`scopedUrl("${atlasEngine}")`), "Offline installs cache that shared engine");
 const reactStub = { useEffect: () => undefined, useMemo: (factory) => factory(), useRef: () => ({ current: null }), useState: (value) => [value, () => undefined] };
 const dashboard = runCommonJs(
-  compile(`${dashboardSource}\nmodule.exports = { RAILS, PSS_ELECTIONS, PSS_PRUDENT_ELECTIONS, PSS_ELECTION_ORDER, PSS_PROJECTION_BASES, VR_AGES, VR_AGE_FACTORS, normaliseProjectionBasis, normaliseElectionForBasis, railBForElection, definedBenefitAt60, vrScenarioPath, washOutcome, operationalLedger, monteCarloFan };`),
+  compile(`${dashboardSource}\nmodule.exports = { RAILS, PSS_ELECTIONS, PSS_PRUDENT_ELECTIONS, PSS_ELECTION_ORDER, PSS_PROJECTION_BASES, VR_AGES, VR_AGE_FACTORS, normaliseProjectionBasis, normaliseElectionForBasis, railBForElection, definedBenefitAt60, vrScenarioPath, washOutcome, operationalLedger, monteCarloFan, commandMarketPath, grossForNet };`),
   (name) => {
     if (name === "react") return reactStub;
     if (name === "react/jsx-runtime") return { Fragment: Symbol("Fragment"), jsx: () => null, jsxs: () => null };
     if (name === "./retirement-core") return core;
+    if (name === "./retirement-spending") return { SpendingSummary: () => null, SpendingTradeoffs: () => null };
     if (name === "./retirement-ai" || name === "./retirement-payment-calendar") return { default: () => null };
     throw new Error(`Unexpected dashboard dependency: ${name}`);
   },
@@ -566,7 +567,7 @@ assert.doesNotMatch(v23Source, /id="pss-basis-prudent" disabled/, "V23 prudent p
 assert.match(v23Source, /const LS_KEY="v23_4_state"/, "V23 uses the partial-basis state schema");
 assert.match(dashboardSource, /Frontier decision point/, "Command Centre exposes the selected Frontier age on mobile");
 assert.match(dashboardSource, /continues to age 95/, "Command Centre distinguishes target age from projection horizon");
-assert.match(dashboardSource, /const marginalScale = Math\.max\(1, \.\.\.marginalCost\)/, "Frontier marginal bars scale to late target ages without overflow");
+assert.match(dashboardSource, /<SpendingTradeoffs\b[^>]*spend=\{spend\}[^>]*targetAge=\{targetAge\}/, "Frontier evaluates changes from the actual budget and selected age");
 assert.match(dashboardSource, /scenario=\{currentScenario\} theme=\{theme\}/, "Integrated visual views receive the active scenario and theme");
 assert.match(dashboardSource, /V23 remains your age-band workbench/, "Integrated explorer distinguishes flat comparisons from V23 age bands");
 assert.match(dashboardSource, /Current choices now drive the VR illustration/, "VR page must disclose that the active source anchor drives the illustration");

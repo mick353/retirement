@@ -147,7 +147,8 @@
 
   function grossForNet(target, taxYear = state.taxYear) {
     let low = target;
-    let high = 500_000;
+    let high = Math.max(500_000, target);
+    while (salaryNet(high, taxYear) < target) high *= 2;
     for (let index = 0; index < 70; index += 1) {
       const midpoint = (low + high) / 2;
       if (salaryNet(midpoint, taxYear) < target) low = midpoint;

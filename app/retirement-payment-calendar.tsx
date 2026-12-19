@@ -43,6 +43,7 @@ function CashBridge({ inputs, annualBudget, onSave }: {
   onSave: (next?: CashBridgeSettings) => void;
 }) {
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
   const [events, setEvents] = useState(() => inputs.cashBridge?.events ?? []);
   const [showDaily, setShowDaily] = useState(false);
   const result = inputs.cashBridge && retirementCashBridge(inputs.retirementDate, annualBudget, inputs.cashBridge);
@@ -51,12 +52,14 @@ function CashBridge({ inputs, annualBudget, onSave }: {
     const data = new FormData(event.currentTarget);
     try {
       onSave(readCashBridgeSettings({ startingCash: Number(data.get("startingCash")), days: Number(data.get("days")), events }));
+      setPending(false);
       setError("");
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Check the dated amounts.");
     }
   };
   const changeEvent = (index: number, change: Partial<CashBridgeEvent>) => {
+    setPending(true);
     setEvents(previous => previous.map((event, i) => i === index ? { ...event, ...change } : event));
   };
   const visibleRows = result?.rows.filter((row, index) => showDaily || index === 0 || row.date === result.end
@@ -65,6 +68,7 @@ function CashBridge({ inputs, annualBudget, onSave }: {
   return <section className="calendar-period cash-bridge" aria-labelledby="cash-bridge-heading">
     <h4 id="cash-bridge-heading">Cash until the first pension payments</h4>
     <p>Start with cash in the bank on {dateLabel(inputs.retirementDate)}. Daily living costs come from the active {dollars.format(annualBudget)} annual budget. Add bank deposits on the dates you expect them, and enter bills here only if they are extra to that budget.</p>
+    <p>Cash uses the applied retirement date of <b>{dateLabel(inputs.retirementDate)}</b>. The low point compares opening cash with each closing balance. A same-day deposit can leave opening cash as the lowest amount. The first negative day checks closing balances only.</p>
     {result && <>
       <dl className="cash-bridge-totals">
         <div><dt>Lowest cash balance</dt><dd id="cash-bridge-lowest">{cashDollars.format(result.lowest.balance)} on {dateLabel(result.lowest.date)}{result.lowest.atOpening ? " at opening" : " at day end"}</dd></div>
@@ -88,7 +92,7 @@ function CashBridge({ inputs, annualBudget, onSave }: {
       {!movements.some(event => event.kind === "abp") && "No dated ABP deposit entered in this window. "}
       The balance uses entered deposits. The ABP minimum above is a yearly amount.
     </p>
-    <form onSubmit={apply}>
+    <form onSubmit={apply} onChange={() => setPending(true)}>
       <div className="cash-bridge-fields">
         <label>Starting cash ($)<input name="startingCash" type="number" min="0" step="0.01" inputMode="decimal" required defaultValue={inputs.cashBridge?.startingCash} /></label>
         <label>Days from retirement<input name="days" type="number" min="1" max="366" required defaultValue={inputs.cashBridge?.days ?? 90} /></label>
@@ -100,18 +104,26 @@ function CashBridge({ inputs, annualBudget, onSave }: {
         </select></label>
         <label>Date<input type="date" required value={row.date} onChange={event => changeEvent(index, { date: event.target.value })} /></label>
         <label>Amount ($)<input type="number" min="0.01" step="0.01" inputMode="decimal" required value={row.amount || ""} onChange={event => changeEvent(index, { amount: Number(event.target.value) })} /></label>
-        <button type="button" className="secondary" aria-label={`Remove cash movement ${index + 1}`} onClick={() => setEvents(previous => previous.filter((_, i) => index !== i))}>Remove</button>
+        <button type="button" className="secondary" aria-label={`Remove cash movement ${index + 1}`} onClick={() => { setPending(true); setEvents(previous => previous.filter((_, i) => index !== i)); }}>Remove</button>
       </fieldset>)}
       <div className="calendar-actions">
-        <button className="secondary" type="button" disabled={events.length >= 100} onClick={() => setEvents(previous => [...previous, {
+        <button className="secondary" type="button" disabled={events.length >= 100} onClick={() => { setPending(true); setEvents(previous => [...previous, {
           kind: previous.length === 0 ? "pss" : "abp", date: previous.length === 0 ? inputs.firstPssPayday ?? "" : "", amount: 0,
-        }])}>Add dated movement</button>
+        }]); }}>Add dated movement</button>
         <button className="primary" type="submit">Calculate cash balance</button>
+        {pending && <span role="status">Pending cash changes. Calculate to include them.</span>}
         {inputs.cashBridge && <button className="secondary" type="button" onClick={() => onSave()}>Clear cash estimate</button>}
       </div>
       {error && <p role="alert">{error}</p>}
     </form>
   </section>;
+}
+
+export function modelledPaymentCalendar(openingPoolA: number): CalendarSettings {
+  return {
+    retirementDate: PLANNED_RETIREMENT_DATE, abpStart: PLANNED_RETIREMENT_DATE, abpOpening: openingPoolA, abpAge: 60,
+    nextJulyBalance: null, nextJulyAge: 60, firstPssPayday: null,
+  };
 }
 
 export default function RetirementPaymentCalendar({
@@ -125,12 +137,13 @@ export default function RetirementPaymentCalendar({
   onChange: (settings: CalendarSettings | null) => void;
 }) {
   const [error, setError] = useState("");
-  const modelled: CalendarSettings = {
-    retirementDate: PLANNED_RETIREMENT_DATE, abpStart: PLANNED_RETIREMENT_DATE, abpOpening: openingPoolA, abpAge: 60,
-    nextJulyBalance: null, nextJulyAge: 60, firstPssPayday: null,
-  };
+  const modelled = modelledPaymentCalendar(openingPoolA);
   const useModelled = !settings || settings.useModelledCalendar;
   const inputs = useModelled ? { ...modelled, cashBridge: settings?.cashBridge } : settings;
+  // The calendar and bank forms are submitted separately. Updating one must
+  // leave the other draft intact, including through an election change.
+  const datesKey = useModelled ? "modelled" : JSON.stringify({ ...inputs, cashBridge: undefined });
+  const [pendingDates, setPendingDates] = useState<string | null>(null);
   const amounts = { annualLivingCosts: annualBudget, netPensionPerFortnight: netPension / 26 };
   const periods = retirementPaymentCalendar({ ...inputs, ...amounts });
   const apply = (event: FormEvent<HTMLFormElement>) => {
@@ -147,6 +160,7 @@ export default function RetirementPaymentCalendar({
     try {
       retirementPaymentCalendar({ ...next, ...amounts });
       onChange(next);
+      setPendingDates(null);
       setError("");
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Check the dates and amounts.");
@@ -173,7 +187,7 @@ export default function RetirementPaymentCalendar({
     <p>Living costs are spread by calendar day. Enter the first PSS payday from CSC to see dates at two-week intervals. Payment totals use annual net PSS divided by 26. First payments and holiday dates can differ. The ABP minimum uses the balance and age at commencement, then the 1 July balance and age for the following year.</p>
     <details className="payment-calendar-inputs">
       <summary>Enter dates and balances for this calendar</summary>
-      <form key={JSON.stringify(inputs)} onSubmit={apply}>
+      <form key={datesKey} onSubmit={apply} onChange={() => setPendingDates(datesKey)}>
         <label>Retirement date<input name="retirementDate" type="date" required defaultValue={inputs.retirementDate} /></label>
         <label>ABP start date<input name="abpStart" type="date" required defaultValue={inputs.abpStart} /></label>
         <label>ABP opening balance ($)<input name="abpOpening" type="number" inputMode="decimal" min="0" step="0.01" required defaultValue={inputs.abpOpening} /></label>
@@ -181,10 +195,11 @@ export default function RetirementPaymentCalendar({
         <label>Balance at next 1 July ($)<input name="nextJulyBalance" type="number" inputMode="decimal" min="0" step="0.01" defaultValue={inputs.nextJulyBalance ?? ""} placeholder="Optional" /></label>
         <label>Age at next 1 July<input name="nextJulyAge" type="number" min="0" max="120" required defaultValue={inputs.nextJulyAge} /></label>
         <label>First PSS payday (optional)<input name="firstPssPayday" type="date" defaultValue={inputs.firstPssPayday ?? ""} /></label>
-        <div className="calendar-actions"><button className="primary" type="submit">Update calendar</button>{!useModelled && <button className="secondary" type="button" onClick={() => { onChange(inputs.cashBridge ? { ...modelled, useModelledCalendar: true, cashBridge: inputs.cashBridge } : null); setError(""); }}>Use modelled dates</button>}</div>
+        <div className="calendar-actions"><button className="primary" type="submit">Update calendar</button>{!useModelled && <button className="secondary" type="button" onClick={() => { setPendingDates(null); onChange(inputs.cashBridge ? { ...modelled, useModelledCalendar: true, cashBridge: inputs.cashBridge } : null); setError(""); }}>Use modelled dates</button>}</div>
       </form>
       {error && <p role="alert">{error}</p>}
     </details>
+    {pendingDates === datesKey && <p role="status">Pending calendar changes. Select Update calendar to use them. Bank cash still uses {dateLabel(inputs.retirementDate)}.</p>}
     <CashBridge key={JSON.stringify(inputs.cashBridge)} inputs={inputs} annualBudget={annualBudget}
       onSave={cashBridge => onChange(useModelled && !cashBridge ? null : { ...inputs, ...(useModelled ? { useModelledCalendar: true } : {}), cashBridge })} />
     <div className="calendar-sources">

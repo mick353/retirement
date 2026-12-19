@@ -287,3 +287,39 @@ test("every V23 navigation page has a renderer and a guide", () => {
     assert.ok(guides.includes(page), `Missing guide for ${page}`);
   }
 });
+
+test("V23 gross comparison brackets large amounts for both year settings", () => {
+  const context = modelContext();
+  for (const [year, netAt500] of [["2026-27", 299130], ["2027-28", 299398]]) {
+    for (const net of [netAt500, 300000, 650000]) {
+      const gross = vm.runInContext('STATE.salaryTaxYear="'+year+'";grossSalaryEquivalent('+net+')',context);
+      assert.ok(Math.abs(gross - (500000 + (net - netAt500) / .53)) < .000001);
+    }
+  }
+});
+
+test("Group boundaries include exact hits once and empty groups have no median", () => {
+  const context = modelContext();
+  const groups = JSON.parse(vm.runInContext('JSON.stringify(histogramGroups([1,1000,1000,1002,3000,3004],{floor:3,target:1,strong:3}).rows)', context));
+  assert.deepEqual(groups.map(row=>[row[1],row[3]]),[[1,"$1"],[3,"$1,000"],[2,"$3,002"]]);
+  const empty = vm.runInContext("histogramGroups([10,10],{floor:1,target:2,strong:3}).rows[1]",context);
+  assert.equal(empty[1],0);
+  assert.equal(empty[3],"—");
+});
+
+test("Saved controls match the editor limits without changing the live plan", () => {
+  const context = modelContext();
+  const result = JSON.parse(vm.runInContext(`JSON.stringify(Object.entries(V23_CONTROL_LIMITS).map(([key,[id,,min,max,step,scale=1]])=>({
+    id, min,max,step, invalid:[min-step,max+step,NaN,Infinity].every(x=>v23ControlProblems({[key]:x/scale})[key]),
+    valid:[min,max,min+step].every(x=>!v23ControlProblems({[key]:x/scale})[key])
+  })))`,context));
+  for (const {id,min,max,step,invalid,valid} of result) {
+    assert.ok(invalid && valid,id);
+    const control = v23.match(new RegExp('<input[^>]*id="'+id+'"[^>]*>'))?.[0];
+    assert.ok(control,id);
+    for(const [name,n] of Object.entries({min,max,step})) {
+      const value=control.match(new RegExp(name+'="([^"]+)"'))?.[1];
+      assert.equal(Number(value??(name==="step"?1:NaN)),n,id+" "+name);
+    }
+  }
+});

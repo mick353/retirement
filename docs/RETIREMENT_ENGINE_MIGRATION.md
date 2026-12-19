@@ -17,6 +17,10 @@ The generated public/retirement-engine.js is built from the TypeScript source, n
 ## Deliberately not migrated yet
 V23 retains its richer age-band/Pool B/one-off/Pool C-spending-policy ledger. Its existing tests and shared opening-position engine remain active. VR-specific rules and tax-display helpers have not been fully consolidated. A single flat-spend engine must not silently replace these different policies.
 
+## December 2026 extensions
+
+`flatBudgetChecks` reads the shared annual ledger through each selected age. `compareFlatBudgets` runs both spending choices on each supplied path with Pool C preserved. The investment check is joint with annual funding. This is a preview and does not select a pension election or optimise the plan. The frozen salary conversion clipped results above $500,000 gross. The migration check now verifies these rows against an independent inverse and compares all other fields to the original fixture.
+
 ## Regression evidence
 tools/fixtures/pass2-legacy-ledgers.mjs freezes the old Command Centre, Atlas and Monte Carlo implementations from published GitHub commit 0a3fe30a33f7e53e63ce8df28119816d7b45e090. These are test-only oracles, excluded from browser execution and deployment assets.
 tools/validate-ledger-migration.mjs checks:
