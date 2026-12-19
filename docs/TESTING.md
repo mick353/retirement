@@ -8,6 +8,10 @@ The December review is covered by `tools/verify-v2316.mjs` in the browser suite.
 
 The migration guard preserves the old ledger fixture. For rows above the old salary cap it checks both converters against a separate closed-form top-bracket inverse before comparing all other fields. The budget comparison checks the 600 Risk paths at both checkpoints and independently recounts preview shortfalls from annual rows.
 
+## Isolated adviser requests
+
+The browser runner redirects adviser requests to a reserved `.invalid` address inside the test page before Playwright supplies a synthetic reply. A failed interception cannot reach the production adviser. The interactive journeys block service workers. A separate fresh context enables service workers for real offline checks and keeps the adviser redirect in place. Never use a personal browser profile for these checks.
+
 ## Local checks
 
 Run `npm ci` in the relevant checkout. Install the pinned Chromium once for each browser-tool version:
