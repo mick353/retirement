@@ -106,8 +106,24 @@ function assertMoney(actual, expected, explanation) {
   assert.ok(Math.abs(actual - expected) < 0.01, `${explanation}. Expected ${expected.toFixed(2)}, got ${actual}`);
 }
 
+// Keep the production adviser out of every browser check. Service workers can
+// bypass Playwright routing, particularly in WebKit. Redirect inside the page
+// before the browser can issue a request. A missing route can only fail DNS.
+const fixtureEndpoint = "https://retirement-qa.invalid/api/retirement-ai";
+async function isolateAdviser(context) {
+  await context.addInitScript(destination => {
+    const fetchResource = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input, location.href);
+      if (url.pathname !== "/api/retirement-ai") return fetchResource(input, init);
+      if (input instanceof Request) throw new Error("Review the adviser fixture before using Request objects");
+      return fetchResource(destination, init);
+    };
+  }, fixtureEndpoint);
+}
+
 async function verifyAIReviewCashflow(page, expectedPortfolioDraw, expectedSurplus) {
-  const endpoint = "**/api/retirement-ai";
+  const endpoint = fixtureEndpoint;
   const reply = expectedSurplus > 0 ? "Pension surplus fixture received." : "Portfolio draw fixture received.";
   let payload;
   await page.route(endpoint, async (route) => {
@@ -1187,7 +1203,7 @@ async function exerciseGuideHelp(page, base) {
 
 async function exerciseAIContextPrivacy(page, base) {
   const requests = [];
-  const endpoint = "**/api/retirement-ai";
+  const endpoint = fixtureEndpoint;
   await page.route(endpoint, async route => {
     const headers = { "access-control-allow-origin":"*", "access-control-allow-methods":"POST, OPTIONS", "access-control-allow-headers":"content-type" };
     if (route.request().method() === "OPTIONS") { await route.fulfill({ status: 204, headers }); return; }
@@ -1233,6 +1249,7 @@ async function exerciseAIContextPrivacy(page, base) {
 
 async function exerciseOfflineWorkbench(browser, base) {
   const context = await browser.newContext(mobileOptions);
+  await isolateAdviser(context);
   try {
     const page = await context.newPage();
     await open(page, new URL("model-reference.txt", base));
@@ -1316,7 +1333,8 @@ let browser;
 try {
   browser = await (defaultBrowserType === "webkit" ? webkit : chromium).launch();
   for (const width of mobileEngine ? [mobileOptions.viewport.width] : [390, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 950 }, ...mobileOptions, locale: "en-AU", reducedMotion: "reduce" });
+    const context = await browser.newContext({ viewport: { width, height: 950 }, ...mobileOptions, locale: "en-AU", reducedMotion: "reduce", serviceWorkers: "block" });
+    await isolateAdviser(context);
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
