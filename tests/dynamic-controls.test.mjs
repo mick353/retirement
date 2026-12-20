@@ -333,7 +333,9 @@ test("comparison plans use the active return, horizon and home assumptions", () 
   assert.match(atlasHtml, /id="return"[^>]*min="2"[^>]*max="7\.5"/);
   assert.match(atlasHtml, /id="home"[^>]*max="1000000"/);
   assert.match(dashboard, /ledgerEndingAtAge\(scenarioRail, scenario\.spend, realReturn, targetAge, taxYear\)/);
-  assert.match(dashboard, /monteCarloFan\(scenarioRail, scenario\.spend, realReturn, taxYear, \.12, 360, simulationSeed, null, investmentFloor\)/);
+  assert.match(dashboard, /monteCarloFan\(scenarioRail, scenario\.spend, realReturn, taxYear, \.12, 600, simulationSeed, null, investmentFloor\)/);
+  assert.match(dashboard, /scenario\.counts\.lifestyleAndCapital/);
+  assert.match(dashboard, /"&preview=1"/);
   assert.match(dashboard, /New repeatable sample/);
   assert.match(dashboard, /Active assumptions: <b>\{pct\(realReturn, 1\)\} real return p\.a\.<\/b> after inflation · target age \{targetAge\}/);
   assert.match(dashboard, /Using a card changes only its spend and rail; it does not reset those assumptions/);

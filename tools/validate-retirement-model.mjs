@@ -313,8 +313,12 @@ v23Context.document.getElementById = (id) => ({
   "v23-shared-original": sharedOriginal,
   "v23-restore-shared": sharedRestore,
 })[id] ?? originalV23Lookup(id);
+const ccStorageKey="robinson-retirement-shared-scenario";
+const savedCommandPlan=JSON.stringify({version:7,rail:"B",spend:143000});
+customProfileStorage.set(ccStorageKey,savedCommandPlan);
 importHandoff();
 v23("updateLabels(); saveState();");
+assert.equal(customProfileStorage.get(ccStorageKey),savedCommandPlan,"Importing a V23 plan preserves previously saved Command Centre data");
 assert.equal(v23("STATE.liquidityMonths"), 0, "A shared zero-month reserve remains zero");
 assert.equal(sharedTitle.textContent, "Imported Command Centre plan active in V23");
 assert.match(sharedActive.textContent, /70 \/ 30.*\$122,000 flat total spending/);
@@ -546,7 +550,7 @@ assert.match(atlasSource, /theme:\s*activeTheme\(\)/, "Atlas shared links carry 
 assert.match(v23Source, /pss:scenario\.pssElection/, "V23 shared links carry the PSS election");
 assert.match(v23Source, /basis:normaliseProjectionBasis\(scenario\.pssProjectionBasis\)/, "V23 shared links carry the PSS projection basis");
 assert.match(v23Source, /theme:STATE\.theme/, "V23 shared links carry the selected colour theme");
-assert.match(v23Source, /version:7/, "V23 stores the current shared-scenario schema");
+assert.doesNotMatch(v23Source.slice(v23Source.indexOf("function importSharedV23Scenario"),v23Source.indexOf("function restoreSharedV23Plan")), /localStorage\.setItem\(["']robinson-retirement-shared-scenario/, "Opening a V23 handoff cannot rewrite Command Centre");
 assert.match(dashboardSource, /version: 7/, "Command Centre stores the current shared-scenario schema");
 assert.match(atlasSource, /version: 7/, "Atlas stores the current shared-scenario schema");
 assert.match(dashboardSource, /basis:\s*scenario\.pssProjectionBasis/, "Command Centre shared links carry the PSS projection basis");

@@ -94,7 +94,7 @@ export function SpendingTradeoffs<T extends Opening>(props: Tradeoffs<T>) {
     </div>}
     <details>
       <summary>Why other views can show different figures</summary>
-      <p>Frontier and Risk use the same 600 histories at 12% volatility and seed {simulationSeed}. The steady return example above uses the same rate every year. Compare uses 360 histories per example. A change of pension election can also change the opening balances and sample.</p>
+      <p>Frontier, Compare and Risk use the same 600 histories at 12% volatility and seed {simulationSeed}. Both rails face the same market returns. The steady return example above uses the same rate every year. To reproduce earlier results, open the V23.16 investment check in Risk.</p>
       <p>Surface shows both withdrawal rules. Here Pool C stays invested. V23 can spend from Pool C, change the budget by age or include a one-off. Check net pension, starting balances, the first spending year and which birthday ends the comparison before comparing results. Market histories illustrate uncertainty and do not predict your personal odds.</p>
     </details>
   </section>;

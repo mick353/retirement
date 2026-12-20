@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <title>Robinson Retirement Dashboard V23 — Guardrails · Decision Brief · Three-Pool</title>
 <script src="./vendor/chart.umd.js"></script>
-<script src="./retirement-engine.js?v=7"></script>
+<script src="./retirement-engine.js?v=8"></script>
 <style>
 /* ROBINSON RETIREMENT — DRAMATIC VISUAL REDESIGN v21 */
 
@@ -343,7 +343,31 @@ body.print-pack section.page.print-pack-include{display:flex}
 .import-review-scroll{max-height:52dvh}
 #decision-miss-table{min-width:310px}
 #decision-miss-table .btn{display:block;margin-top:5px;line-height:1.25;text-align:left}
-#v23-import-preview{min-width:420px}
+#v23-import-preview,#v23-draft-table{min-width:420px}
+#v23-draft-table .settings-change td:last-child{background:var(--panel2);font-weight:750}
+#v23-handoff-review .v23-modal,#v23-history .v23-modal{width:min(850px,100%);font-size:1rem}
+#v23-handoff-review p,#v23-history p,#v23-slot-options{font-size:.938rem;line-height:1.5}
+#v23-slot-options{min-width:0;border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+#v23-slot-options label,#v23-history-items button{display:block;margin:8px 0;width:100%;white-space:normal;text-align:left}
+#v23-slot-options select{display:block;max-width:100%;width:100%;margin-top:4px}
+#v23-handoff-review .decision-summary-actions{position:sticky;bottom:0;background:var(--panel);padding-block:10px}
+#v23-handoff-review .decision-summary-actions>*{white-space:normal}
+#v23-history-items button{font-size:.938rem;line-height:1.5;padding:12px}
+#v23-history-items button small{display:block;color:var(--muted);font-size:.875rem}
+#v23-history-items{overflow-wrap:anywhere}
+#v23-handoff-review h3,#v23-import-dialog h3{outline:none}
+#v23-handoff-review [hidden]{display:none}
+@media(max-width:680px){
+  #v23-handoff-review .decision-summary-actions{position:static}
+  #v23-handoff-review .v23-modal,#v23-import-dialog .v23-modal{padding:16px;min-width:0;max-height:94dvh}
+  #v23-handoff-review .import-review-scroll,#v23-import-dialog .import-review-scroll{max-height:42dvh}
+  #v23-draft-table,#v23-import-preview{display:block;width:100%;min-width:0;font:inherit}
+  .import-review-scroll thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .import-review-scroll tbody,.import-review-scroll tr{display:block}
+  .import-review-scroll tbody th,.import-review-scroll tbody td{display:block;text-align:left;font:inherit;font-size:.9rem;white-space:normal;overflow-wrap:anywhere;padding:8px 10px}
+  .import-review-scroll tbody th{font-weight:750;color:var(--acc);text-transform:none;letter-spacing:normal}
+  .import-review-scroll td::before{display:block;content:attr(data-column);color:var(--muted);font-size:.84rem;font-weight:500}
+}
 #v23-import-preview .settings-change td:last-child{font-weight:750;background:var(--panel2)}
 #decision-first-misses{margin-top:16px}
 .v23-reserve-fields:not([hidden]){display:grid;gap:8px;margin-top:10px}
@@ -668,6 +692,31 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:14px 0}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;transition-duration:.01ms !important}
 }
+
+#page-recalibrate .recal-form label{font-size:14px;min-width:0}
+#page-recalibrate .recal-form [hidden]{display:none}
+#page-recalibrate .recal-form :is(select,input){width:100%;max-width:100%;min-height:42px}
+#rc_sheet{font-size:1rem;overflow-wrap:anywhere}
+#rc_compare{font-size:.9rem;font-variant-numeric:tabular-nums}
+.rc-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;padding:.47rem;border-bottom:1px solid var(--border)}
+.rc-row:first-child{background:var(--panel2);font-weight:700}
+.rc-row.rc-changed{border-inline-start:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.rc-row>span:before{display:none}
+@media screen and (max-width:760px){
+  .rc-row{display:block}.rc-row:first-child{display:none}
+  .rc-row>span{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin-top:.35rem;gap:.5rem}
+  .rc-row>span:before{display:block;content:attr(data-column);color:var(--muted)}
+}
+@media print{
+  body.rc-print > :not(#rc_print_copy){display:none!important}
+  #rc_print_copy{display:block!important;font:10pt/1.25 Arial;color:#111;background:white;overflow-wrap:anywhere}
+  #rc_print_copy .rc-row{gap:3pt;padding:3pt;font-size:9pt}
+  #rc_print_copy h2{font-size:14pt;margin:0}
+  #rc_print_copy p{font-size:9pt;margin:6pt 0}
+}
+.money-trail-controls{margin:.6rem 0;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem}
+.money-trail-controls select{max-width:100%}
+@media print{.money-trail-controls{display:none}}
 
 /* ── PRINT ── */
 @media print{
@@ -1026,7 +1075,7 @@ main{min-width:0;}
 <nav class="v23-page-links" aria-label="Main retirement pages"><a id="v23-command-link" href="./">Command Centre</a><a id="v23-atlas-link" href="./?section=scenario&amp;tool=explore">Visual explorer</a></nav>
 <dialog class="v23-overlay" id="v23-handoff-dialog" aria-labelledby="v23-handoff-heading">
   <div class="v23-modal v23-handoff-preview">
-    <h3 id="v23-handoff-heading">Preview the flat comparison</h3>
+    <h3 id="v23-handoff-heading" tabindex="-1" autofocus>Preview the flat comparison</h3>
     <p id="v23-handoff-values"></p>
     <p id="v23-handoff-limits"></p>
     <p>Command Centre preserves Pool C and uses its own flat-spending ledger and source opening figures. Your detailed V23 plan stays available here.</p>
@@ -1051,14 +1100,41 @@ main{min-width:0;}
     </form>
   </div>
 </dialog>
+<dialog class="v23-overlay" id="v23-handoff-review" aria-labelledby="v23-handoff-heading">
+  <div class="v23-modal">
+    <h3 id="v23-handoff-heading">Review before changing your plan</h3>
+    <p id="v23-handoff-message"></p>
+    <div class="import-review-scroll v23-tblwrap" tabindex="0" role="region" aria-label="Current and proposed plan"><table id="v23-draft-table"></table></div>
+    <p id="v23-local-explanation"></p>
+    <p>V23 keeps its own simulation count and specialist settings. Checkpoints omitted by Command Centre stay local where valid. The two workspaces can model spending differently.</p>
+    <div class="decision-summary-actions">
+      <button class="btn" id="v23-cancel-draft">Cancel</button>
+      <button class="btn v23-primary" id="v23-apply-aligned">Apply to V23</button>
+      <button class="btn" id="v23-keep-local">Apply with my V23 settings</button>
+      <a class="btn" id="v23-use-command" href="./">Use in Command Centre</a>
+    </div>
+    <p id="v23-handoff-error" role="alert"></p>
+  </div>
+</dialog>
+<dialog class="v23-overlay" id="v23-history" aria-labelledby="v23-history-heading">
+  <div class="v23-modal">
+    <h3 id="v23-history-heading">Plan history</h3>
+    <p>Review up to 12 earlier plans on this browser. Choose one to compare it with today’s plan before restoring. Your notes, checklist and saved scenarios stay in place.</p>
+    <div id="v23-history-items"></div>
+    <form method="dialog" class="decision-summary-actions"><button class="btn" type="submit" autofocus>Close</button>
+      <button class="btn" id="v23-clear-history" type="button">Clear plan history</button></form>
+    <p>Clearing this list leaves the separate recovery copy and your exported backups alone.</p>
+  </div>
+</dialog>
 <dialog class="v23-overlay" id="v23-import-dialog" aria-labelledby="v23-import-heading">
   <div class="v23-modal v23-handoff-preview">
-    <h3 id="v23-import-heading">Review V23 settings import</h3>
+    <h3 id="v23-import-heading" tabindex="-1" autofocus>Review V23 settings import</h3>
     <p id="v23-import-scope"></p>
+    <fieldset id="v23-slot-options" hidden></fieldset>
     <p>Spending and balances use each plan’s own steady return and check ages. Amounts are in today’s dollars.</p>
     <div class="import-review-scroll v23-tblwrap" role="region" aria-label="Current and incoming V23 plan" tabindex="0"><table id="v23-import-preview"></table></div>
     <form method="dialog" class="decision-summary-actions">
-      <button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn" value="cancel">Cancel</button>
       <button class="btn v23-primary" value="apply">Apply import</button>
     </form>
   </div>
@@ -1067,7 +1143,7 @@ main{min-width:0;}
   <div class="brand">
     <div class="logo">R</div>
     <div>
-      <h1>Robinson Retirement Dashboard <span class="muted smaller">V23.16 · 20 Dec 2026</span></h1>
+      <h1>Robinson Retirement Dashboard <span class="muted smaller">V23.17 · 20 Dec 2026</span></h1>
       <div class="sub">Executive summary · Decision brief · Guardrails · TBC engine · Real dollars · planning controls with provider verification points</div>
     </div>
   </div>
@@ -1085,6 +1161,7 @@ main{min-width:0;}
     <a href="./" class="btn" style="color:var(--acc2);border-color:rgba(47,212,146,.45);text-decoration:none">📊 Integrated Summary</a>
     <button class="btn" id="btn-export-settings" title="Download plan inputs or a full backup">Export settings</button>
     <button class="btn" id="btn-import-settings" title="Review settings from a JSON file">Import</button>
+    <button class="btn" id="btn-v23-history" type="button">Plan history</button>
     <button class="btn" id="btn-recover-v23" type="button" hidden>Recover previous plan</button>
     <button class="btn" id="btn-undo-import" type="button" hidden>Undo import</button>
     <button class="btn" id="btn-theme">☾ Theme</button>
@@ -1416,7 +1493,9 @@ main{min-width:0;}
         <summary>Trace spending and investments by year</summary>
         <div class="decision-trace-period"><label for="decision-trace-age">Period to inspect</label><select id="decision-trace-age"></select><button class="btn" id="decision-trace-active" type="button" hidden>Inspect active plan</button></div>
         <p class="decision-proof-note" id="decision-trace-label"></p>
+        <p id="decision-trace-explanation" role="status"></p>
         <div class="cash-trace" id="decision-trace-results"></div>
+        <p class="decision-proof-note">Transfers move money between pools and leave total investments unchanged. The reconciliation difference checks that the opening amount, growth, savings and payments add up to the closing figure.</p>
       </details>
       <details class="panel decision-workbench decision-receipt" id="decision-plan-receipt">
         <summary>Plan ID and calculation basis</summary>
@@ -1508,7 +1587,7 @@ main{min-width:0;}
       <div class="note good"><b>Guardrail spending system.</b> Advisory guidance is the default. The Policy Comparator can also simulate an opt-in adaptive rule that changes spending before each year's return is applied. Comparisons do not change your saved plan.</div>
       <div class="panel" id="policy-comparator">
         <h2>Policy Comparator</h2>
-        <p class="muted smaller">Compare this plan with its adaptive version using the same economic assumptions and identical Monte Carlo return paths. Essential spending must be entered explicitly before adaptive cuts can run. Percentage-of-return spending is excluded because it uses the current year's unknown return.</p>
+        <p>Compare this plan with its adaptive version using the same economic assumptions and identical Monte Carlo return paths. Essential spending must be entered explicitly before adaptive cuts can run. An active percentage-of-return rule needs the current year's unknown return and cannot be compared. For a percentage of mandatory draw, choose the additional gap basis and current election only.</p>
         <div class="grid-2">
           <label>Comparison basis <select id="pc_basis"><option value="total">Hold total lifestyle constant</option><option value="gap">Hold additional gap above PSS constant</option></select></label>
           <label>Essential total spending per year ($) <input id="pc_essential" type="number" min="0" step="1000" placeholder="Required for adaptive mode"></label>
@@ -1522,6 +1601,11 @@ main{min-width:0;}
         <div id="pc_status" role="status" class="muted smaller"></div>
         <div id="pc_output" hidden>
           <p id="pc_context" class="muted smaller"></p>
+          <h3>Opening expense</h3>
+          <p>Check this payment first. It happens before investment returns begin and is the same on every simulated path for that election. An unpaid bill can leave more invested even when the capital check passes.</p>
+          <table id="pc_opening"></table>
+          <h3>Annual spending and capital</h3>
+          <p>Unfunded years count ongoing spending only. The age checks below measure investments alone.</p>
           <table id="pc_results"></table>
           <table id="pc_checks"></table>
           <div id="pc_paired" class="muted smaller"></div>
@@ -1732,8 +1816,8 @@ main{min-width:0;}
 
     <section class="page" id="page-sequence">
       <div class="panel">
-        <h2>Sequence of returns — best vs likely vs worst ordering</h2>
-        <div class="muted smaller">Same set of returns ordered worst→best (sequence risk shock) and best→worst (sequence luck) compared against the smooth likely path.</div>
+        <h2>What if the stronger years come first?</h2>
+        <p id="sq_note" class="note"></p>
         <div class="chart-wrap tall"><canvas id="sq_chart"></canvas></div>
       </div>
     </section>
@@ -1753,7 +1837,7 @@ main{min-width:0;}
       <div class="cards" id="be_cards"></div>
       <div class="panel">
         <h2 id="be_chart_title">Capital at target age vs real return assumption</h2>
-        <div class="muted smaller">The curve shows capital at your target age for steady, inflation-adjusted returns from 0% to 18%. The horizontal lines mark your capital goals.</div>
+        <div class="muted smaller">A higher return can increase spending under a percentage rule. Read every range. The model checks 0% to 18% at 0.25 percentage point steps and refines crossings to about 0.01 point. Narrow intervals between samples can be missed. These results test investment balances only. Check paid and unpaid spending separately.</div>
         <div class="chart-wrap tall"><canvas id="be_chart"></canvas></div>
       </div>
     </section>
@@ -1785,7 +1869,7 @@ main{min-width:0;}
       <div class="cards" id="to_cards"></div>
       <div class="panel">
         <h2 id="to_chart_title">Tornado — driver impact on capital at target age</h2>
-        <div class="muted smaller">Each variable is bumped ±20% (or structural ±step). Bars show the Δ in capital at target age vs base case.</div>
+        <div class="muted smaller">Each pair shows how much investments change at your target age. For return order, A puts the weaker years first and B the stronger years first. Either can finish ahead.</div>
         <div class="chart-wrap tall"><canvas id="to_chart"></canvas></div>
       </div>
       <div class="panel"><h2>Tornado detail</h2><table id="tor_tbl"></table></div>
@@ -1816,8 +1900,8 @@ main{min-width:0;}
             <input type="range" id="sl_cpidur" min="1" max="8" step="1" value="3"/>
           </div>
           <div class="slider-block">
-            <div class="lab"><span>Shock starting age</span><span class="val" id="lbl-cpiage"></span></div>
-            <input type="range" id="sl_cpiage" min="60" max="80" step="1" value="63"/>
+            <div class="lab"><span>First affected year ending at age</span><span class="val" id="lbl-cpiage"></span></div>
+            <input type="range" id="sl_cpiage" min="55" max="95" step="1" value="63"/>
           </div>
           <div class="slider-block">
             <div class="lab"><span>Real return drag</span><span class="val" id="lbl-cpidrag"></span></div>
@@ -1825,6 +1909,7 @@ main{min-width:0;}
           </div>
         </div>
         <div class="muted smaller">During each year of the modelled shock, your PSS pension buys less and investment returns are lower by the amount you set. The model uses eligible pools to cover any extra spending gap and shows what it cannot fund. Set both percentages to zero to see the baseline.</div>
+        <p class="note" id="cp_interval" role="status"></p>
         <div class="chart-wrap tall"><canvas id="cp_chart"></canvas></div>
         <div id="cp_summary"></div>
         <table id="cpi_tbl"></table>
@@ -1921,6 +2006,7 @@ main{min-width:0;}
     </section>
 
     <section class="page" id="page-reviewdelta">
+      <div class="note">For a projection using your statement balances and the last saved plan, open <button class="btn" type="button" onclick="showPage('recalibrate')">Annual recalibration</button>.</div>
       <div class="note good"><b>What changed since last review?</b> Enter the previous review snapshot and this page compares it against the current model path at the same age.</div>
       <div class="recal-form">
         <label>Review age <input type="number" id="rv_age" step="1" min="60" max="95" value="65"/></label>
@@ -1952,23 +2038,40 @@ main{min-width:0;}
     </section>
 
     <section class="page" id="page-recalibrate">
-      <div class="note"><b>Annual recalibration.</b> Enter confirmed balances and a fixed spending gap to inspect an alternative projection. The current plan and other V23 pages do not change until you explicitly edit their controls.</div>
       <div class="panel">
-        <h2>Actuals entry</h2>
+        <h2>Annual recalibration · what changed since I saved?</h2>
+        <p>Use balances from the same statement date, in today's dollars, after any opening expense. Enter zero for an empty pool. These figures stay on this page and clear on reload.</p>
         <div class="recal-form">
-          <label>Age when balances were recorded <input type="number" id="rc_age" step="1" min="60" max="95" value="60" placeholder="60" aria-describedby="rc_age_help"/></label>
-          <label>Actual Pool A balance ($) <input type="number" id="rc_poolA" min="0" step="any" value="840887" placeholder="840887"/></label>
-          <label>Actual Pool B balance ($) <input type="number" id="rc_poolB" min="0" step="any" value="0" placeholder="0"/></label>
-          <label>Actual Pool C (ETF) balance ($) <input type="number" id="rc_poolC" min="0" step="any" value="51362" placeholder="51362"/></label>
-          <label>Annual spending above net PSS ($) <input type="number" id="rc_gap" min="0" step="any" value="24000" placeholder="Use current plan’s next-year gap"/></label>
+          <label>Statement date (optional) <input type="date" id="rc_date"></label>
+          <label>Age at statement <input type="number" id="rc_age" step="1" min="55" max="95" value="60" aria-describedby="rc_age_help"></label>
+          <label>Actual Pool A · pension account ($) <input type="number" id="rc_poolA" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Actual Pool B · accumulation ($) <input type="number" id="rc_poolB" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Actual Pool C · outside super ($) <input type="number" id="rc_poolC" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Spending from here <select id="rc_mode"><option value="plan">Continue my plan</option><option value="fixed">Fixed gap above net pension</option></select></label>
+          <label id="rc_gap_label" hidden>Extra above net PSS ($/year) <input type="number" id="rc_gap" min="0" step="any" placeholder="Enter an amount, including zero"></label>
         </div>
-        <p class="muted smaller" id="rc_age_help"></p>
-        <p class="muted smaller">To change projected Hostplus at retirement, use Profile &amp; PSS. This forecast starts from the pool balances you enter here.</p>
+        <p class="note" id="rc_age_help"></p>
         <p class="note" id="rc_error" role="status" hidden></p>
-        <button class="btn" id="btn-rc-run">Run recalibration</button>
+        <div class="flex-row">
+          <button class="btn" id="btn-rc-run">Run recalibration</button>
+          <button type="button" class="btn" onclick="openV23SpendingControls()">Edit plan controls</button>
+          <button type="button" class="btn" onclick="setProfileControlsExpanded(true);document.getElementById('profile-controls-toggle').focus()">Edit profile &amp; PSS</button>
+          <button type="button" class="btn" onclick="showPage('saveslots')">View saved plans</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="rc_sheet">
+          <h2>Annual review · saved, current and actual</h2>
+          <p id="rc_reference"></p>
+          <div id="rc_compare"></div>
+          <p id="rc_explain" class="note"></p>
+          <p id="rc_print_note" hidden></p>
+        </div>
+        <label><input id="rc_notes" type="checkbox"> Include my private What changed? note in this printout</label>
+        <button type="button" id="rc_print" class="btn">Print one-page review</button>
       </div>
       <div class="panel" id="rc_result_panel" style="display:none">
-        <h2>Alternative projection from entered balances</h2>
+        <h2>Projection from your balances</h2>
         <div class="cards" id="rc_cards"></div>
         <div class="chart-wrap" style="margin-top:14px"><canvas id="rc_chart"></canvas></div>
         <table id="rc_tbl" style="margin-top:14px"></table>
@@ -2014,7 +2117,7 @@ main{min-width:0;}
 </footer>
 <script>
 "use strict";
-const APP_VERSION = "v23.16";
+const APP_VERSION = "v23.17";
 const TBC_AT_RETIREMENT = 2_100_000;
 const TBC_PLANNING_BUFFER = 5_000;
 const HOSTPLUS_AT_60 = 317_447.66;
@@ -2206,7 +2309,7 @@ function setRetirementTheme(value){
   STATE.theme=theme;
   document.documentElement.setAttribute("data-theme",theme);
   const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",theme==="dark"?"#03080f":"#eef3fb");
-  try{localStorage.setItem(RETIREMENT_THEME_STORAGE_KEY,theme);}catch(e){}
+  try{if(!handoffDraft)localStorage.setItem(RETIREMENT_THEME_STORAGE_KEY,theme);}catch(e){}
   try{const url=new URL(location.href);if(url.searchParams.get("theme")!==theme){url.searchParams.set("theme",theme);history.replaceState(null,"",url.pathname+url.search+url.hash);}}catch(e){}
   return theme;
 }
@@ -2251,9 +2354,13 @@ function nextAvailableBandAge(){
 function bandAgeError(input,index){
   const age=Number(input.value),band=STATE.gapBands[index];
   const first=getProfile().retireAge,last=lastBandStart(band);
+  if(band===bandForOperatingYear(first+1,STATE.gapBands))return age===first?"":"The first budget must begin at retirement.";
   if(age===band.age)return ""; // Previously saved age may predate a revised retirement.
   if(!Number.isInteger(age)||age<first||age>last)return`Enter a whole age from ${first} to ${last}.`;
   if(STATE.gapBands.some((b,i)=>i!==index&&Number(b.age)===age))return`Age ${age} already starts another band. Keep moving through it if needed; calculations still use the last valid schedule until this age is unique.`;
+  const closing=firstBandClosingAge({...band,age});
+  if(closing<=first+1)return "Use a year after the retirement budget starts.";
+  if(STATE.gapBands.some((b,i)=>i!==index&&firstBandClosingAge(b)===closing))return "Another band already covers this first spending year.";
   return"";
 }
 function showBandAgeError(input,index,message){
@@ -2271,7 +2378,7 @@ function commitBandAge(input,index){
   showBandAgeError(input,index,message);
   if(message)return false;
   const age=Number(input.value);
-  if(Number(STATE.gapBands[index]?.age)===age)return true;
+  if(input.readOnly||Number(STATE.gapBands[index]?.age)===age)return true;
   STATE.gapBands[index].age=age;
   STATE.gapBands=sortBands(STATE.gapBands);
   onBandChange({keepFields:STATE.gapBands[index]?.age===age});
@@ -2302,9 +2409,17 @@ function bandForOperatingYear(closingAge,bands){
   }
   return selected;
 }
-function bandsToString(bands){
+// An older first band may carry a later date but it always funded year one.
+// Keep original bands in browser storage so a change of retirement age is reversible.
+function operatingBands(bands,retireAge){
+  const sorted=normaliseGapBands(bands).bands;
+  if(!sorted.length)return [];
+  const first=bandForOperatingYear(retireAge+1,sorted);
+  return [{...first,age:retireAge,startOnBirthday:true},...sorted.slice(sorted.indexOf(first)+1)];
+}
+function bandsToString(bands,retireAge=getProfile().retireAge){
   if(!bands||!bands.length)return"(no gap)";
-  const s=normaliseGapBands(bands).bands;
+  const s=operatingBands(bands,retireAge);
   return s.map((b,i)=>{
     const nx=s[i+1];
     const start=i===0?b.age:firstBandClosingAge(b)-1;
@@ -2650,17 +2765,19 @@ function runModel(opts){
   let poolC=opts.startPoolC??(p.poolC_day1??0);
   let headroom=opts.startHeadroom??initialHeadroom(p,tbcAlloc);
   const rows=[];
+  const openingPools={poolA:abp,poolB:acc,poolC};
   const launch=fundOneOff(oneOff>0&&oneOffAge===startAge?oneOff/oneOffSpread:0,abp,acc,poolC,oneOffPoolCPolicy,poolCReserve);
   ({abp,acc,poolC}=launch);
   const launchHealth=opts.healthCostsByAge&&fundHealthEvent(opts.healthCostsByAge.get(startAge)??0,abp,acc,poolC,oneOffPoolCPolicy,poolCReserve);
   if(launchHealth)({abp,acc,poolC}=launchHealth);
   rows.push({
-    age:startAge,targetSpend:0,gap:0,fundedGap:0,fundedTotalSpend:0,spendingShortfall:0,investmentReturn:0,mandDraw:0,draw:0,realExit:0,surplus:0,toABP:0,toPoolC:0,pensionToPoolC:0,
+    age:startAge,openingPools,targetSpend:0,gap:0,fundedGap:0,fundedTotalSpend:0,spendingShortfall:0,investmentReturn:0,mandDraw:0,draw:0,realExit:0,surplus:0,toABP:0,toPoolC:0,pensionToPoolC:0,ceilingTransfer:0,totalToPoolC:0,
     extraDraw:0,poolCDraw:0,...launch,...launchHealth,...reserveStatus(poolC),poolA:abp,poolB:acc,total:abp+acc+poolC,
     pension:0,pensionSpent:0,pensionSurplus:0,headroom,rA:0,rB:0,rC:0,launchSnapshot:true
   });
   for(let age=startAge+1;age<=endAge;age++){
     const t=age-startAge-1;
+    const budgetYear=t+(opts.budgetYearOffset??0);
     const rA=annualReturns?annualReturns[t]?.A??abpReturn:abpReturn;
     const rB=annualReturns?annualReturns[t]?.B??accumReturn:accumReturn;
     const rC=Math.max(-1,(annualReturns?annualReturns[t]?.A??abpReturn:abpReturn)-poolCDrag);
@@ -2668,13 +2785,13 @@ function runModel(opts){
     const investmentReturn=Math.max(0,preAbp*rA+preAcc*rB+prePoolC*rC);
     const band=bandForOperatingYear(age,gapBands);
     const mr=mandRate(age);const mandDraw=preAbp*mr;
-    const totalBudget=scheduledTotalBudget(totalSpendTarget,band,spendMode,gapGrowth,t);
+    const totalBudget=scheduledTotalBudget(totalSpendTarget,band,spendMode,gapGrowth,budgetYear);
     const desiredTotal=totalBudget===null
-      ? (opts.referencePension??p.netPension)+annualLifestyleGap({band,t,gapGrowth,investmentReturn,mandDraw,spendMode,spendReturnPct})
+      ? (opts.referencePension??p.netPension)+annualLifestyleGap({band,t:budgetYear,gapGrowth,investmentReturn,mandDraw,spendMode,spendReturnPct})
       : opts.totalBandGapReferencePension===undefined?totalBudget:p.netPension+Math.max(0,totalBudget-opts.totalBandGapReferencePension);
     // The decision sees only opening balances, age and the desired budget. Current returns
     // are used later by the existing ledger. Return-based spending is ex-post and excluded.
-    if(policy.mode==="adaptive"&&(spendMode==="returnPct"||band?.unit==="returnPct"))throw Error("Adaptive mode cannot use current-year percentage-of-return spending.");
+    if(policy.mode==="adaptive"&&totalBudget===null&&(spendMode==="returnPct"||(spendMode==="fixed"&&band?.unit==="returnPct")))throw Error("Adaptive mode cannot use current-year percentage-of-return spending.");
     const decision=policy.mode==="adaptive"
       ? adaptivePolicyDecision({age,openingCapital:preAbp+preAcc+prePoolC,desiredTotal,essentialTotal:policy.essentialTotal,p, multipliers:policy.multipliers})
       : {permittedTotal:desiredTotal,multiplier:1,zone:"Advisory"};
@@ -2706,12 +2823,13 @@ function runModel(opts){
     if(health)({abp,acc,poolC}=health);
     // Historical routing assumption. The capital forecast moves excess above
     // opening Pool A to Pool C at ages 61–74. The tax illustration is separate.
+    let ceilingTransfer=0;
     if(p.washAge&&age>=p.washAge&&age<=(p.washCapThrough??p.washAge)){
       const aCap=p.poolA_day1??tbcAlloc.poolA;
-      if(abp>aCap){poolC+=abp-aCap;abp=aCap;}
+      if(abp>aCap){ceilingTransfer=abp-aCap;poolC+=ceilingTransfer;abp=aCap;}
     }
     rows.push({
-      age,targetSpend,desiredTotal,policyMultiplier:decision.multiplier,policyZone:decision.zone,policyCut:Math.max(0,desiredTotal-targetSpend),gap,fundedGap,fundedTotalSpend,spendingShortfall,investmentReturn,mandDraw,draw:mandDraw,realExit,surplus,toABP,toPoolC,pensionToPoolC,extraDraw,poolCDraw,...payment,
+      age,targetSpend,desiredTotal,policyMultiplier:decision.multiplier,policyZone:decision.zone,policyCut:Math.max(0,desiredTotal-targetSpend),gap,fundedGap,fundedTotalSpend,spendingShortfall,investmentReturn,mandDraw,draw:mandDraw,realExit,surplus,toABP,toPoolC,pensionToPoolC,ceilingTransfer,totalToPoolC:toPoolC+ceilingTransfer,extraDraw,poolCDraw,...payment,
       ...health,...reserveStatus(poolC),abp,poolA:abp,acc,poolB:acc,poolC,total:abp+acc+poolC,pension,pensionSpent,pensionSurplus,headroom,rA,rB,rC
     });
   }
@@ -2734,10 +2852,21 @@ function gauss(random=Math.random){let u=0,v=0;while(!u)u=random();while(!v)v=ra
 function spendingYears(rows){
   return rows.map(row=>({age:row.age,capital:row.total,planned:row.targetSpend,funded:row.fundedTotalSpend}));
 }
+function openingPayment(launch){
+  const {oneOffRequested=0,oneOffFunded=0,oneOffShortfall=0}=launch;
+  return {oneOffRequested,oneOffFunded,oneOffShortfall,openingMiss:oneOffShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE};
+}
 function checkPlanFunding(rows,age=STATE.targetAge,profile=getProfile(),essentials=STATE.essentialSpending){
-  return RETIREMENT_ENGINE.assessSpending(spendingYears(rows),age,profile.floor*1000,essentials);
+  return {...RETIREMENT_ENGINE.assessSpending(spendingYears(rows),age,profile.floor*1000,essentials),...openingPayment(rows[0])};
 }
 
+// Ordered observations. Average the central pair for an even sample median.
+// Preserve the existing lower rank for nonmedian percentiles.
+function modelPercentile(sorted,q){
+  if(!sorted.length)return null;
+  if(q===.5)return (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
+  return sorted[Math.floor((sorted.length-1)*q)];
+}
 function runMC(opts){
   const p=opts.profile||getProfile();
   const N=opts.runs??STATE.runs;
@@ -2762,7 +2891,7 @@ function runMC(opts){
   const pcts=[10,25,50,75,90];const result=pcts.map(()=>[]);
   for(let y=0;y<years;y++){
     const arr=Array.from(samples[y]).sort((a,b)=>a-b);
-    pcts.forEach((p,i)=>{const idx=Math.floor(p/100*(arr.length-1));result[i].push(arr[idx]);});
+    pcts.forEach((p,i)=>result[i].push(modelPercentile(arr,p/100)));
   }
   const targetIdx=STATE.targetAge-startAge;
   const samplesAtTarget=Array.from(samples[Math.min(targetIdx,years-1)]);
@@ -2791,6 +2920,7 @@ function policySummary(sim,profile,checks,essentialTotal=0){
   const at=age=>sim.rows.find(r=>r.age===age);
   const age75=at(75)?.total??null,age85=at(85)?.total??null;
   const result={
+    ...openingPayment(sim.rows[0]),
     fundedLifetime:rows.reduce((s,r)=>s+r.fundedTotalSpend,0),
     // Age 60 is an opening snapshot. Rows 61–70 fund ages 60–69; rows 61–75 fund ages 60–74.
     funded60to69:through74.filter(r=>r.age<=70).reduce((s,r)=>s+r.fundedTotalSpend,0),
@@ -2799,7 +2929,7 @@ function policySummary(sim,profile,checks,essentialTotal=0){
     age75,age85,cutYears:rows.filter(r=>r.policyCut>0.01).length,
     anyCutOver10:rows.some(r=>r.desiredTotal>0&&r.policyCut/r.desiredTotal>.10),
     shortfallYears:rows.filter(r=>r.spendingShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE).length,
-    coreShortfallYears:rows.filter(r=>r.fundedTotalSpend+0.01<essentialTotal).length,
+    coreShortfallYears:rows.filter(r=>essentialTotal-r.fundedTotalSpend>=RETIREMENT_ENGINE.FUNDING_TOLERANCE).length,
     terminalInvestment:sim.rows.at(-1).total
   };
   result.constraints=checks.map(c=>{
@@ -2820,7 +2950,7 @@ function comparatorChecks(){
   });
 }
 function pairedPolicyOutcome(a,b){
-  return{spend:b.funded60to74-a.funded60to74,capital85:b.age85-a.age85,advisory85:a.age85,adaptive85:b.age85,better85:b.age85>a.age85,advisoryBreach:a.hardBreach,adaptiveBreach:b.hardBreach,avoidsBreach:a.hardBreach&&!b.hardBreach,cut:b.anyCutOver10,advisoryShortfall:a.shortfallYears>0,adaptiveShortfall:b.shortfallYears>0,advisoryCore:a.coreShortfallYears>0,adaptiveCore:b.coreShortfallYears>0};
+  return{advisoryOpeningMiss:a.openingMiss,adaptiveOpeningMiss:b.openingMiss,spend:b.funded60to74-a.funded60to74,capital85:b.age85-a.age85,advisory85:a.age85,adaptive85:b.age85,better85:b.age85>a.age85,advisoryBreach:a.hardBreach,adaptiveBreach:b.hardBreach,avoidsBreach:a.hardBreach&&!b.hardBreach,cut:b.anyCutOver10,advisoryShortfall:a.shortfallYears>0,adaptiveShortfall:b.shortfallYears>0,advisoryCore:a.coreShortfallYears>0,adaptiveCore:b.coreShortfallYears>0};
 }
 function signedPolicyMoney(amount){return `${amount<0?"−":"+"}${fmt$(Math.abs(amount))}`;}
 function comparatorCandidates(profile,semantics,otherElection){
@@ -2856,7 +2986,7 @@ function clearPolicyResult(){
   completedPolicyInputs=null;
   const output=document.getElementById("pc_output");
   if(output)output.hidden=true;
-  for(const id of ["pc_context","pc_results","pc_checks","pc_paired"])document.getElementById(id).innerHTML="";
+  for(const id of ["pc_context","pc_opening","pc_results","pc_checks","pc_paired"])document.getElementById(id).innerHTML="";
 }
 function planCalculationKey(){
   return JSON.stringify([
@@ -2901,17 +3031,23 @@ function renderPolicyComparator(){
     const labels=semantics==="total"?"Hold total lifestyle constant":"Hold additional gap above PSS constant";
     const checkLabels=checks.map(check=>`age ${check.age} ${check.kind}${check.kind==="hard"||check.kind==="preferred"? " "+fmtFull(check.amount):""}`).join(" · ");
     document.getElementById("pc_context").textContent=`Inputs used · ${labels} · ${openingSourceLabel(profile)} · ${spendingRuleLabel(STATE)} · essentials ${fmtFull(essentialTotal)}/yr · ${checkLabels} · real return ${realReturnPercent(STATE.likely)}% · volatility ${(STATE.vol*100).toFixed(1)}% · seed ${STATE.simulationSeed} · ${runs} identical paths · age 95 horizon · ${APP_VERSION}. Advisory remains the active plan. Investment capital excludes the home.`;
+    renderTable("pc_opening",results.flatMap(({candidate,baseline,adaptive})=>
+      [baseline,adaptive].map((r,i)=>[candidate.label+(i?" · adaptive":" · advisory"),
+        fmtCents(r.oneOffRequested),fmtCents(r.oneOffFunded),fmtCents(r.oneOffShortfall),
+        r.openingMiss?"<strong>Unpaid expense</strong>":r.oneOffRequested?"Paid":"No request"])),
+      ["Election / policy","Requested","Paid","Unpaid","Opening result"]);
     renderTable("pc_results",results.flatMap(({candidate,baseline,adaptive})=>[[candidate.label+" · advisory",fmt$(candidate.profile.netPension),fmt$(baseline.funded60to69),fmt$(baseline.funded60to74),fmt$(baseline.discretionary60to74),fmt$(baseline.fundedLifetime),fmt$(baseline.age75),fmt$(baseline.age85),baseline.cutYears,baseline.shortfallYears,baseline.coreShortfallYears],[candidate.label+" · adaptive",fmt$(candidate.profile.netPension),fmt$(adaptive.funded60to69),fmt$(adaptive.funded60to74),fmt$(adaptive.discretionary60to74),fmt$(adaptive.fundedLifetime),fmt$(adaptive.age75),fmt$(adaptive.age85),adaptive.cutYears,adaptive.shortfallYears,adaptive.coreShortfallYears]]),["Election / policy","PSS p.a.","Funded age 60–69","Funded age 60–74","Discretionary age 60–74","Funded lifetime","Investments @75","Investments @85","Cut years","Unfunded years","Core shortfall years"]);
     renderTable("pc_checks",results.flatMap(({candidate,baseline,adaptive})=>[baseline,adaptive].flatMap((r,i)=>r.constraints.map(c=>[candidate.label+(i?" · adaptive":" · advisory"),c.age,c.kind,c.kind==="inactive"?"—":c.value===null?"Not evaluated":fmt$(c.value),c.kind==="hard"||c.kind==="preferred"?c.value===null?"Not evaluated":`${c.headroom>=0?"Met":"Missed"} (${signedPolicyMoney(c.headroom)})`:"No threshold",r.binding?.age===c.age?"Binding hard check":"—"]))),["Policy","Age","Check","Capital","Result","Binding"]);
     document.getElementById("pc_paired").innerHTML=results.map(({candidate,paired})=>{
-      const quantile=(key,p)=>{const sorted=paired.map(x=>x[key]).sort((a,b)=>a-b);return sorted[Math.floor((sorted.length-1)*p)];};
+      const quantile=(key,p)=>{const sorted=paired.map(x=>x[key]).sort((a,b)=>a-b);return modelPercentile(sorted,p);};
       const pct=key=>Math.round(100*paired.filter(x=>x[key]).length/paired.length)+"%";
-      return `<p><b>${candidate.label} paired Monte Carlo:</b> age-85 investment median advisory ${fmt$(quantile("advisory85",.5))}, adaptive ${fmt$(quantile("adaptive85",.5))}; age-85 investment P10 advisory ${fmt$(quantile("advisory85",.1))}, adaptive ${fmt$(quantile("adaptive85",.1))}. Paired adaptive minus advisory median funded age 60–74 ${signedPolicyMoney(quantile("spend",.5))}; median age-85 investment ${signedPolicyMoney(quantile("capital85",.5))}; P10 age-85 investment delta ${signedPolicyMoney(quantile("capital85",.1))}. Adaptive higher capital @85 on ${pct("better85")} of paths; hard-check breach advisory ${pct("advisoryBreach")}, adaptive ${pct("adaptiveBreach")}; avoids an advisory breach on ${pct("avoidsBreach")}; any core shortfall advisory ${pct("advisoryCore")}, adaptive ${pct("adaptiveCore")}; any permitted-spending shortfall advisory ${pct("advisoryShortfall")}, adaptive ${pct("adaptiveShortfall")}; adaptive cuts desired spending by more than 10% in at least one year on ${pct("cut")}.</p>`;
+      return `<p><b>${candidate.label} paired Monte Carlo:</b> Opening expense shortfall on ${pct("advisoryOpeningMiss")} of advisory and ${pct("adaptiveOpeningMiss")} of adaptive paths. Age-85 investment median advisory ${fmt$(quantile("advisory85",.5))}, adaptive ${fmt$(quantile("adaptive85",.5))}; age-85 investment P10 advisory ${fmt$(quantile("advisory85",.1))}, adaptive ${fmt$(quantile("adaptive85",.1))}. Paired adaptive minus advisory median funded age 60–74 ${signedPolicyMoney(quantile("spend",.5))}; median age-85 investment ${signedPolicyMoney(quantile("capital85",.5))}; P10 age-85 investment delta ${signedPolicyMoney(quantile("capital85",.1))}. Adaptive higher capital @85 on ${pct("better85")} of paths; hard-check breach advisory ${pct("advisoryBreach")}, adaptive ${pct("adaptiveBreach")}; avoids an advisory breach on ${pct("avoidsBreach")}; any core shortfall advisory ${pct("advisoryCore")}, adaptive ${pct("adaptiveCore")}; any annual permitted-spending shortfall advisory ${pct("advisoryShortfall")}, adaptive ${pct("adaptiveShortfall")}; adaptive cuts desired spending by more than 10% in at least one year on ${pct("cut")}.</p>`;
     }).join("");
     completedPolicyInputs=policyInputKey();
     const output=document.getElementById("pc_output");
     if(output)output.hidden=false;
-    status.textContent="Comparison complete. Advisory remains your active plan.";
+    const unpaidOpening=results.some(({baseline,adaptive})=>baseline.openingMiss||adaptive.openingMiss);
+    status.textContent="Comparison complete. Advisory remains your active plan."+(unpaidOpening?" Check the unpaid opening expense below before comparing balances.":"");
   }catch(error){
     clearPolicyResult();
     status.textContent=error.message;
@@ -2934,25 +3070,50 @@ function runWithSequence(order,opts){
   const startAge=opts.startAge??p.retireAge,endAge=opts.endAge??95;
   const years=endAge-startAge;const mean=opts.mean??STATE.likely;const sd=opts.sd??STATE.vol;
   if(order==="smooth")return runModel({...opts,profile:p,abpReturn:mean,accumReturn:mean*0.85});
-  const arr=[];for(let y=0;y<years;y++){const q=(y+0.5)/years;arr.push(mean+sd*inverseNormal(q));}
-  if(order==="worst")arr.sort((a,b)=>a-b);else if(order==="best")arr.sort((a,b)=>b-a);
+  // Permute a complete set only through the selected birthday. Otherwise two
+  // prefixes of a longer sorted series would have different average returns.
+  const count=Math.max(0,Math.min(years,(opts.targetAge??STATE.targetAge)-startAge));
+  const arr=Array.from({length:count},(_,i)=>mean+sd*inverseNormal((i+.5)/count));
+  if(order==="best")arr.reverse();
+  while(arr.length<years)arr.push(mean);
   return runModel({...opts,profile:p,annualReturns:arr.map(r=>({A:r,B:r*0.85}))});
 }
 
 /* ========== BINARY SEARCHES ========== */
 const BREAKEVEN_MAX_RETURN=0.18;
-function findBreakevenReturn(targetCapAtAge,opts={}){
-  const p=opts.profile||getProfile();
+// Budget rules can move with investment returns. A single binary search
+// across both endpoints misses attainable capital in the middle.
+function breakevenCurve(opts={},evaluate=null){
+  const profile=opts.profile||getProfile();
   const endAge=opts.targetAge??STATE.targetAge;
-  const capitalAt=rate=>runModel({...opts,profile:p,endAge,abpReturn:rate,accumReturn:rate*0.85}).rows.at(-1).total;
-  if(capitalAt(0)>=targetCapAtAge)return 0;
-  let lo=0,hi=BREAKEVEN_MAX_RETURN;
-  if(capitalAt(hi)<targetCapAtAge)return null;
-  for(let i=0;i<30;i++){
-    const mid=(lo+hi)/2;
-    if(capitalAt(mid)<targetCapAtAge)lo=mid;else hi=mid;
+  const capitalAt=evaluate??(rate=>runModel({...opts,profile,endAge,abpReturn:rate,accumReturn:rate*.85}).rows.at(-1).total);
+  const points=Array.from({length:Math.round(BREAKEVEN_MAX_RETURN*400)+1},(_,i)=>{
+    const rate=i/400;
+    return {rate,capital:capitalAt(rate)};
+  });
+  return {capitalAt,points};
+}
+function breakevenRanges(goal,{capitalAt,points}){
+  const ranges=[];
+  let start=points[0].capital>=goal?points[0].rate:null;
+  for(let i=1;i<points.length;i++){
+    const previous=points[i-1],current=points[i];
+    const wasAbove=previous.capital>=goal;
+    if(wasAbove===(current.capital>=goal))continue;
+    let low=previous.rate,high=current.rate;
+    for(let n=0;n<28;n++){
+      const mid=(low+high)/2;
+      if((capitalAt(mid)>=goal)===wasAbove)low=mid;
+      else high=mid;
+    }
+    if(wasAbove){ranges.push({start,end:low});start=null;}
+    else start=high;
   }
-  return hi;
+  if(start!==null)ranges.push({start,end:points.at(-1).rate});
+  return ranges;
+}
+function findBreakevenReturn(targetCapAtAge,opts={}){
+  return breakevenRanges(targetCapAtAge,breakevenCurve(opts))[0]?.start??null;
 }
 function findMaxOneOff(opts={}){
   const p=opts.profile||getProfile();
@@ -3005,9 +3166,9 @@ function runCPI(opts={}){
   const baseReturn=opts.abpReturn??STATE.likely;
   const baseAccumReturn=opts.accumReturn??baseReturn*0.85;
   const drag=STATE.cpiDrag/100;
-  const shockStart=Math.max(startAge+1,STATE.cpiAge);
+  const shockStart=STATE.cpiAge;
   const shockEnd=shockStart+STATE.cpiDur-1;
-  const inShock=age=>age>=shockStart&&age<=shockEnd;
+  const inShock=age=>age>startAge&&age>=shockStart&&age<=shockEnd;
   const annualReturns=[],annualPension=[];
   for(let age=startAge+1;age<=endAge;age++){
     const shocked=inShock(age);
@@ -3385,28 +3546,46 @@ function renderPre60(){
 }
 
 /* ========== THREE-POOL ========== */
+function poolChartAges(retireAge,targetAge){
+  return [...new Set([65,targetAge,80,90])].filter(a=>a>=retireAge&&a<=95).sort((a,b)=>a-b);
+}
 function renderTwoPool(){
   const p=getProfile();const sim=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85});
   const tbcAlloc=sim.tbcAlloc;const tc=getThemeColors();const ta=STATE.targetAge;const idx=tIdx();
   document.getElementById("tpCards").innerHTML=`
-    <div class="card"><div class="label">Pool A @60</div><div class="value">${fmt$(p.poolA_day1??tbcAlloc.poolA)}</div><div class="sub">tax-free ABP · ${openingSourceLabel(p)}</div></div>
-    <div class="card"><div class="label">Pool B @60</div><div class="value">${fmt$(p.poolB_day1??tbcAlloc.poolB)}</div><div class="sub">15% earnings tax (fully commuted Day 1)</div></div>
-    <div class="card"><div class="label">Pool C @60</div><div class="value">${fmt$(p.poolC_day1??0)}</div><div class="sub">external ETF — seeded Day 1, builds from surplus</div></div>
-    <div class="card"><div class="label">Pool A @${ta}</div><div class="value">${fmt$(sim.rows[idx].abp)}</div><div class="sub">after mandatory draws</div></div>
-    <div class="card"><div class="label">Pool B @${ta}</div><div class="value">${fmt$(sim.rows[idx].acc)}</div><div class="sub">own earnings only</div></div>
-    <div class="card good"><div class="label">Pool C @${ta}</div><div class="value">${fmt$(sim.rows[idx].poolC)}</div><div class="sub">accumulated surplus</div></div>
+    <div class="card"><div class="label">Pool A @${p.retireAge} · opening</div><div class="value">${fmt$(p.poolA_day1??tbcAlloc.poolA)}</div><div class="sub">Before any one-off · ${openingSourceLabel(p)}</div></div>
+    <div class="card"><div class="label">Pool B @${p.retireAge} · opening</div><div class="value">${fmt$(p.poolB_day1??tbcAlloc.poolB)}</div><div class="sub">Before any one-off · accumulation</div></div>
+    <div class="card"><div class="label">Pool C @${p.retireAge} · opening</div><div class="value">${fmt$(p.poolC_day1??0)}</div><div class="sub">Before any one-off · external investments</div></div>
+    <div class="card"><div class="label">Pool A @${ta}</div><div class="value">${fmt$(sim.rows[idx].abp)}</div><div class="sub">After withdrawals and transfers</div></div>
+    <div class="card"><div class="label">Pool B @${ta}</div><div class="value">${fmt$(sim.rows[idx].acc)}</div><div class="sub">Closing accumulation balance</div></div>
+    <div class="card good"><div class="label">Pool C @${ta}</div><div class="value">${fmt$(sim.rows[idx].poolC)}</div><div class="sub">Closing external balance</div></div>
   `;
   // Donuts at key ages
-  const keyAges=[65,ta,80,90].filter(a=>a>=p.retireAge&&a<=95);
+  const keyAges=poolChartAges(p.retireAge,ta);
+  for(const name of Object.keys(STATE.charts)){
+    if(name.startsWith("donut_")){
+      STATE.charts[name].destroy();
+      delete STATE.charts[name];
+    }
+  }
   const donutRow=document.getElementById("donut_row");donutRow.innerHTML="";
   keyAges.forEach(age=>{
     const wrap=document.createElement("div");wrap.style.cssText="text-align:center;";
-    const label=document.createElement("div");label.textContent=`Age ${age}`;label.style.cssText="font-size:11px;color:var(--muted);margin-bottom:4px";
-    const canvas=document.createElement("canvas");canvas.id=`donut_${age}`;canvas.style.cssText="width:120px;height:120px;max-width:120px;max-height:120px";
-    wrap.appendChild(label);wrap.appendChild(canvas);donutRow.appendChild(wrap);
     const r=sim.rows[age-p.retireAge];
+    const label=document.createElement("div");label.textContent=`Age ${age} · ${fmt$(r.total)}`;
+    label.style.cssText="font-size:.875rem;color:var(--muted);margin-bottom:4px";
+    const canvas=document.createElement("canvas");canvas.id=`donut_${age}`;canvas.style.cssText="width:120px;height:120px;max-width:120px;max-height:120px";
+    wrap.appendChild(label);donutRow.appendChild(wrap);
+    if(r.total<RETIREMENT_ENGINE.FUNDING_TOLERANCE){
+      const message=document.createElement("p");message.textContent="No investments left";
+      wrap.appendChild(message);return;
+    }
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",`Age ${age}. Pool A ${fmtFull(r.poolA)}, Pool B ${fmtFull(r.poolB)}, Pool C ${fmtFull(r.poolC)}`);
+    wrap.appendChild(canvas);
     setTimeout(()=>{
-      const id=`donut_${age}`;if(STATE.charts[id])STATE.charts[id].destroy();
+      if(!canvas.isConnected)return;
+      const id=canvas.id;
       STATE.charts[id]=new Chart(canvas,{type:"doughnut",data:{labels:["Pool A","Pool B","Pool C"],datasets:[{data:[Math.max(0,r.abp),Math.max(0,r.acc),Math.max(0,r.poolC)],backgroundColor:[tc.poolA,tc.poolB,tc.poolC],borderWidth:0}]},options:{maintainAspectRatio:true,responsive:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${fmt$(c.raw)} (${(c.raw/(r.total||1)*100).toFixed(0)}%)`}}}}});
     },0);
   });
@@ -3417,7 +3596,7 @@ function renderTwoPool(){
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},
     scales:{y:{ticks:{callback:moneyTick}}}}});
-  renderTable("tp_tbl",[p.retireAge,65,70,ta,80,85,90,95].filter((a,i,ar)=>ar.indexOf(a)===i&&a>=p.retireAge&&a<=95).map(age=>{
+  renderTable("tp_tbl",[p.retireAge,65,70,ta,80,85,90,95].filter((a,i,ar)=>ar.indexOf(a)===i&&a>=p.retireAge&&a<=95).sort((a,b)=>a-b).map(age=>{
     const r=sim.rows[age-p.retireAge];const tot=r.total||1;
     return[age,fmt$(r.abp),fmt$(r.acc),fmt$(r.poolC),fmt$(r.total),
       ((r.abp/tot)*100).toFixed(0)+"% / "+((r.acc/tot)*100).toFixed(0)+"% / "+((r.poolC/tot)*100).toFixed(0)+"%"];
@@ -3463,6 +3642,7 @@ function renderTrajectory(){
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},
     scales:{y:{ticks:{callback:moneyTick}}}},_milestones:[{age:65,label:"65"},{age:75,label:"75"},{age:80,label:"80"}]});
+  attachMoneyTrail("tj_chart",likely.rows,"Likely",[{name:"Conservative",rows:conserv.rows},{name:"Base",rows:base.rows}]);
   document.getElementById("wf-title").textContent=`Opening to closing capital · ages ${p.retireAge}–${ta} (likely path)`;
   const movement=capitalMovement(likely.rows,idx);
   const wfItems=[
@@ -3548,6 +3728,7 @@ function renderIncome(){
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},scales:{y:{stacked:true,ticks:{callback:moneyTick}},x:{stacked:true}}}});
   const isMiss=r=>r.spendingShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE;
+  attachMoneyTrail("in_chart",sim.rows,"Likely");
   const firstShortfall=operatingRows.find(isMiss);
   const phases=lifestylePhaseDefinitions(sim,p);
   const cashflowPhases=cashflowSubPhases(phases,sim);
@@ -3634,36 +3815,38 @@ function renderIncome(){
 function renderReinvest(){
   const p=getProfile();const sim=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85});
   const tc=getThemeColors();const ages=sim.rows.map(r=>r.age);
-  const totalRecycled=sim.rows.reduce((sum,r)=>sum+Math.max(0,r.toABP||0)+Math.max(0,r.toPoolC||0),0);
+  const totalRecycled=sim.rows.reduce((sum,r)=>sum+Math.max(0,r.toABP||0)+Math.max(0,r.totalToPoolC),0);
   const totalPoolCUsed=sim.rows.reduce((sum,r)=>sum+(r.poolCDraw||0)+(r.oneOffPoolCDrawn||0),0);
   const empty=document.getElementById("ri-empty");
   if(empty){
-    empty.hidden=totalRecycled>.005||totalPoolCUsed>.005;
+    empty.hidden=totalRecycled>=.005||totalPoolCUsed>=.005;
     empty.innerHTML=empty.hidden?"":`<b>No Pool C recycling or withdrawal occurs in this scenario.</b> The chart is intentionally zero: the active spending rule uses every compulsory Pool A payment, no PSS pension sits above the spending target, and the selected policy does not need Pool C. Pool C can still grow from investment returns; see the reconciliation table below.`;
   }
+  attachMoneyTrail("ri_chart",sim.rows,"Likely");
   makeChart("ri_chart",{type:"bar",data:{labels:ages,datasets:[
     {label:"Surplus → Pool A (TBC headroom)",data:sim.rows.map(r=>r.toABP),backgroundColor:tc.poolA,stack:"s"},
     {label:"Mandatory-draw surplus → Pool C",data:sim.rows.map(r=>Math.max(0,r.toPoolC-(r.pensionToPoolC||0))),backgroundColor:tc.poolC,stack:"s"},
     {label:"PSS pension surplus → Pool C",data:sim.rows.map(r=>r.pensionToPoolC||0),backgroundColor:tc.good,stack:"s"},
+    {label:"Pool A ceiling transfer to Pool C",data:sim.rows.map(r=>r.ceilingTransfer),backgroundColor:tc.acc3,stack:"s"},
     {label:"Pool C used for spending",data:sim.rows.map(r=>-((r.poolCDraw||0)+(r.oneOffPoolCDrawn||0))),backgroundColor:tc.warn,stack:"s"}
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},scales:{y:{stacked:true,ticks:{callback:moneyTick}},x:{stacked:true}}}});
-  // Show every year 60-90 with a Pool C return column so the balance reconciles row-by-row.
   // Pool C balance[yr] = prior balance + return + deposits - explicit withdrawals.
-  const allDisplay=sim.rows.filter(r=>r.age<=90);
-  const keyAges=new Set([p.retireAge,p.retireAge+1,65,70,75,80,85,90]);
-  const display=STATE.reinvestTableMode==="all"?allDisplay:allDisplay.filter(r=>keyAges.has(r.age)||(r.toPoolC||0)>.005||(r.toABP||0)>.005||(r.poolCDraw||0)>.005||(r.oneOffPoolCDrawn||0)>.005);
+  const allDisplay=sim.rows;
+  const keyAges=new Set([p.retireAge,p.retireAge+1,65,70,75,80,85,90,95,STATE.targetAge]);
+  const display=STATE.reinvestTableMode==="all"?allDisplay:allDisplay.filter(r=>keyAges.has(r.age)||r.totalToPoolC>=.005||(r.toABP||0)>=.005||(r.poolCDraw||0)>=.005||(r.oneOffPoolCDrawn||0)>=.005);
   document.querySelectorAll("[data-reinvest-table-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.reinvestTableMode===STATE.reinvestTableMode)));
   const reinvestViewNote=document.getElementById("reinvest-table-view-note");
-  if(reinvestViewNote)reinvestViewNote.textContent=STATE.reinvestTableMode==="all"?"Every annual planning row from retirement to age 90 is shown.":"Key view includes the main age checkpoints and every year with a Pool C deposit or withdrawal; no activity is hidden.";
+  if(reinvestViewNote)reinvestViewNote.textContent=STATE.reinvestTableMode==="all"?"Every year from retirement through age 95 is shown.":"Key view includes the main age checkpoints and every year with a Pool C deposit or withdrawal; no activity is hidden.";
   const rows=display.map(r=>{
     const simIndex=sim.rows.findIndex(candidate=>candidate===r);
     const prevPoolC=simIndex===0?(p.poolC_day1??0):sim.rows[simIndex-1].poolC;
     const poolCReturn=prevPoolC*r.rC;
     const poolCUsed=(r.poolCDraw||0)+(r.oneOffPoolCDrawn||0);
-    return[r.age,fmt$(r.mandDraw),fmt$(r.realExit),fmt$(r.surplus),fmt$(r.pensionToPoolC||0),fmt$(r.toPoolC),fmt$(poolCUsed),fmt$(poolCReturn),fmt$(r.poolC)];
+    return [r.age,...[prevPoolC,r.mandDraw,r.realExit,r.surplus,r.toPoolC-r.pensionToPoolC,
+      r.pensionToPoolC,r.ceilingTransfer,r.totalToPoolC,poolCUsed,poolCReturn,r.poolC].map(fmtCents)];
   });
-  renderTable("ri_tbl",rows,["Age","Mandatory draw","Spent from mand. draw","Mandatory surplus","PSS surplus","Total → Pool C","Pool C withdrawal","Pool C return","Pool C balance"]);
+  renderTable("ri_tbl",rows,["Age","Opening C","Mandatory draw","Spent from mand. draw","Mandatory surplus","Mandatory surplus to C","PSS surplus to C","Pool A ceiling transfer","Total → Pool C","Pool C withdrawal","Pool C return","Pool C balance"]);
   const tbl=document.getElementById("ri_tbl");
   if(tbl&&!document.getElementById("ri_note")){
     const note=document.createElement("p");
@@ -3671,7 +3854,7 @@ function renderReinvest(){
     tbl.parentNode.insertBefore(note,tbl.nextSibling);
   }
   const note=document.getElementById("ri_note");
-  if(note)note.textContent=`Each row reconciles: Pool C balance = prior balance + Pool C return + deposits − explicit Pool C withdrawals. ${poolCPolicyExplanation()} Pool C return = prior balance × (likely return − drag). ${openingPoolNote(p)} The Pool A ceiling through age 74 is a fixed routing assumption.`;
+  if(note)note.textContent=`Pool C balance = prior balance + Pool C return + deposits − explicit Pool C withdrawals. Deposits include any surplus sent to C and the transfer of money above the Pool A ceiling. This transfer moves existing investments between pools. Amounts round independently to cents. ${poolCPolicyExplanation()} Pool C return = prior balance × (likely return − drag). ${openingPoolNote(p)} The Pool A ceiling through age 74 is a fixed routing assumption.`;
 }
 
 /* ========== ONE-OFF ========== */
@@ -3926,13 +4109,16 @@ function renderMC(){
   document.getElementById("mc_funding_note").textContent=idx>0
     ?`Spending checks cover every year through age ${ta}. Capital is measured at age ${ta} against a ${fmtFull(p.floor*1000)} floor. ${STATE.essentialSpending===null?"Set essential spending in Plan controls to test it separately.":`Essentials are ${fmtFull(STATE.essentialSpending)} per year.`}`
     :"The selected age is the opening snapshot before the first spending year.";
+  const opening=runModel({profile:p,endAge:p.retireAge}).rows[0];
+  if(opening.oneOffRequested>0)document.getElementById("mc_funding_note").textContent+=
+    ` Annual counts exclude the retirement one-off. On every path ${fmtCents(opening.oneOffFunded)} is paid and ${fmtCents(opening.oneOffShortfall)} is unpaid at retirement.`;
   const fundingCards=(age,qualifier)=>{
     const tallies=mc.funding[age-p.retireAge];
     if(!tallies||age<=p.retireAge)return "";
     return [
       metric("Capital floor"+qualifier,tallies.capital),
       metric("Full budget every year"+qualifier,tallies.lifestyle),
-      metric("Full budget and capital floor"+qualifier,tallies.lifestyleAndCapital),
+      metric((opening.oneOffRequested?"Annual budget and capital floor":"Full budget and capital floor")+qualifier,tallies.lifestyleAndCapital),
       ...(STATE.essentialSpending===null?[]:[
         metric("Essentials every year"+qualifier,tallies.essentials),
         metric("Essentials and capital floor"+qualifier,tallies.essentialsAndCapital),
@@ -3976,7 +4162,7 @@ function histogramGroups(sorted,p){
     const name=i===0?"Below "+fmtFull(high):fmtFull(low)+(Number.isFinite(high)?" to below "+fmtFull(high):" and above");
     const group=sorted.filter(value=>value>=low&&value<high);
     const count=group.length;
-    const median=count?(group[Math.floor((count-1)/2)]+group[Math.floor(count/2)])/2:null;
+    const median=modelPercentile(group,.5);
     return [name,count,(100*count/sorted.length).toFixed(1)+"%",median===null?"—":fmtFull(median)];
   });
   return {levels,rows};
@@ -3996,9 +4182,9 @@ function renderHistogram(){
     if(left>=floor)return tc.good+"cc";
     return (right<floor||(right===floor&&i!==bins-1)?tc.bad:tc.warn)+"cc";
   });
-  const pct=q=>sorted[Math.floor(q*(sorted.length-1))];
+  const pct=q=>modelPercentile(sorted,q);
   document.getElementById("hist_title").textContent=`Outcome distribution at age ${ta} (${STATE.runs} runs)`;
-  const stats=[["P10",pct(.10)],["P25",pct(.25)],["Median",(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2],["P75",pct(.75)],["P90",pct(.90)],["Mean",sorted.reduce((s,v)=>s+v,0)/sorted.length]];
+  const stats=[["P10",pct(.10)],["P25",pct(.25)],["Median",pct(.5)],["P75",pct(.75)],["P90",pct(.90)],["Mean",sorted.reduce((s,v)=>s+v,0)/sorted.length]];
   document.getElementById("hist_cards").innerHTML=stats.map(([label,value])=>`<div class="card"><div class="label">${label}</div><div class="value">${fmt$(value)}</div></div>`).join("");
   makeChart("hist_chart",{type:"bar",data:{labels,datasets:[
     {label:`Capital outcomes @${ta}`,data:counts,backgroundColor:colors,borderWidth:0}
@@ -4059,10 +4245,14 @@ function renderSequence(){
   const worst=runWithSequence("worst",{profile:p,mean:STATE.likely,sd:STATE.vol});
   const smooth=runWithSequence("smooth",{profile:p,mean:STATE.likely,sd:STATE.vol});
   const ages=smooth.rows.map(r=>r.age);
+  const i=STATE.targetAge-p.retireAge;
+  document.getElementById("sq_note").textContent=i<1
+    ?"The selected birthday is the retirement date. Choose a later target to compare the order of returns."
+    :`Through age ${STATE.targetAge}, both orders use the same ${i} annual returns. Stronger years first leaves ${fmtFull(best.rows[i].total)} and weaker years first leaves ${fmtFull(worst.rows[i].total)}. When you are saving, later gains may help more. The steady line uses one return every year.${STATE.targetAge<95?" All three use the same steady rate after the selected birthday.":""}`;
   makeChart("sq_chart",{type:"line",data:{labels:ages,datasets:[
-    {label:"Best ordering (luck)",data:best.rows.map(r=>r.total),borderColor:tc.good,tension:.2},
+    {label:"Stronger years first",data:best.rows.map(r=>r.total),borderColor:tc.acc2,tension:.2},
     {label:"Smooth (likely)",data:smooth.rows.map(r=>r.total),borderColor:tc.acc,tension:.2,borderWidth:3},
-    {label:"Worst ordering (shock)",data:worst.rows.map(r=>r.total),borderColor:tc.warn,tension:.2},
+    {label:"Weaker years first",data:worst.rows.map(r=>r.total),borderColor:tc.acc3,tension:.2},
     {label:"Floor",data:ages.map(()=>p.floor*1000),borderColor:tc.bad,borderDash:[4,4],pointRadius:0}
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},
@@ -4099,21 +4289,22 @@ function renderSensitivity(){
 /* ========== BREAKEVEN ========== */
 function renderBreakeven(){
   const p=getProfile();const ta=STATE.targetAge;
-  const bkBase=findBreakevenReturn(p.target*1000);
-  const bkFloor=findBreakevenReturn(p.floor*1000);
-  const bkStrong=findBreakevenReturn(p.strong*1000);
-  const ceiling=Math.round(BREAKEVEN_MAX_RETURN*100);
-  const result=rate=>rate===null?`Unreached at ${ceiling}%`:`${(rate*100).toFixed(2)}% pa`;
-  document.getElementById("be_cards").innerHTML=`
-    <div class="card"><div class="label">Floor @${ta}</div><div class="value">${result(bkFloor)}</div><div class="sub">${fmt$(p.floor*1000)}</div></div>
-    <div class="card good"><div class="label">Target @${ta}</div><div class="value">${result(bkBase)}</div><div class="sub">${fmt$(p.target*1000)}</div></div>
-    <div class="card accent"><div class="label">Strong @${ta}</div><div class="value">${result(bkStrong)}</div><div class="sub">${fmt$(p.strong*1000)}</div></div>
-  `;
-  const rates=[];for(let r=0;r<=ceiling;r+=0.25)rates.push(r);
+  const curve=breakevenCurve({profile:p,targetAge:ta});
+  const asRate=rate=>(rate*100).toFixed(2)+"%";
+  const result=goal=>{
+    const intervals=breakevenRanges(goal,curve);
+    if(!intervals.length)return "Unreached at 18% and all lower sampled rates";
+    return intervals.map(({start,end})=>asRate(start)===asRate(end)
+      ?`Near ${asRate(start)}`:`${asRate(start)} to ${asRate(end)}`).join(" or ");
+  };
+  document.getElementById("be_cards").innerHTML=[["Floor",p.floor],["Target",p.target],["Strong",p.strong]].map(([label,k])=>
+    `<div class="card"><div class="label">${label} @${ta} · ${fmtFull(k*1000)}</div><div class="value" style="font-size:1.12rem;letter-spacing:normal;line-height:1.35;white-space:normal">${result(k*1000)}</div><div class="sub">Estimated real returns meeting this capital goal</div></div>`
+  ).join("");
+  const rates=curve.points.map(point=>point.rate*100);
+  const vals=curve.points.map(point=>point.capital);
   const tc=getThemeColors();
-  const vals=rates.map(r=>{const sim=runModel({profile:p,abpReturn:r/100,accumReturn:r*0.85/100});return sim.rows[tIdx()]?.total??0;});
   makeChart("be_chart",{type:"line",data:{labels:rates.map(r=>r.toFixed(2)+"%"),datasets:[
-    {label:`Capital @${ta}`,data:vals,borderColor:tc.acc,tension:.3,pointRadius:0},
+    {label:`Capital @${ta}`,data:vals,borderColor:tc.acc,tension:0,pointRadius:0},
     {label:"Target "+fmt$(p.target*1000),data:rates.map(()=>p.target*1000),borderColor:tc.acc3,borderDash:[5,5],pointRadius:0},
     {label:"Floor "+fmt$(p.floor*1000),data:rates.map(()=>p.floor*1000),borderColor:tc.bad,borderDash:[5,5],pointRadius:0},
     {label:"Strong "+fmt$(p.strong*1000),data:rates.map(()=>p.strong*1000),borderColor:tc.good,borderDash:[5,5],pointRadius:0}
@@ -4183,12 +4374,12 @@ function renderTornado(){
   const p=getProfile();const ta=STATE.targetAge;const idx=tIdx();
   const base=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85}).rows[idx]?.total??0;
   const factors=[
-    {name:"ABP return",lo:{abpReturn:STATE.likely-0.03,accumReturn:(STATE.likely-0.03)*0.85},hi:{abpReturn:STATE.likely+0.03,accumReturn:(STATE.likely+0.03)*0.85}},
+    {name:"ABP return (−3 / +3 points)",lo:{abpReturn:STATE.likely-0.03,accumReturn:(STATE.likely-0.03)*0.85},hi:{abpReturn:STATE.likely+0.03,accumReturn:(STATE.likely+0.03)*0.85}},
     STATE.totalSpendTarget!==null
-      ? {name:"Annual spending budget (±$10k)",lo:{totalSpendTarget:STATE.totalSpendTarget+10000},hi:{totalSpendTarget:Math.max(0,STATE.totalSpendTarget-10000)}}
-      : {name:"Lifestyle gap",lo:(STATE.spendMode==="fixed"?{gapBands:makeBandsFromGap(40000,p.retireAge),spendMode:"fixed"}:{spendReturnPct:Math.min(1,STATE.spendReturnPct+0.25)}),hi:(STATE.spendMode==="fixed"?{gapBands:makeBandsFromGap(18000,p.retireAge),spendMode:"fixed"}:{spendReturnPct:Math.max(0,STATE.spendReturnPct-0.25)})},
-    {name:"Pool C drag",lo:{poolCDrag:Math.min(0.02,STATE.poolCDrag+0.005)},hi:{poolCDrag:Math.max(0,STATE.poolCDrag-0.005)}},
-    {name:"Return sequence",loRun:()=>runWithSequence("worst",{profile:p,mean:STATE.likely,sd:STATE.vol}).rows[idx]?.total??0,hiRun:()=>runWithSequence("best",{profile:p,mean:STATE.likely,sd:STATE.vol}).rows[idx]?.total??0}
+      ? {name:"Annual spending budget (+$10k / −$10k)",lo:{totalSpendTarget:STATE.totalSpendTarget+10000},hi:{totalSpendTarget:Math.max(0,STATE.totalSpendTarget-10000)}}
+      : {name:STATE.spendMode==="fixed"?"Extra above PSS ($40k / $18k)":"Override (+25 / −25 points)",lo:(STATE.spendMode==="fixed"?{gapBands:makeBandsFromGap(40000,p.retireAge),spendMode:"fixed"}:{spendReturnPct:Math.min(1,STATE.spendReturnPct+0.25)}),hi:(STATE.spendMode==="fixed"?{gapBands:makeBandsFromGap(18000,p.retireAge),spendMode:"fixed"}:{spendReturnPct:Math.max(0,STATE.spendReturnPct-0.25)})},
+    {name:"Pool C drag (+0.5 / −0.5 points)",lo:{poolCDrag:Math.min(0.02,STATE.poolCDrag+0.005)},hi:{poolCDrag:Math.max(0,STATE.poolCDrag-0.005)}},
+    {name:"Return order (weak first / strong first)",loRun:()=>runWithSequence("worst",{profile:p,mean:STATE.likely,sd:STATE.vol}).rows[idx]?.total??0,hiRun:()=>runWithSequence("best",{profile:p,mean:STATE.likely,sd:STATE.vol}).rows[idx]?.total??0}
   ];
   const tc=getThemeColors();
   const rows=factors.map(f=>{
@@ -4196,14 +4387,14 @@ function renderTornado(){
     const hi=f.hiRun?f.hiRun():runModel({profile:p,...f.hi}).rows[idx]?.total??0;
     return{name:f.name,lo,hi,loD:lo-base,hiD:hi-base};
   }).sort((a,b)=>Math.abs(b.hiD-b.loD)-Math.abs(a.hiD-a.loD));
-  makeChart("to_chart",{type:"bar",data:{labels:rows.map(r=>r.name),datasets:[
-    {label:"Downside",data:rows.map(r=>r.loD),backgroundColor:tc.bad+"cc"},
-    {label:"Upside",data:rows.map(r=>r.hiD),backgroundColor:tc.good+"cc"}
+  makeChart("to_chart",{type:"bar",data:{labels:rows.map(r=>r.name.split(" (")[0]),datasets:[
+    {label:"Case A",data:rows.map(r=>r.loD),backgroundColor:tc.acc2+"cc"},
+    {label:"Case B",data:rows.map(r=>r.hiD),backgroundColor:tc.acc3+"cc"}
   ]},options:{indexAxis:"y",maintainAspectRatio:false,responsive:true,
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.x)}}},
     scales:{x:{ticks:{callback:moneyTick},stacked:false}}}});
   renderTable("tor_tbl",rows.map(r=>[r.name,fmt$(r.lo),fmt$(base),fmt$(r.hi),pctDiff(base,r.lo),pctDiff(base,r.hi)]),
-    ["Factor","Low case","Base",`High @${ta}`,"Low Δ","High Δ"]);
+    ["Factor (A / B)","Case A",`Base @${ta}`,"Case B","A change","B change"]);
 }
 
 /* ========== HEALTH ========== */
@@ -4250,6 +4441,7 @@ function renderHealth(){
     } else hs.innerHTML=`<div class="note" style="margin-bottom:10px">Select a scenario to see how much care it funds. The model pays care bills from Pool B, then Pool A, then Pool C if your Pool C policy allows. The capital chart reflects amounts the plan can actually pay.</div>`;
   }
   const palette=[tc.warn,tc.bad,tc.acc3,tc.poolC,tc.pension,tc.soft,tc.muted];
+  attachMoneyTrail("hl_chart",base.rows,"Base (healthy)",health,sel?.name);
   makeChart("hl_chart",{type:"line",data:{labels:ages,datasets:[
     {label:"Base (healthy)",data:base.rows.map(r=>r.total),borderColor:tc.good,tension:.2,borderWidth:2,pointRadius:0}
   ].concat(health.map((h,i)=>({label:h.name,data:h.rows.map(r=>r.total),borderColor:palette[i%palette.length],tension:.2,pointRadius:0,
@@ -4269,6 +4461,12 @@ function renderCPI(){
   const p=getProfile();const tc=getThemeColors();
   const base=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85});
   const shock=runCPI({profile:p});
+  const affected=shock.filter(r=>r.inShock);
+  const interval=document.getElementById("cp_interval");
+  const requested=`Requested from age ${STATE.cpiAge-1} to ${STATE.cpiAge+STATE.cpiDur-1}.`;
+  interval.textContent=affected.length
+    ?`${requested} Applied from age ${affected[0].age-1} to ${affected.at(-1).age} (${affected.length} of ${STATE.cpiDur} years). Only years inside retirement through age 95 count.`
+    :`${requested} No overlap with retirement from age ${p.retireAge} to 95. No shock applied. Change the first affected year or duration to test this scenario.`;
   const ages=base.rows.map(r=>r.age);
   makeChart("cp_chart",{type:"line",data:{labels:ages,datasets:[
     {label:"Base",data:base.rows.map(r=>r.total),borderColor:tc.acc,tension:.2,pointRadius:0},
@@ -4323,6 +4521,8 @@ function renderScenComp(){
   const chartOptions={maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},
     scales:{y:{ticks:{callback:moneyTick}}}};
+  attachMoneyTrail("sc_left_chart",simA.rows,"Current likely");
+  attachMoneyTrail("sc_right_chart",simB.rows,"Alternative");
   makeChart("sc_left_chart",{type:"line",data:{labels:ages,datasets:[
     {label:scA.name,data:simA.rows.map(r=>r.total),borderColor:tc.acc,tension:.2,borderWidth:2},
     {label:"Floor",data:ages.map(()=>p.floor*1000),borderColor:tc.bad,borderDash:[4,4],pointRadius:0}
@@ -4457,51 +4657,164 @@ function renderAudit(){
 }
 
 /* ========== RECALIBRATE ========== */
-function renderRecalibrate(){
-  const p=getProfile();
-  const panel=document.getElementById("rc_result_panel");if(!panel)return;
-  const ageInput=document.getElementById("rc_age");
-  const actualAge=ageInput.valueAsNumber;
-  ageInput.min=p.retireAge;
-  document.getElementById("rc_age_help").textContent=`Use a whole age from your retirement age (${p.retireAge}) through 95.`;
-  const error=document.getElementById("rc_error");
-  const balances=["rc_poolA","rc_poolB","rc_poolC"].map(id=>document.getElementById(id).valueAsNumber);
-  const gapInput=document.getElementById("rc_gap").valueAsNumber;
-  const problem=!Number.isInteger(actualAge)||!ageInput.validity.valid
-    ?"Enter a whole age within the retirement forecast."
-    :balances.some(value=>!Number.isFinite(value)||value<0)
-      ?"Enter all three pool balances. Use zero for an empty pool."
-      :gapInput<0?"Enter a non-negative annual spending gap.":"";
-  error.textContent=problem;
-  error.hidden=!problem;
-  panel.style.display=problem?"none":"block";
-  if(problem)return;
-  const [actualA,actualB,actualC]=balances;
-  const model=runModel({profile:p}).rows;
-  const modelAtAge=model[actualAge-p.retireAge];
-  const actualGap=Number.isFinite(gapInput)?gapInput:model[actualAge-p.retireAge+1]?.gap??0;
-  const actualTotal=actualA+actualB+actualC;
-  const modelTotal=modelAtAge.total;
-  const targetIdx=Math.max(0,STATE.targetAge-p.retireAge);
-  const base=model[targetIdx];
-  const recal=runModel({
-    profile:p,startHeadroom:modelAtAge.headroom,
-    startAge:actualAge,startAbp:actualA,startAcc:actualB,startPoolC:actualC,
-    gapBands:makeBandsFromGap(actualGap,actualAge),gapGrowth:0,spendMode:"fixed",totalSpendTarget:null,oneOff:0
+function reviewProjection(profile,point,balances,fixedGap){
+  const [startAbp,startAcc,startPoolC]=balances;
+  return runModel({
+    profile,startAge:point.age,startAbp,startAcc,startPoolC,startHeadroom:point.headroom,oneOff:0,
+    ...(fixedGap===null?{budgetYearOffset:point.age-profile.retireAge}:
+      {gapBands:makeBandsFromGap(fixedGap,point.age),gapGrowth:0,spendMode:"fixed",totalSpendTarget:null})
+  }).rows;
+}
+
+function reviewWindow(rows,age,target){
+  const start=rows?.find(r=>r.age===age);
+  const end=rows?.find(r=>r.age===target);
+  if(!start||!end||target<age)return null;
+  const years=rows.filter(r=>r.age>age&&r.age<=target);
+  const sum=key=>years.reduce((n,row)=>n+row[key],0);
+  return {paid:sum("fundedTotalSpend"),planned:sum("targetSpend"),unpaid:sum("spendingShortfall"),
+    first:years.find(r=>r.spendingShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE)?.age??null,closing:end.total,years:years.length};
+}
+
+function latestReviewSlot(live){
+  const list=["A","B","C"].map(slot=>({slot,entry:getSlot(slot)})).filter(item=>item.entry);
+  if(!list.length)return {label:"No saved scenario. Save a plan in Scenario save slots to compare later."};
+  if(list.some(item=>!Number.isFinite(Date.parse(item.entry.savedAt))))return {label:"A saved date is missing. Check Scenario save slots before comparing."};
+  const {slot,entry}=list.sort((a,b)=>Date.parse(b.entry.savedAt)-Date.parse(a.entry.savedAt))[0];
+  const label=`Latest saved plan · Slot ${slot} · ${new Date(entry.savedAt).toLocaleString("en-AU")}`;
+  try{
+    const {state}=prepareV23ImportState(entry.state,live);
+    const {profile,sim}=scenarioStateResult(state);
+    return {state,profile,rows:sim.rows,label};
+  }catch{return {label:label+" · Unable to read this plan. Check its saved settings."};}
+}
+
+function renderReviewSheet({age,ageValid,balances,model,recal,fixed,problem}){
+  const el=id=>document.getElementById(id);
+  const live=captureScenarioState(),p=getProfile(),saved=latestReviewSlot(live),target=live.targetAge;
+  const from=ageValid?age:null;
+  const windowOf=rows=>reviewWindow(rows,from,target);
+  const savedWindow=windowOf(saved.rows),active=windowOf(model),updated=windowOf(recal);
+  const old=saved.state,sp=saved.profile,missing="Unavailable",date=el("rc_date").value;
+  const statement=from===null?"Check age":`age ${from}`;
+  el("rc_reference").textContent=`${saved.label} Statement · ${date||"date not entered"} · ${statement}. Projected spending covers only future years from this age through ${target}, in today's dollars. Opening expenses are shown separately.`;
+  const money=v=>Number.isFinite(v)?fmtFull(v):missing;
+  const balance=(rows,key)=>money(rows?.find(r=>r.age===from)?.[key]);
+  const columns=["Last saved","Current plan","From statement"];
+  const comparison=el("rc_compare");
+  comparison.replaceChildren();
+  const add=(name,a,b,c)=>{
+    const row=document.createElement("div");
+    row.className="rc-row"+(a!==missing&&a!==b&&name!=="Measure"?" rc-changed":"");
+    const heading=document.createElement("b");heading.textContent=name;row.append(heading);
+    [a,b,c].forEach((value,index)=>{
+      const field=document.createElement("span");field.dataset.column=columns[index];field.textContent=value;row.append(field);
+    });
+    comparison.append(row);
+  };
+  add("Measure",...columns);
+  const setting=(label,format,actual)=>add(label,old?format(old,sp):missing,format(live,p),actual??"As current");
+  setting("Retire / check ages",s=>`${profileForScenario(s).retireAge} / ${s.targetAge}${s.laterCheckAge?" / "+s.laterCheckAge:""}`,statement);
+  setting("Pension source",(_,profile)=>openingSourceLabel(profile));
+  setting("Net pension / year",(_,profile)=>fmtCents(profile.netPension));
+  setting("Budget",spendingRuleLabel,fixed?`Pension + ${money(el("rc_gap").valueAsNumber)}`:"Continue my plan");
+  setting("Real return / growth / C drag",s=>[s.likely,s.gapGrowth,s.poolCDrag].map(rate=>fmtPctClean(rate,6)).join(" / "),fixed?"As current, 0% growth":"As current");
+  setting("Pool C access",s=>modelledPoolCLabel(s.poolCPolicy,s.poolCReserve));
+  setting("Goal",(_,profile)=>money(profile.floor*1000));
+  setting("Essentials per year",s=>s.essentialSpending===null?"Unset":money(s.essentialSpending));
+  const bill=r=>r?`${money(r.oneOffFunded)} / ${money(r.oneOffShortfall)}`:missing;
+  add("One-off paid / unpaid",bill(saved.rows?.[0]),bill(model[0]),"Already reflected");
+  ["poolA","poolB","poolC","total"].forEach((key,i)=>{
+    const amount=i<3?balances[i]:balances.reduce((sum,x)=>sum+x,0);
+    add(["Pool A","Pool B","Pool C","Total"][i]+" · "+statement,balance(saved.rows,key),balance(model,key),
+      Number.isFinite(amount)&&amount>=0?money(amount):"Check balances");
   });
-  const recalTarget=recal.rows.find(r=>r.age===STATE.targetAge);
-  document.getElementById("rc_cards").innerHTML=`
-    <div class="card ${actualTotal>=modelTotal?"good":"warn"}"><div class="label">Actual vs model at age ${actualAge}</div><div class="value">${fmtFull(actualTotal-modelTotal)}</div><div class="sub">${pctDiff(modelTotal,actualTotal)}</div></div>
-    <div class="card"><div class="label">Actual pool total</div><div class="value">${fmt$(actualTotal)}</div><div class="sub">A ${fmt$(actualA)} · B ${fmt$(actualB)} · C ${fmt$(actualC)}</div></div>
-    <div class="card"><div class="label">Recalibrated @${STATE.targetAge}</div><div class="value">${recalTarget?fmt$(recalTarget.total):"—"}</div><div class="sub">${recalTarget?`Base path ${fmt$(base?.total??0)}`:`The target age comes before your starting age of ${actualAge}.`}</div></div>
-    <div class="card ${recalTarget&&recalTarget.total>=p.floor*1000?"good":"warn"}"><div class="label">Floor margin</div><div class="value">${recalTarget?fmtFull(recalTarget.total-p.floor*1000):"—"}</div><div class="sub">Using actual balances from age ${actualAge}</div></div>
-  `;
-  const ages=recal.rows.map(r=>r.age);const tc=getThemeColors();
+  const all=[savedWindow,active,updated];
+  const metrics=(name,format)=>add(name,...all.map(w=>w?format(w):missing));
+  metrics("Requested",w=>money(w.planned));
+  metrics("Paid",w=>money(w.paid));
+  metrics("Unpaid",w=>money(w.unpaid));
+  metrics("First missed year",w=>w.first?agePeriodLabel(w.first):w.years?"None":"No years");
+  metrics(`Invested at ${target}`,w=>money(w.closing));
+  const difference=(a,b)=>Math.abs(a-b)<.005?"the same amount":`${fmtCents(Math.abs(a-b))} ${a>b?"more":"less"}`;
+  const changes=[];
+  if(savedWindow&&active)changes.push(`Compared with the saved plan, current assumptions leave ${difference(active.closing,savedWindow.closing)} invested and ${difference(active.unpaid,savedWindow.unpaid)} unpaid.`);
+  if(model[0].oneOffShortfall>=.005)changes.push("The current plan leaves part of the opening bill unpaid. Verify this separately before treating the remaining capital as available.");
+  if(problem)changes.push(problem);
+  else if(!updated)changes.push("Choose a target age at or after the statement age.");
+  else if(!updated.years)changes.push("The checkpoint is the statement balance. There are no spending years to compare.");
+  else{
+    changes.push(`Using your balances${fixed?" and the fixed gap":""} leaves ${difference(updated.closing,active.closing)} invested and ${difference(updated.unpaid,active.unpaid)} unpaid versus the current plan.`);
+    if(updated.first)changes.push(`Cash falls short despite any remaining investments. ${poolCPolicyExplanation()}`);
+  }
+  el("rc_explain").textContent=changes.join(" ");
+  return updated;
+}
+
+function printReviewSheet(){
+  const copy=document.getElementById("rc_sheet").cloneNode(true);
+  copy.id="rc_print_copy";
+  const notes=copy.querySelector("#rc_print_note");
+  if(document.getElementById("rc_notes").checked){
+    const note=String(STATE.notes?.reviewdelta||"").trim();
+    notes.textContent=note?`What changed? · ${note.slice(0,240)}${note.length>240?"… (excerpt)":""}`:"No review note entered.";
+    notes.hidden=false;
+  }
+  copy.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+  // Bound unusually long multi-band schedules on the one-page print copy only.
+  copy.querySelectorAll(".rc-row span").forEach(field=>{
+    if(field.textContent.length>112)field.textContent=field.textContent.slice(0,104)+"… (see plan)";
+  });
+  document.body.append(copy);document.body.classList.add("rc-print");
+  const cleanup=()=>{window.removeEventListener("afterprint",cleanup);copy.remove();document.body.classList.remove("rc-print");};
+  window.addEventListener("afterprint",cleanup);setTimeout(cleanup,90000);
+  window.print();
+}
+
+function renderRecalibrate(){
+  const p=getProfile(),el=id=>document.getElementById(id);
+  const panel=el("rc_result_panel");if(!panel)return;
+  const ageInput=el("rc_age"),age=ageInput.valueAsNumber;
+  ageInput.min=p.retireAge;
+  const fixed=el("rc_mode").value==="fixed";
+  el("rc_gap_label").hidden=!fixed;
+  el("rc_age_help").textContent=(fixed
+    ?"Fixed gap uses all your net pension plus the amount entered every year. Zero spends the whole pension. This alternative replaces future bands, savings from spending below your pension and budget growth."
+    :"Continue my plan keeps future spending rules, growth and pension savings.")
+    +` Use a whole age from ${p.retireAge} through 95. Both options keep current Pool C rules and the modelled room for returning money to super at that age. They leave your saved plan alone.`;
+  const error=el("rc_error");
+  const balances=["rc_poolA","rc_poolB","rc_poolC"].map(id=>el(id).valueAsNumber);
+  const gap=el("rc_gap").valueAsNumber;
+  const ageValid=Number.isInteger(age)&&ageInput.validity.valid;
+  const problem=!ageValid?"Enter a whole age within the retirement forecast.":
+    balances.some(value=>!Number.isFinite(value)||value<0)?"Enter all three pool balances. Use zero for an empty pool.":
+    fixed&&(!Number.isFinite(gap)||gap<0)?"Enter a non-negative annual spending gap.":"";
+  error.textContent=problem;error.hidden=!problem;
+  panel.style.display=problem?"none":"block";
+  const model=runModel({profile:p}).rows;
+  const point=model.find(r=>r.age===age);
+  const recal=problem?null:reviewProjection(p,point,balances,fixed?gap:null);
+  const checked=renderReviewSheet({age,ageValid,balances,model,recal,fixed,problem});
+  if(problem)return;
+  const total=recal[0].total,margin=checked?.closing-p.floor*1000;
+  const target=STATE.targetAge,base=model.find(r=>r.age===target);
+  const card=(label,value,note,tone="")=>`<div class="card ${tone}"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${note}</div></div>`;
+  el("rc_cards").innerHTML=[
+    card(`Actual vs model at age ${age}`,fmtFull(total-point.total),pctDiff(point.total,total)),
+    card("Actual pool total",fmtFull(total),`A ${fmt$(balances[0])} · B ${fmt$(balances[1])} · C ${fmt$(balances[2])}`),
+    card(`Recalibrated @${target}`,checked?fmtFull(checked.closing):"—",checked?`Base path ${fmtFull(base.total)}`:`The target age comes before your starting age of ${age}.`),
+    card("Floor margin",checked?fmtFull(margin):"—","Investment balance only",margin<0?"warn":""),
+    card(`Paid through ${target}`,checked?fmtFull(checked.paid):"—",checked?`${checked.years} spending years`:"Outside forecast"),
+    card(`Unpaid through ${target}`,checked?fmtFull(checked.unpaid):"—",checked?.first?`First missed year · ${agePeriodLabel(checked.first)}`:checked?.years?"Budget paid every year":"No spending years",checked?.first?"warn":"")
+  ].join("");
+  const ages=recal.map(r=>r.age),tc=getThemeColors();
   makeChart("rc_chart",{type:"line",data:{labels:ages,datasets:[
-    {label:"Recalibrated total",data:recal.rows.map(r=>r.total),borderColor:tc.good,tension:.2,borderWidth:3},
+    {label:"Recalibrated total",data:recal.map(r=>r.total),borderColor:tc.good,tension:.2,borderWidth:3},
+    {label:"Current model",data:model.filter(r=>r.age>=age).map(r=>r.total),borderColor:tc.acc,borderDash:[4,4],tension:.2},
     {label:"Floor",data:ages.map(()=>p.floor*1000),borderColor:tc.bad,borderDash:[4,4],pointRadius:0}
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},scales:{y:{ticks:{callback:moneyTick}}}}});
-  renderTable("rc_tbl",recal.rows.filter(r=>[actualAge,65,70,STATE.targetAge,80,85,90].includes(r.age)).map(r=>[r.age,fmt$(r.abp),fmt$(r.acc),fmt$(r.poolC),fmt$(r.total),fmt$(r.gap)]),["Age","Pool A","Pool B","Pool C","Total","Gap"]);
+  attachMoneyTrail("rc_chart",recal,"Statement projection");
+  renderTable("rc_tbl",recal.map(r=>[r.age,fmtFull(r.poolA),fmtFull(r.poolB),fmtFull(r.poolC),fmtFull(r.total),fmtFull(r.targetSpend),fmtFull(r.fundedTotalSpend),fmtFull(r.spendingShortfall)]),["Closing age","Pool A","Pool B","Pool C","Invested","Requested","Paid","Unpaid"]);
 }
 
 /* ========== CHECKLIST ========== */
@@ -4581,6 +4894,7 @@ function renderDecisions(){
     ["Annual recalibration","Added in v17C","Actual balances can be compared against the model path.","Run after new statements or major market moves."]
   ],["Decision","Status","Rationale","Review trigger"]);
   renderTable("change_tbl",[
+    ["v23.17","Dec 2026","Review handoffs, restore plan history, reconcile annual cash flow and compare like-for-like market paths."],
     ["v23.16","Dec 2026","Plan recovery, investment distribution, funding checks, early retirement bands and health timing."],
     ["v23.15","Nov 2026","Minimum investment verdict, first-shortfall histories, import review and undo, and Command Centre cash timing."],
     ["v23.14","Nov 2026","Updated the on-site guide, control instructions and reading examples."],
@@ -4639,7 +4953,11 @@ function renderDecisionSummary(rows,profile,source){
   };
   const later=STATE.laterCheckAge===null?null:checkPlanFunding(rows,STATE.laterCheckAge,profile);
   document.getElementById("v23-decision-basis").textContent=`${source} · ${fmtFull(profile.netPension)}/yr net PSS · ${fmtPctClean(STATE.likely,6)} real return · ${modelledPoolCLabel(STATE.poolCPolicy,STATE.poolCReserve)} · ${APP_VERSION}`;
-  document.getElementById("v23-decision-outcomes").innerHTML=budgetCard(result)+capitalAt(result)+
+  const openingCard=result.oneOffRequested
+    ?card("Retirement one-off",result.openingMiss?`${fmtCents(result.oneOffShortfall)} unpaid`:"Paid",
+      `${fmtCents(result.oneOffFunded)} of ${fmtCents(result.oneOffRequested)} paid before annual spending`,result.openingMiss?"warn":"good",profile.retireAge)
+    :"";
+  document.getElementById("v23-decision-outcomes").innerHTML=openingCard+budgetCard(result)+capitalAt(result)+
     (later?budgetCard(later)+capitalAt(later):"")+essentialsCard;
   const explanation=document.getElementById("v23-funding-explanation");
   if(explanation){
@@ -4680,7 +4998,7 @@ function detailedPlanReceipt(state=captureScenarioState(),profile=profileForScen
       age:state.targetAge,return:state.likely,volatility:state.vol,runs:state.runs,oneOff:state.oneOff,drag:state.poolCDrag,
       essentialSpending:state.essentialSpending,spendingGrowth:state.gapGrowth,salaryTaxYear:state.salaryTaxYear,liquidityMonths:state.liquidityMonths,
       budget:Number.isFinite(state.totalSpendTarget)?state.totalSpendTarget:state.spendMode==="fixed"
-        ?normaliseGapBands(state.gapBands).bands.map(({age,amount,unit,startOnBirthday})=>({age,amount,unit,startOnBirthday}))
+        ?operatingBands(state.gapBands,retireAge).map(({age,amount,unit,startOnBirthday})=>({age,amount,unit,startOnBirthday}))
         :{mode:state.spendMode,rate:state.spendReturnPct},
       wash:state.wash,cpi:[state.cpi,state.cpiDur,state.cpiAge,state.cpiDrag],
     }
@@ -4716,6 +5034,62 @@ function cashTrace(rows,index){
   const equation=opening+change+row.pensionSurplus-abUsed-cUsed-oneOff-health;
   return {row,opening,change,abUsed,cUsed,oneOff,health,balanceResidual:row.total-equation};
 }
+// Reuse the exact chart or comparison ledger, including an alternative or a
+// simulated path. Never switch the active plan just to explain a row.
+function openMoneyTrail(age=STATE.targetAge,rows=null,planName=""){
+  if(currentPage!=="page-decisionbrief")showPage("decisionbrief");
+  syncDecisionTrace(rows??activeDecisionTraceRows,planName,age);
+  const panel=document.getElementById("decision-cash-trace");
+  panel.open=true;
+  document.getElementById("decision-trace-age").focus({preventScroll:true});
+  panel.scrollIntoView({block:"start"});
+}
+window.openMoneyTrail=openMoneyTrail;
+
+function attachMoneyTrail(id,rows,name,otherPaths=[],initial=null){
+  const canvas=document.getElementById(id);
+  const anchor=canvas?.closest?.(".chart-wrap");
+  if(!anchor||!rows?.length)return;
+  const paths=[{rows,name},...otherPaths];
+  let bar=document.getElementById(id+"-trail");
+  const before=bar?.dataset.targetAge===String(STATE.targetAge)?bar.querySelector("[data-trail-age]")?.value:null;
+  if(!bar){
+    bar=document.createElement("div");bar.id=id+"-trail";bar.className="money-trail-controls";
+    anchor.after(bar);
+  }
+  bar.dataset.targetAge=String(STATE.targetAge);
+  const path=document.createElement("select"),period=document.createElement("select"),action=document.createElement("button");
+  path.setAttribute("aria-label","Path to inspect");
+  period.setAttribute("aria-label","Money trail year");period.dataset.trailAge="";
+  paths.forEach((x,i)=>path.add(new Option(x.name,String(i))));
+  path.selectedIndex=Math.max(0,paths.findIndex(x=>x.name===initial));
+  rows.forEach(row=>period.add(new Option(row.launchSnapshot?`Opening at ${row.age}`:agePeriodLabel(row.age),String(row.age))));
+  period.value=rows.some(r=>r.age===Number(before))?before:String(STATE.targetAge);
+  if(period.selectedIndex<0)period.selectedIndex=0;
+  action.className="btn";action.type="button";action.textContent="Show money trail";
+  action.addEventListener("click",()=>{
+    const selected=paths[path.selectedIndex];
+    openMoneyTrail(period.value,selected.rows,selected.name==="Likely"?"":selected.name);
+  });
+  bar.replaceChildren(paths.length>1?path:document.createTextNode(name),period,action);
+  canvas.onclick=event=>{
+    const chart=STATE.charts[id];
+    const index=chart.getElementsAtEventForMode(event,"index",{intersect:false,axis:"x"},true)[0]?.index;
+    // Income charts omit the opening snapshot.
+    if(index!==undefined)period.selectedIndex=index+(rows.length-chart.data.labels.length);
+  };
+}
+
+function retainedMoneyReason(row){
+  const missed=row.spendingShortfall+row.oneOffShortfall+(row.healthCostUnfunded??0);
+  if(missed<RETIREMENT_ENGINE.FUNDING_TOLERANCE)return "";
+  if(row.poolC>=.005){
+    if(row.poolCReserve!=null&&row.poolC<=row.poolCReserve+.005)return "The rule keeps the remaining Pool C balance within your reserve. It is unavailable to cover the shortfall.";
+    return "Pool C still holds money. The spending rule keeps that money invested instead of paying this shortfall.";
+  }
+  return "Your pension and the investments available for this payment could not cover the full amount.";
+}
+
 let activeDecisionTraceRows=[],decisionTraceRows=[],decisionTracePlan="",decisionTraceMiss=null;
 function renderDecisionTrace(){
   const control=document.getElementById("decision-trace-age");
@@ -4727,11 +5101,15 @@ function renderDecisionTrace(){
   const money=value=>value<-.005?`−${fmtCents(-value)}`:fmtCents(Math.abs(value)<.005?0:value);
   const title=document.getElementById("decision-trace-label");
   title.textContent=(decisionTracePlan?`${decisionTracePlan} · `:"")+(row.launchSnapshot?`Opening at age ${row.age} · before the first spending year`:
-    `${agePeriodLabel(row.age)} · ${decisionTraceMiss?`simulated market path ${decisionTraceMiss.pathIndex+1}`:"likely return path"} · today's dollars`);
+    `${agePeriodLabel(row.age)} · ${decisionTraceMiss?`simulated market path ${decisionTraceMiss.pathIndex+1}`:decisionTracePlan?"selected projection":"likely return path"} · today's dollars`);
   const spending=row.launchSnapshot?
     [["One-off requested",money(row.oneOffRequested)],["One-off paid from Pools A/B",money(row.oneOffDrawn)],["One-off paid from Pool C",money(row.oneOffPoolCDrawn)],["One-off unfunded",money(row.oneOffShortfall)]]:
-    [["Annual budget",money(row.targetSpend)],["Net pension spent",money(row.pensionSpent)],["Pools A/B spent",money(abUsed)],["Pool C spent",money(cUsed)],["Spending paid",money(row.fundedTotalSpend)],["Spending unfunded",money(row.spendingShortfall)],["Pension saved in Pool C",money(row.pensionSurplus)],["Unused mandatory draw kept in Pool A",money(row.toABP)],["Unused mandatory draw moved to Pool C",money(row.toPoolC-row.pensionToPoolC)]];
-  const capital=[["Opening investments",money(opening)],["Investment growth after drag",money(change)],["Pension saved in Pool C",money(row.pensionSurplus)],
+    [["Annual budget",money(row.targetSpend)],["Net pension spent",money(row.pensionSpent)],["Pools A/B spent",money(abUsed)],["Pool C spent",money(cUsed)],["Spending paid",money(row.fundedTotalSpend)],["Spending unfunded",money(row.spendingShortfall)],["Pension saved in Pool C",money(row.pensionSurplus)],["Unused mandatory draw kept in Pool A",money(row.toABP)],["Unused mandatory draw moved to Pool C",money(row.toPoolC-row.pensionToPoolC)],["Transfer from Pool A above its ceiling to Pool C",money(row.ceilingTransfer??0)]];
+  if(!row.launchSnapshot&&row.oneOffRequested>0)spending.push(["One-off paid",money(oneOff)],["One-off unfunded",money(row.oneOffShortfall)]);
+  if(row.healthCostRequested>0)spending.push(["Care requested",money(row.healthCostRequested)],["Care paid",money(health)],["Care unpaid",money(row.healthCostUnfunded)]);
+  document.getElementById("decision-trace-explanation").textContent=retainedMoneyReason(row);
+  const start=decisionTraceRows[index-1]??row.openingPools;
+  const capital=[["Opening Pool A",money(start.poolA)],["Opening Pool B",money(start.poolB)],["Opening Pool C",money(start.poolC)],["Opening investments",money(opening)],["Investment growth after drag",money(change)],["Pension saved in Pool C",money(row.pensionSurplus)],
     ["Portfolio spending",money(-(abUsed+cUsed))],["One-off paid",money(-oneOff)],
     ...(health?[["Health cost paid",money(-health)]]:[]),["Closing Pool A",money(row.poolA)],["Closing Pool B",money(row.poolB)],["Closing Pool C",money(row.poolC)],
     ...(row.poolCReserve==null?[]:[["Pool C reserve",money(row.poolCReserve)],["Pool C below reserve by",money(row.poolCReserveGap)]]),
@@ -4871,7 +5249,7 @@ function draftOutcomeFields(plan){
       [`Budget unfunded through ${result.age}`,fmtFull(Math.max(0,result.planned-result.funded))],
       [`Investments at ${result.age}`,capital(result.capital)],
       ...(state.poolCPolicy==="above-reserve"&&state.poolCReserve!==null?[[`Pool C below reserve at ${result.age} by`,capital(plan.rows.find(row=>row.age===result.age)?.poolCReserveGap??null)]]:[]),
-      [`Full budget + floor through ${result.age}`,tallies?frequency(tallies.lifestyleAndCapital):"Opening only"],
+      [`${plan.launch.oneOffShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE?"Annual budget + floor (excludes opening bill)":"Full budget + floor"} through ${result.age}`,tallies?frequency(tallies.lifestyleAndCapital):"Opening only"],
       ...(state.essentialSpending===null?[]:[
         [`First essential shortfall through ${result.age}`,firstMiss(result.firstEssentialMiss)],
         [`Essentials + floor through ${result.age}`,tallies?frequency(tallies.essentialsAndCapital):"Opening only"],
@@ -4879,7 +5257,7 @@ function draftOutcomeFields(plan){
     ];
   };
   return [["Net PSS per year",fmtCents(plan.profile.netPension)],["First-year budget",fmtCents(plan.firstYearBudget)],
-    ...(plan.launch.oneOffRequested>0?[["Retirement one-off",`${fmtFull(plan.launch.oneOffFunded)} paid · ${fmtFull(plan.launch.oneOffShortfall)} unpaid`]]:[]),
+    ...(plan.launch.oneOffRequested>0?[["Retirement one-off",`${fmtCents(plan.launch.oneOffRequested)} requested · ${fmtCents(plan.launch.oneOffFunded)} paid · ${fmtCents(plan.launch.oneOffShortfall)} unpaid`]]:[]),
     ...fieldsAt(check,funding),...(plan.laterCheck?fieldsAt(plan.laterCheck,plan.laterFunding):[])];
 }
 function renderDecisionMissTimeline(){
@@ -4915,6 +5293,9 @@ function renderPlanDrafts(event){
       article.append(heading,note);
       if(!plan.state)return article;
       article.append(reportFields(draftOutcomeFields(plan)));
+      const trail=document.createElement("button");
+      trail.className="btn";trail.type="button";trail.dataset.decisionTraceAge=plan.check.age;trail.dataset.traceDraft=plan.id;
+      trail.textContent=`Show money trail at ${plan.check.age}`;article.appendChild(trail);
       const firstMiss=plan.check.firstBudgetMiss??plan.laterCheck?.firstBudgetMiss;
       if(firstMiss){
         const trace=document.createElement("button");
@@ -5035,6 +5416,7 @@ function renderDecisionBrief(){
   `;
   document.getElementById("brief_reco").innerHTML=[
     ["Spending rule",spendingRuleLabel(STATE)],
+    ...(outcome.oneOffRequested?[["Retirement one-off",`${fmtCents(outcome.oneOffRequested)} requested · ${fmtCents(outcome.oneOffFunded)} paid · ${fmtCents(outcome.oneOffShortfall)} unpaid`]]:[]),
     [`Spending through age ${ta}`,firstShortfall
       ?`${fmtFull(spending.funded)} funded and ${fmtFull(unfunded)} unfunded on the likely path. First shortfall in the year ending at age ${firstShortfall.age} (${agePeriodLabel(firstShortfall.age)}).`
       :spending.years?`The likely path funds the full ${fmtFull(spending.planned)} planned over ${spending.years} spending years.`:"This checkpoint is the opening balance at retirement, before the first spending year."],
@@ -5064,7 +5446,9 @@ function renderDecisionBrief(){
     ["Now","Save the current plan in a scenario slot","Keep a reference for later comparisons."],
     ["Annual","Run What Changed and Recalibration pages","Separates market variance from plan drift."],
     ["If floor margin tightens","Use Guardrails page","Reduce discretionary gap before structural changes."],
-    ["If strong surplus persists","Consider travel/gifting or risk reduction","Use action triggers rather than ad hoc spending."]
+    outcome.openingMiss
+      ?["Opening expense unpaid","Review the retirement expense first","Invested money can be unavailable under the selected Pool C rule."]
+      :["If strong surplus persists","Check the Lifestyle release trigger","Review spending only after checking the annual budget and capital together."]
   ],["Timing","Action","Purpose"]);
 }
 
@@ -5073,7 +5457,13 @@ function renderGuardrails(){
   invalidatePolicyResult();
   const p=getProfile();const tc=getThemeColors();
   const sim=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85,gapBands:STATE.gapBands,gapGrowth:STATE.gapGrowth,spendMode:STATE.spendMode,spendReturnPct:STATE.spendReturnPct});
-  const rows=sim.rows.map(r=>({...r,gr:guardrailForRow(r,p)}));
+  const blocked=openingPayment(sim.rows[0]).openingMiss;
+  const rows=sim.rows.map(r=>{
+    const gr=guardrailForRow(r,p);
+    return {...r,gr:blocked&&gr.mult>=1
+      ?{zone:"Opening bill unpaid",cls:"warn",mult:1,action:"Review the unpaid one-off before considering a spending increase."}
+      :gr};
+  });
   const taRow=rows[Math.max(0,Math.min(rows.length-1,tIdx()))];
   const cuts=rows.filter(r=>!r.launchSnapshot&&r.gr.mult<1).length,ups=rows.filter(r=>!r.launchSnapshot&&r.gr.mult>1).length;
   document.getElementById("gr_cards").innerHTML=`
@@ -5102,7 +5492,7 @@ function spendingRuleLabel(s){
     return `Override: ${fmtPctClean(s?.spendReturnPct??STATE.spendReturnPct,0)} of positive return`;
   }
   if(s?.spendMode==="drawPct")return `Override: ${fmtPctClean(s.spendReturnPct??STATE.spendReturnPct,0)} of scheduled draw`;
-  return bandsToString(s?.gapBands||STATE.gapBands);
+  return bandsToString(s?.gapBands||STATE.gapBands,profileForScenario(s).retireAge);
 }
 
 function renderSaveSlots(){
@@ -5179,8 +5569,11 @@ function renderReviewDelta(){
 function triggerStatusRows(profile,target,assessment,age){
   const {minimum:floor,strong}=investmentLevels(profile);
   const release=strong===null?null:strong+250000;
-  const canRelease=release!==null&&target.total>release&&assessment.years>0&&!assessment.firstBudgetMiss&&!assessment.firstEssentialMiss;
+  const canRelease=!assessment.openingMiss&&release!==null&&target.total>release&&assessment.years>0&&!assessment.firstBudgetMiss&&!assessment.firstEssentialMiss;
   return [
+    ["Retirement one-off",`${fmtCents(assessment.oneOffRequested??0)} requested at retirement`,
+      assessment.openingMiss?"Active":"Clear",
+      `${fmtCents(assessment.oneOffFunded??0)} paid · ${fmtCents(assessment.oneOffShortfall??0)} unpaid.${assessment.openingMiss?" Review this expense before increasing spending.":""}`],
     ["Essential spending",STATE.essentialSpending===null?"Enter an essentials budget":`Annual essentials ${fmtFull(STATE.essentialSpending)} through age ${age}`,
       assessment.firstEssentialMiss?"Active":STATE.essentialSpending===null||!assessment.years?"Manual":"Clear",
       assessment.firstEssentialMiss?`First missed in the year ending at age ${assessment.firstEssentialMiss.age}. Review essentials and funding sources.`:
@@ -5191,7 +5584,7 @@ function triggerStatusRows(profile,target,assessment,age){
     ["Floor defence",`Capital @${age} < ${fmt$(floor+100000)}`,target.total<floor+100000?"Active":"Clear",target.total<floor+100000?"Review discretionary spending and one-offs.":"Capital clears the early-warning level."],
     ["Lifestyle release",release===null?"Set a higher strong reference":`Capital @${age} > ${fmt$(release)} and spending funded`,
       release===null?"Manual":canRelease?"Active":"Watch",release===null?"The strong reference must exceed both the minimum and profile target.":
-      canRelease?"Review additional spending or portfolio risk.":"Keep normal bands and check funding first."],
+      assessment.openingMiss?"Resolve the unpaid retirement expense before reviewing any increase.":canRelease?"Review additional spending or portfolio risk.":"Keep normal bands and check funding first."],
     ["Return sensitivity","Likely real return < 5%",STATE.likely<.05?"Active":"Clear",STATE.likely<.05?"Compare the plan with the lower-return references.":"The return assumption is at least 5%."],
     ["TBC/legal review","TBC or PSS rules change","Manual","Update dated assumptions and rerun the Decision Brief."],
     ["Estate review",`Pool C @${age} > ${fmt$(250000)}`,target.poolC>250000?"Active":"Watch",target.poolC>250000?"Review CGT, DBT and beneficiary strategy.":"Monitor annually."]
@@ -5213,7 +5606,7 @@ function renderTriggers(){
   makeChart("trigger_chart",{type:"line",data:{labels:sim.rows.map(r=>r.age),datasets:[
     {label:"Capital",data:sim.rows.map(r=>r.total),borderColor:tc.acc,tension:.2,borderWidth:3},
     {label:"Floor defence trigger",data:sim.rows.map(()=>floor+100000),borderColor:tc.warn,borderDash:[4,4],pointRadius:0},
-    ...(strong===null?[]:[{label:"Lifestyle release trigger",data:sim.rows.map(()=>strong+250000),borderColor:tc.good,borderDash:[4,4],pointRadius:0}])
+    ...(strong===null||openingPayment(sim.rows[0]).openingMiss?[]:[{label:"Lifestyle release trigger",data:sim.rows.map(()=>strong+250000),borderColor:tc.good,borderDash:[4,4],pointRadius:0}])
   ]},options:{maintainAspectRatio:false,responsive:true,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fmtFull(c.parsed.y)}}},scales:{y:{ticks:{callback:moneyTick}}}}});
 }
 
@@ -5224,7 +5617,7 @@ function captureScenarioState(){
   return {
     profile:STATE.profile,pssElection:STATE.pssElection,pssProjectionBasis:STATE.pssProjectionBasis,totalSpendTarget:STATE.totalSpendTarget,targetAge:STATE.targetAge,likely:STATE.likely,vol:STATE.vol,runs:STATE.runs,
     customProfileInputs:{...STATE.customProfileInputs},investmentFloor:STATE.investmentFloor,laterCheckAge:STATE.laterCheckAge,
-    gapBands:STATE.gapBands.map(b=>({...b})),gapGrowth:STATE.gapGrowth,
+    gapBands:operatingBands(STATE.gapBands,getProfile().retireAge),gapGrowth:STATE.gapGrowth,
     lastFlatSpendTarget:STATE.lastFlatSpendTarget,savedAgeBands:STATE.savedAgeBands?.map(b=>({...b}))??null,
     spendMode:STATE.spendMode,spendReturnPct:STATE.spendReturnPct,poolCPolicy:STATE.poolCPolicy,incomeTableMode:STATE.incomeTableMode,reinvestTableMode:STATE.reinvestTableMode,
     oneOff:STATE.oneOff,poolCDrag:STATE.poolCDrag,poolCReserve:STATE.poolCReserve,useReserveForOneOffs:STATE.useReserveForOneOffs,
@@ -5277,7 +5670,7 @@ function setSlot(slot){
 function loadSlot(slot){
   const entry=getSlot(slot);
   if(!entry)return;
-  try{applyScenarioState(prepareV23ImportState(entry.state,captureScenarioState()).state);}
+  try{const next=prepareV23ImportState(entry.state,captureScenarioState()).state;historySource="Scenario "+slot;applyScenarioState(next);}
   catch(error){setV23ImportStatus("Saved scenario not applied. "+error.message);}
 }
 function clearSlot(slot){
@@ -5308,11 +5701,11 @@ function flatHandoffComparison(scenario,state=captureScenarioState()){
   const {profile,sim}=scenarioStateResult(state,age);
   const floor=profile.floor*1000;
   const flatFloor=RETIREMENT_ENGINE.optionalNonNegative(scenario.investmentFloor)??RETIREMENT_ENGINE.COMMAND_CENTRE_DEFAULT_FLOOR;
-  const detailed=RETIREMENT_ENGINE.assessSpending(spendingYears(sim.rows),age,floor,null);
+  const detailed=checkPlanFunding(sim.rows,age,profile,null);
   const opening=scenario.rail==="B"?RETIREMENT_ENGINE.railBOpeningPosition(scenario.pssElection,scenario.pssProjectionBasis):RETIREMENT_ENGINE.RAIL_A_SOURCE;
   const flatRows=RETIREMENT_ENGINE.calculateFlatRetirementLedger({poolA:opening.poolA,poolC:opening.poolC,netPension:opening.netPension,spend:budget,realReturn,endAge:age});
   const flat=RETIREMENT_ENGINE.assessSpending(flatRows.map(row=>({age:row.age,capital:row.ending,planned:row.spend,funded:row.fundedSpend})),age,flatFloor,null);
-  const passes=check=>check.years>0&&check.floorMargin!==null&&check.floorMargin>=0&&!check.firstBudgetMiss;
+  const passes=check=>!check.openingMiss&&check.years>0&&check.floorMargin!==null&&check.floorMargin>=0&&!check.firstBudgetMiss;
   return {age,realReturn,budget,floor,flatFloor,detailed,flat,detailedPass:passes(detailed),flatPass:passes(flat)};
 }
 function guardrailForRow(row,p){
@@ -5366,6 +5759,7 @@ function applyNotesToTextareas(){
 }
 function navBadgeFor(page,ctx){
   const {p,row,floorProb,jointProb,assessment,active}=ctx;
+  if(assessment?.openingMiss&&["decisionbrief","executive","guardrails","montecarlo"].includes(page))return "bad";
   if(page==="decisionbrief"||page==="executive"){
     const minimum=targetStatus(row.total,p);
     if(minimum.cls==="bad"||assessment.firstEssentialMiss)return "bad";
@@ -5409,7 +5803,7 @@ function renderV23SpendingVerdict(rows,p,assessment){
     const auditAge=miss?.age??check.age;
     const unpaid=Math.max(0,check.planned-check.funded);
     const cash=value=>value>0&&value<1?fmtCents(value):fmtFull(value);
-    const label=miss?`First missed year ${miss.age-1}–${miss.age}`:check.years?`Fully paid through ${check.age}`:"Opening balance only";
+    const label=miss?`First missed year ${miss.age-1}–${miss.age}`:check.years?`${check.openingMiss?"Annual budgets paid, opening bill unpaid":"Fully paid"} through ${check.age}`:"Opening balance only";
     return `<div class="spending-check"><dl>
       <div><dt>Requested to ${check.age}</dt><dd>${cash(check.planned)}</dd></div>
       <div><dt>Paid to ${check.age}</dt><dd>${cash(check.funded)}</dd></div>
@@ -5424,7 +5818,7 @@ function renderV23SpendingVerdict(rows,p,assessment){
   region.innerHTML=`<b>Spending from age ${p.retireAge} · likely path at ${fmtPctClean(STATE.likely,6)} real return</b>
     <div class="verdict-source">${openingSourceLabel(p)} · ${draftBudgetRule(STATE)} · Pool C · ${modelledPoolCLabel(STATE.poolCPolicy,STATE.poolCReserve)}</div>
     ${checkAt(assessment)}${later}
-    ${launch.oneOffRequested>0?`<div>Separate retirement one-off · ${fmtFull(launch.oneOffFunded)} paid · ${fmtFull(launch.oneOffShortfall)} unpaid</div>`:""}
+    ${launch.oneOffRequested>0?`<div class="${assessment.openingMiss?"unpaid":""}">Separate retirement one-off · ${fmtCents(launch.oneOffRequested)} requested · ${fmtCents(launch.oneOffFunded)} paid · ${fmtCents(launch.oneOffShortfall)} unpaid</div>`:""}
     ${essentialBudgetWarning(rows)}
     <details ${expanded?"open":""}><summary>Why can these figures differ from Command Centre?</summary>
     <p>V23 starts with ${fmtFull(launch.total)} invested at ${p.retireAge} after any retirement one-off. It follows your spending schedule and uses ${fmtPctClean(STATE.poolCDrag,2)} Pool C drag. ${poolCPolicyExplanation()}</p>
@@ -5512,7 +5906,7 @@ const V23_CONTROL_LIMITS={
   poolCDrag:["sl_poolcdrag","Pool C drag",0,1.5,.05,100],
   cpi:["sl_cpi","Inflation",0,15,.5],
   cpiDur:["sl_cpidur","Inflation duration",1,8,1],
-  cpiAge:["sl_cpiage","Inflation start age",60,80,1],
+  cpiAge:["sl_cpiage","Inflation year ending age",55,95,1],
   cpiDrag:["sl_cpidrag","Inflation drag",0,5,.5]
 };
 function validV23Bands(bands){
@@ -5610,6 +6004,7 @@ function v23ImportFields(state){
   return [
     ["Pension and source",`${fmtCents(profile.netPension)}/yr net · ${openingSourceLabel(profile)}`],
     ["Opening investments",fmtCents(sim.rows[0].total)],
+    ["Retirement / opening inputs","Age "+profile.retireAge+" · "+(Object.keys(state.customProfileInputs||{}).length?"Custom V23 inputs":"Provider figures")+" · other super "+fmtCents(profile.hostplus??0)],
     ["Spending rule",draftBudgetRule(state)],
     ["First year planned / funded",`${fmtCents(sim.rows[1].targetSpend)} / ${fmtCents(sim.rows[1].fundedTotalSpend)}`],
     ["Essentials",state.essentialSpending===null?"Unset":`${fmtFull(state.essentialSpending)}/yr`],
@@ -5619,7 +6014,9 @@ function v23ImportFields(state){
     ["Minimum investment goal",fmtFull(profile.floor*1000)],
     ["Target check",checkpoint(state.targetAge)],
     ["Later check",state.laterCheckAge===null?"Off":checkpoint(state.laterCheckAge)],
-    ["Risk sample",`${state.runs} runs · seed ${state.simulationSeed}`]
+    ["Risk sample",`${state.runs} runs · seed ${state.simulationSeed}`],
+    ["Inflation test",`${state.cpi}% for ${state.cpiDur} years from the year ending at ${state.cpiAge} · ${state.cpiDrag}% drag`],
+    ["Tax year / cash reserve",`${state.salaryTaxYear} · ${state.liquidityMonths} months`]
   ];
 }
 function setV23ImportStatus(message){
@@ -5650,12 +6047,62 @@ function saveV23Recovery(action,records={}){
     return false;
   }
 }
+function slotImportOptions(payload,state){
+  const box=document.getElementById("v23-slot-options");
+  box.replaceChildren();box.hidden=true;
+  const choices=[];
+  if(payload.exportScope==="plan-only"||!isV23SettingsObject(payload.slots))return choices;
+  const title=document.createElement("legend");title.textContent="Saved scenarios · merge or replace";
+  box.append(title);
+  for(const slot of ["A","B","C"]){
+    if(!Object.hasOwn(payload.slots,slot))continue;
+    const item=payload.slots[slot];
+    if(item!==null&&!isV23SettingsObject(item?.state))throw Error("Check saved scenario "+slot+" in this backup.");
+    const next=item===null?null:prepareV23ImportState(item.state,state).state;
+    const current=getSlot(slot),name=typeof payload.slotNames?.[slot]==="string"?payload.slotNames[slot]:"Scenario "+slot;
+    const label=document.createElement("label");
+    const desc=(plan,title)=>plan?title+" · "+draftBudgetRule(plan):title+" · empty";
+    let local="Unreadable";
+    try{local=desc(current?.state,STATE.slotNames[slot]);}catch{}
+    label.textContent="Slot "+slot+" · Here: "+local+" · File: "+desc(next,name);
+    const select=document.createElement("select");select.setAttribute("aria-label","Import scenario "+slot);
+    select.add(new Option("Merge · keep this browser’s scenario and name","keep"));
+    select.add(new Option(next?"Replace with file’s scenario and name":"Replace with empty slot and file’s name","replace"));
+    select.value=current||!next?"keep":"replace";
+    label.append(select);box.append(label);box.hidden=false;
+    choices.push({slot,name,select,value:item===null?"null":JSON.stringify({...item,state:next}),before:localStorage.getItem(slotKey(slot))});
+  }
+  return choices;
+}
 function recoverV23Records(copy){
   const current=v23LocalRecords();
-  return Object.fromEntries(Object.keys(current).filter(key=>isV23SettingsObject(copy.before[key])&&isV23SettingsObject(copy.after[key]))
+  const restored=Object.fromEntries(Object.keys(current).filter(key=>isV23SettingsObject(copy.before[key])&&isV23SettingsObject(copy.after[key]))
     .map(key=>[key,RETIREMENT_ENGINE.undoImportedEntries(current[key],copy.before[key],copy.after[key])]));
+  // Treat name and data as a unit. A later edit to either protects both.
+  if(restored.slots&&restored.slotNames)for(const slot of ["A","B","C"]){
+    if(current.slots[slot]!==copy.after.slots[slot]||current.slotNames[slot]!==copy.after.slotNames[slot]){
+      restored.slots[slot]=current.slots[slot];restored.slotNames[slot]=current.slotNames[slot];
+    }
+  }
+  return restored;
 }
-async function importSettingsJSON(file,recovery=null){
+function renderPlanComparison(table,active,incoming,heading){
+    table.replaceChildren();
+    const head=table.createTHead().insertRow();
+    for(const text of ["Input or result","Current plan",heading]){
+      const cell=document.createElement("th");cell.scope="col";cell.textContent=text;head.append(cell);
+    }
+    const body=table.createTBody();
+    active.forEach(([label,value],index)=>{
+      const row=body.insertRow();
+      row.classList.toggle("settings-change",value!==incoming[index][1]);
+      const key=document.createElement("th");key.scope="row";key.textContent=label;row.append(key);
+      const left=row.insertCell(),right=row.insertCell();
+      left.dataset.column="Current plan";left.textContent=value;
+      right.dataset.column=heading;right.textContent=incoming[index][1];
+    });
+}
+async function importSettingsJSON(file,recovery=null,fromHistory=null){
   if(!file)return;
   const request=++v23ImportRequest;
   try{
@@ -5668,35 +6115,18 @@ async function importSettingsJSON(file,recovery=null){
     const {state,duplicateAges}=payload.state===undefined&&hasLegacyRecords?
       {state:local,duplicateAges:[]}:prepareV23ImportState(payload.state,local,planOnly);
     const active=v23ImportFields(local),incoming=v23ImportFields(state);
-    const table=document.getElementById("v23-import-preview");
-    table.replaceChildren();
-    const head=table.createTHead().insertRow();
-    for(const text of ["Input or result","Current plan","Incoming plan"]){
-      const cell=document.createElement("th");cell.scope="col";cell.textContent=text;head.append(cell);
-    }
-    const body=table.createTBody();
-    active.forEach(([label,value],index)=>{
-      const row=body.insertRow();
-      row.classList.toggle("settings-change",value!==incoming[index][1]);
-      const key=document.createElement("th");key.scope="row";key.textContent=label;row.append(key);
-      row.insertCell().textContent=value;
-      row.insertCell().textContent=incoming[index][1];
-    });
+    renderPlanComparison(document.getElementById("v23-import-preview"),active,incoming,"Incoming plan");
     const records=planOnly?{}:{
       ...(isV23SettingsObject(payload.notes)?{notes:Object.fromEntries(Object.entries(payload.notes).filter(([,value])=>typeof value==="string"))}:{}),
-      ...(isV23SettingsObject(payload.slotNames)?{slotNames:Object.fromEntries(["A","B","C"].filter(key=>typeof payload.slotNames[key]==="string").map(key=>[key,payload.slotNames[key]]))}:{}),
       ...(isV23SettingsObject(payload.checklist)?{checklist:normaliseChecklist(payload.checklist)}:{}),
-      ...(isV23SettingsObject(payload.slots)?{slots:Object.fromEntries(["A","B","C"].filter(key=>payload.slots[key]?.state).map(key=>{
-        const entry=payload.slots[key];
-        return [key,JSON.stringify({...entry,state:prepareV23ImportState(entry.state,state).state})];
-      }))}:{}),
     };
+    const choices=slotImportOptions(payload,state);
     if(recovery)Object.assign(records,recoverV23Records(recovery));
-    pendingV23Import={state,records,receipt:payload.plan,recovery};
-    document.getElementById("v23-import-scope").textContent=(recovery
+    pendingV23Import={state,records,choices,receipt:payload.plan,recovery,fromHistory};
+    document.getElementById("v23-import-scope").textContent=(fromHistory?"Plan history · "+new Date(fromHistory).toLocaleString("en-AU")+". Review the differences. Apply import restores the earlier inputs and keeps all current notes, scenarios and checks.":recovery
       ?`Local copy saved before ${recovery.action} on ${new Date(recovery.when).toLocaleString("en-AU")}. Apply import restores that plan. ${Object.keys(records).length?"Records changed by the import will be restored unless edited since.":"Existing notes, scenarios and checklist stay in place."}`
-      :Object.keys(records).length
-      ?"Full backup. Saved records included in this file will be restored when you apply it."
+      :Object.keys(records).length||choices.length
+      ?"Full backup. Applying restores the included notes and checklist. Review each saved scenario below. Missing slots stay unchanged."
       :"This file applies plan settings. Your browser’s saved notes, scenarios and checklist stay in place.")
       +(duplicateAges.length?` Duplicate age bands at ${duplicateAges.join(", ")} keep the later entry.`:"");
     const dialog=document.getElementById("v23-import-dialog");
@@ -5734,10 +6164,19 @@ function wireV23ImportReview(){
     dialog.close();
     if(!pending||event.submitter?.value!=="apply")return;
     const {state,records,receipt,recovery}=pending;
+    for(const {slot,name,select,value,before} of pending.choices){
+      if(select.value!=="replace")continue;
+      if(localStorage.getItem(slotKey(slot))!==before){
+        setV23ImportStatus("Scenario "+slot+" changed during review. Reopen the backup to compare it again.");return;
+      }
+      (records.slots??={})[slot]=value;
+      (records.slotNames??={...STATE.slotNames})[slot]=name;
+    }
     if(recovery)Object.assign(records,recoverV23Records(recovery));
     if(!saveV23Recovery(recovery?"recovery":"import",records))return;
     const previous=captureScenarioState(),before=v23LocalRecords();
     try{
+      historySource=pending.fromHistory?"History restore":recovery?"Recovery":"Settings import";
       applyRecords(records);
       applyScenarioState(state);
       v23ImportUndo={state:previous,before,after:v23LocalRecords(),keys:Object.keys(records)};
@@ -5755,8 +6194,9 @@ function wireV23ImportReview(){
   undo.addEventListener("click",()=>{
     if(!v23ImportUndo)return;
     const {state,before,after,keys}=v23ImportUndo;
-    const now=v23LocalRecords();
-    applyRecords(Object.fromEntries(keys.map(key=>[key,RETIREMENT_ENGINE.undoImportedEntries(now[key],before[key],after[key])])));
+    const restored=recoverV23Records({before,after});
+    applyRecords(Object.fromEntries(keys.map(key=>[key,restored[key]])));
+    historySource="Undid import";
     applyScenarioState(state);
     v23ImportUndo=null;undo.hidden=true;
     document.getElementById("btn-import-settings").focus();
@@ -6133,17 +6573,21 @@ function renderBandRows(){
   const container=document.getElementById("band-rows");
   if(!container||STATE.totalSpendTarget!==null||STATE.spendMode!=="fixed")return;
   STATE.gapBands=normaliseGapBands(STATE.gapBands).bands;
-  const modeNote=`<div class="note" style="margin-bottom:8px">Choose a budget basis, then edit the amount. V23 converts the first year when it can. A switch to % draw is capped at 100% of the mandatory draw. The first spending year shown includes the timing of older saved bands.</div>`;
+  const retirement=getProfile().retireAge;
+  if(STATE.gapBands[0]?.age>retirement)STATE.gapBands=operatingBands(STATE.gapBands,retirement);
+  const opening=bandForOperatingYear(retirement+1,STATE.gapBands);
+  const modeNote=`<div class="note" style="margin-bottom:8px"><b>Your first budget starts at retirement (${retirement}).</b> Edit the amount here. To start a different budget later, add a band. Change retirement age in Profile &amp; PSS. ${opening.age!==retirement?"Earlier settings have been aligned with the first spending year. The model already used this amount from retirement. ":""}Choose a budget basis, then edit the amount. V23 converts the first year when it can. A switch to % draw is capped at 100% of the mandatory draw. The first spending year shown includes the timing of older saved bands.</div>`;
   container.innerHTML=STATE.gapBands.map((b,i)=>{
+    if(i<STATE.gapBands.indexOf(opening))return "";
     const unit=b.unit||"dollar";
     const amountLabel=unit==="totalDollar"?"Total spending ($/yr)":unit==="returnPct"?"% of investment earnings":unit==="drawPct"?"% of mandatory draw":"Extra above net PSS ($/yr)";
     return `
     <div class="band-row">
       <div class="band-row-heading">
         <span class="muted smaller" data-band-year="${i}"></span>
-        ${STATE.gapBands.length>1?`<button class="rm" type="button" data-band-remove="${i}" aria-label="Remove band from age ${b.age}" title="Remove this band" onclick="STATE.gapBands.splice(${i},1);onBandChange()">×</button>`:""}
+        ${b!==opening?`<button class="rm" type="button" data-band-remove="${i}" aria-label="Remove band from age ${b.age}" title="Remove this band" onclick="STATE.gapBands.splice(${i},1);onBandChange()">×</button>`:""}
       </div>
-      <label>From age <input type="number" min="${getProfile().retireAge}" max="${lastBandStart(b)}" value="${b.age}" data-band-age="${i}"
+      <label>From age <input type="number" min="${getProfile().retireAge}" max="${lastBandStart(b)}" value="${b===opening?retirement:b.age}" ${b===opening?'readonly aria-label="First budget starts at retirement"':""} data-band-age="${i}"
         aria-describedby="band-age-validation-${i}"></label>
       <label>${amountLabel} <input type="number" min="0" ${unit==="drawPct"?'max="100"':""} step="any" required inputmode="decimal" value="${b.amount}" data-band-amount="${i}"></label>
       <label class="band-basis">Budget basis <select data-band-unit="${i}" aria-describedby="band-conversion-${i}">
@@ -6189,7 +6633,8 @@ function updateBandResults(){
   const container=document.getElementById("band-rows");
   if(!container?.querySelectorAll||STATE.totalSpendTarget!==null||STATE.spendMode!=="fixed")return;
   const rows=runModel({}).rows.filter(row=>!row.launchSnapshot);
-  container.querySelectorAll("[data-band-preview]").forEach((preview,index)=>{
+  container.querySelectorAll("[data-band-preview]").forEach(preview=>{
+    const index=Number(preview.dataset.bandPreview);
     const band=STATE.gapBands[index];
     if(!band)return;
     const row=rows.find(year=>bandForOperatingYear(year.age,STATE.gapBands)===band);
@@ -6452,6 +6897,7 @@ function wireTheme(){
   if(resetBtn)resetBtn.addEventListener("click",()=>{
     if(!confirm("Reset the active V23 plan to defaults? Your notes, scenario names, saved scenarios and checklist stay available. This replaces the previous local recovery copy."))return;
     if(!saveV23Recovery("reset"))return;
+    archivePlan(captureScenarioState(),"Reset V23");
     try{
       // Keep this record in place of the active plan so old fallback plans cannot resurface.
       localStorage.setItem(LS_KEY,JSON.stringify({resetPlan:true,notes:STATE.notes,slotNames:STATE.slotNames}));
@@ -6476,15 +6922,17 @@ function exportCSV(){
   const p=getProfile();
   const sim=runModel({profile:p,abpReturn:STATE.likely,accumReturn:STATE.likely*0.85,gapBands:STATE.gapBands});
   const receipt=detailedPlanReceipt();
-  const cols=["age","total","poolA","poolB","poolC","investmentReturn","mandDraw","realExit","extraDraw","poolCDraw","surplus","pensionSurplus","toPoolC","gap","targetSpend","pension","pensionSpent"];
-  const header=["Age","Total","Pool A","Pool B","Pool C","Investment Earnings","Mandatory Draw","Spent from mandatory draw","Pool A or B Extra Draw","Pool C Draw","Mandatory Draw Surplus","PSS Pension Surplus","Total To Pool C","Portfolio Gap","Target Total Spend","PSS Pension Available","PSS Pension Consumed","Funded Total Spend","Retained Cashflow","Usable Income","One-off Requested","One-off Funded","One-off Unfunded","Plan ID","Calculation version","Opening investments exact ($)","Investment growth after drag exact ($)","Planned spending exact ($)","Pension spent exact ($)","Pools A/B spent exact ($)","Pool C spent exact ($)","Funded spending exact ($)","Unfunded spending exact ($)","Pension saved exact ($)","One-off paid exact ($)","Closing Pool A exact ($)","Closing Pool B exact ($)","Closing Pool C exact ($)","Closing investments exact ($)","Cash flow reconciliation difference ($)"].join(",");
+  const cols=["age","total","poolA","poolB","poolC","investmentReturn","mandDraw","realExit","extraDraw","poolCDraw","surplus","pensionSurplus","totalToPoolC","gap","targetSpend","pension","pensionSpent"];
+  const header=["Age","Total","Pool A","Pool B","Pool C","Investment Earnings","Mandatory Draw","Spent from mandatory draw","Pool A or B Extra Draw","Pool C Draw","Mandatory Draw Surplus","PSS Pension Surplus","Total To Pool C","Portfolio Gap","Target Total Spend","PSS Pension Available","PSS Pension Consumed","Funded Total Spend","Retained Cashflow","Usable Income","One-off Requested","One-off Funded","One-off Unfunded","Plan ID","Calculation version","Opening investments exact ($)","Investment growth after drag exact ($)","Planned spending exact ($)","Pension spent exact ($)","Pools A/B spent exact ($)","Pool C spent exact ($)","Funded spending exact ($)","Unfunded spending exact ($)","Pension saved exact ($)","One-off paid exact ($)","Closing Pool A exact ($)","Closing Pool B exact ($)","Closing Pool C exact ($)","Closing investments exact ($)","Cash flow reconciliation difference ($)","Opening Pool C exact ($)","Pool C growth exact ($)","Mandatory surplus to Pool C exact ($)","Pool A ceiling transfer exact ($)","Total to Pool C exact ($)","Pool C withdrawals including one-offs exact ($)"].join(",");
   const rows=sim.rows.map((r,index)=>{
     const base=cols.map(c=>Math.round(r[c]||0));
     const spend=(r.realExit||0)+(r.extraDraw||0)+(r.poolCDraw||0);
     base.push(Math.round((r.pensionSpent??r.pension??0)+spend),Math.round((r.investmentReturn||0)+(r.pensionSurplus||0)-spend),Math.round((r.pensionSpent??r.pension??0)+spend));
     base.push(r.oneOffRequested,r.oneOffFunded,r.oneOffShortfall);
     const trace=cashTrace(sim.rows,index);
-    base.push(receipt.planId,receipt.modelRevision,...[trace.opening,trace.change,r.targetSpend,r.pensionSpent,trace.abUsed,trace.cUsed,r.fundedTotalSpend,r.spendingShortfall,r.pensionSurplus,trace.oneOff,r.poolA,r.poolB,r.poolC,r.total,trace.balanceResidual].map(value=>(Math.abs(value)<.005?0:value).toFixed(2)));
+    base.push(receipt.planId,receipt.modelRevision,...[trace.opening,trace.change,r.targetSpend,r.pensionSpent,trace.abUsed,trace.cUsed,r.fundedTotalSpend,r.spendingShortfall,r.pensionSurplus,trace.oneOff,r.poolA,r.poolB,r.poolC,r.total,trace.balanceResidual,
+      index?sim.rows[index-1].poolC:r.poolC+r.oneOffPoolCDrawn,index?sim.rows[index-1].poolC*r.rC:0,
+      r.toPoolC-r.pensionToPoolC,r.ceilingTransfer,r.totalToPoolC,r.poolCDraw+r.oneOffPoolCDrawn].map(value=>(Math.abs(value)<.005?0:value).toFixed(2)));
     return base.join(",");
   });
   const csv=[header,...rows].join("\n");
@@ -6510,11 +6958,13 @@ function applyV23DefaultRailB({preserveSpendingPlan=false}={}){
   return selectPssElection("70-30",preserveSpendingPlan?{spendTarget:STATE.totalSpendTarget,preserveSpendingPlan:true}:{spendTarget:110_000});
 }
 
-const V23_SHARED_PLAN_CONTROLS=["vol","runs","poolCPolicy","oneOff","poolCDrag","spendReturnPct"];
+const V23_SHARED_PLAN_CONTROLS=["vol","runs","poolCPolicy","oneOff","poolCDrag","spendReturnPct","poolCReserve","useReserveForOneOffs","essentialSpending"];
+const V23_HISTORY_KEY="v23_plan_history";
+let handoffDraft=null,priorPlan=null,historySource="",historyActionAt=0;
 
 function v23ResetUrl(href){
   const url=new URL(href);
-  for(const key of ["shared","rail","pss","basis","spend","return","age","home","taxYear","reserveMonths","seed","poolC","floor","checkAge"])url.searchParams.delete(key);
+  for(const key of ["shared","preview","rail","pss","basis","spend","return","age","home","taxYear","reserveMonths","seed","poolC","floor","checkAge"])url.searchParams.delete(key);
   return url;
 }
 
@@ -6551,7 +7001,7 @@ function applySharedV23Scenario(shared,{preserveLocal=false}={}){
   const active=getProfile();
   const sameSource=shared.rail==="A"?STATE.profile==="michael":
     active.pssElection===shared.pssElection&&active.pssProjectionBasis===shared.pssProjectionBasis&&!active.customLumpWithoutComponents;
-  const wash=sameSource?{...STATE.wash}:null;
+  const wash=sameSource&&preserveLocal?{...STATE.wash}:null;
   STATE.pssProjectionBasis=shared.pssProjectionBasis;
   if(shared.rail==="B"){
     selectPssElection(shared.pssElection,{spendTarget:shared.spend,preserveSpendingPlan:keepBands,preserveCustomProfile:preserveLocal});
@@ -6577,30 +7027,178 @@ function applySharedV23Scenario(shared,{preserveLocal=false}={}){
   }
 }
 
+// A Compare link can be opened in another tab. Its temporary state must never
+// replace either working plan just because a view rendered or refreshed.
+function sharedControls(){
+  return Object.fromEntries(V23_SHARED_PLAN_CONTROLS.map(key=>[key,STATE[key]]));
+}
 function importSharedV23Scenario(search){
   const shared=sharedV23ScenarioFromQuery(search);
-  if(!shared||JSON.stringify(shared)===JSON.stringify(STATE.sharedImport?.scenario))return;
-  const planControls=Object.fromEntries(V23_SHARED_PLAN_CONTROLS.map(key=>[key,STATE[key]]));
-  if(shared.poolCPolicy){
-    planControls.poolCPolicy=shared.poolCPolicy;
-    STATE.sharedImport={scenario:shared,planControls,pending:true};
+  if(!shared)return;
+  const preview=new URLSearchParams(search).get("preview")==="1";
+  if(!preview&&JSON.stringify(shared)===JSON.stringify(STATE.sharedImport?.scenario))return;
+  const planControls=sharedControls();
+  if(shared.poolCPolicy&&!preview){
+    const surfaceControls={...planControls,poolCPolicy:shared.poolCPolicy,oneOff:0,poolCReserve:null,useReserveForOneOffs:false,poolCDrag:.0035,vol:.12};
+    STATE.sharedImport={scenario:shared,planControls:surfaceControls,pending:true};
     return;
   }
+  const local=captureScenarioState();
+  const aligned={...planControls,vol:.12,poolCPolicy:"preserve",oneOff:0,poolCDrag:.0035,
+    poolCReserve:null,useReserveForOneOffs:false,essentialSpending:null};
+  const conflict=Object.keys(aligned).some(key=>aligned[key]!==planControls[key])||
+    Object.keys(local.customProfileInputs).length>0||local.totalSpendTarget===null||local.gapGrowth!==0;
+  if(preview||(priorPlan&&conflict)){
+    let saved;
+    try{saved=localStorage.getItem(LS_KEY);}catch{}
+    handoffDraft={local,shared,preview,saved,conflict};
+    STATE.sharedImport={scenario:shared,planControls:aligned};
+    Object.assign(STATE,aligned);
+    applySharedV23Scenario(shared);
+    return;
+  }
+  historySource="Command Centre";
   STATE.sharedImport={scenario:shared,planControls};
   applySharedV23Scenario(shared,{preserveLocal:true});
-  try{
-    const key="robinson-retirement-shared-scenario";
-    const prior=JSON.parse(localStorage.getItem(key)||"null");
-    localStorage.setItem(key,JSON.stringify({version:7,defaultsVersion:2,updatedAt:new Date().toISOString(),
-      investmentFloor:prior?.investmentFloor,laterCheckAge:prior?.laterCheckAge,...shared}));
-  }catch(e){}
+}
+function reviewHandoff(){
+  const {local,shared,preview,saved,conflict}=handoffDraft;
+  const el=id=>document.getElementById(id),dialog=el("v23-handoff-review");
+  const aligned=captureScenarioState();
+  const retainOpening=local.profile==="custom"&&shared.rail==="B"&&local.pssElection===shared.pssElection&&local.pssProjectionBasis===shared.pssProjectionBasis;
+  const retained={...aligned};
+  for(const key of V23_SHARED_PLAN_CONTROLS)retained[key]=local[key];
+  retained.customProfileInputs=retainOpening?local.customProfileInputs:planningInputsOnly(local.customProfileInputs);
+  if(shared.rail==="A")retained.customProfileInputs={};
+  const current=v23ImportFields(local),incoming=v23ImportFields(aligned);
+  el("v23-handoff-heading").textContent=preview?"Preview this example in V23":"Choose which settings to use";
+  el("v23-handoff-message").textContent=`Nothing saved yet. ${draftBudgetRule(local)} would change to ${fmtFull(shared.spend)}/yr on Rail ${shared.rail}. Apply to V23 uses provider figures, no one-off, no separate essentials target, 12% volatility and 0.35% drag. Pool C stays invested.`;
+  renderPlanComparison(el("v23-draft-table"),current,incoming,"Apply to V23");
+  const keep=el("v23-keep-local");
+  keep.hidden=!conflict;
+  const custom=Object.keys(local.customProfileInputs).length;
+  el("v23-local-explanation").textContent=conflict?
+    "“With my V23 settings” keeps your one-off, Pool C rule and reserve, drag, essentials and volatility. Both choices use the incoming flat budget and return. Your previous schedule stays available in Age bands. "+
+    (custom?(retainOpening?"Choose the retained settings to keep your custom opening figures.":"Changing provider or election resets incompatible custom opening figures."):""):
+    "Only the workspace you choose will change.";
+  if(conflict){
+    const rows=el("v23-draft-table").rows;
+    const header=document.createElement("th");header.scope="col";header.textContent="With my V23 settings";rows[0].append(header);
+    v23ImportFields(retained).forEach(([,value],i)=>{const cell=rows[i+1].insertCell();cell.dataset.column=header.textContent;cell.textContent=value;});
+  }
+  const command=new URL("./",location.href);
+  command.search=location.search;
+  for(const key of ["page","preview","poolC"])command.searchParams.delete(key);
+  command.searchParams.set("section","scenario");command.searchParams.set("tool","lab");
+  el("v23-use-command").href=command.href;
+  const clean=v23ResetUrl(location.href);
+  const cancel=()=>location.replace(clean.href);
+  dialog.addEventListener("cancel",event=>{event.preventDefault();cancel();});
+  el("v23-cancel-draft").onclick=cancel;
+  const apply=state=>{
+    const error=el("v23-handoff-error");
+    try{
+      if(localStorage.getItem(LS_KEY)!==saved){
+        error.textContent="This plan changed in another tab. Reload to review the new figures first.";return;
+      }
+      if(!archivePlan(local,preview?"Compare example":"Command Centre handoff"))throw Error();
+    }catch{
+      error.textContent="Could not save the previous plan. Check browser storage and try again.";return;
+    }
+    // Reload from the saved state so all navigation links lose draft parameters.
+    const draft=handoffDraft;
+    STATE.sharedImport.retained=state===retained;
+    applyScenarioState(state);
+    priorPlan=captureScenarioState();
+    handoffDraft=null;
+    if(!saveState()){
+      handoffDraft=draft;
+      error.textContent="The new plan could not be saved. Check browser storage.";return;
+    }
+    cancel();
+  };
+  el("v23-apply-aligned").onclick=()=>apply(aligned);
+  keep.onclick=()=>apply(retained);
+  const table=el("v23-draft-table");
+  const body=table.tBodies[0];
+  for(const row of Array.from(body.rows)){
+    const values=Array.from(row.cells).slice(1).map(cell=>cell.textContent);
+    if(new Set(values).size===1)body.append(row);
+  }
+  dialog.showModal();
 }
 
+function readPlanHistory(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(V23_HISTORY_KEY)||"[]");
+    return entries.filter(e=>e&&isV23SettingsObject(e.state)&&typeof e.source==="string").slice(0,12);
+  }catch{return [];}
+}
+function archivePlan(state,source,changes=[]){
+  try{
+    const entries=readPlanHistory();
+    entries.unshift({state,source,changes,when:new Date().toISOString()});
+    localStorage.setItem(V23_HISTORY_KEY,JSON.stringify(entries.slice(0,12)));
+    return true;
+  }catch{return false;}
+}
+function rememberPlan(){
+  const next=captureScenarioState(),source=historySource;
+  historySource="";
+  const ignore=["theme","incomeTableMode","reinvestTableMode","lastFlatSpendTarget","savedAgeBands"];
+  const changes=Object.keys(next).filter(key=>!ignore.includes(key)&&JSON.stringify(next[key])!==JSON.stringify(priorPlan[key]));
+  if(!changes.length)return;
+  const now=Date.now(),field=changes.join(",");
+  // One slider gesture should leave one restore point, not evict the history.
+  if(source||field!==rememberPlan.field||now-historyActionAt>1200){
+    if(!archivePlan(priorPlan,source||"V23 controls",changes)){
+      setV23ImportStatus("Plan saved, but the history list could not be updated. Export a backup.");
+    }
+  }
+  rememberPlan.field=source?"":field;historyActionAt=now;priorPlan=next;
+}
+function wirePlanHistory(){
+  const dialog=document.getElementById("v23-history");
+  const list=document.getElementById("v23-history-items");
+  const clear=document.getElementById("v23-clear-history");
+  function render(){
+    list.replaceChildren();
+    const entries=readPlanHistory();
+    clear.disabled=!entries.length;
+    if(!entries.length)list.textContent="No earlier plans saved in this browser yet.";
+    for(const entry of entries){
+      const button=document.createElement("button");button.type="button";button.className="btn";
+      button.textContent=new Date(entry.when).toLocaleString("en-AU")+" · Before "+entry.source;
+      const note=document.createElement("small");
+      const names={pssElection:"pension election",pssProjectionBasis:"provider basis",totalSpendTarget:"annual budget",oneOff:"opening bill",likely:"return",vol:"volatility",targetAge:"age",gapBands:"bands",poolCPolicy:"Pool C",investmentFloor:"goal",essentialSpending:"essentials",customProfileInputs:"profile",wash:"wash",poolCDrag:"drag",gapGrowth:"growth"};
+      const changed=(entry.changes||[]).filter(key=>Object.hasOwn(names,key)).map(key=>names[key]);
+      if(changed.length)button.textContent+=" · "+changed.join(", ");
+      try{
+        const {state}=prepareV23ImportState(entry.state,captureScenarioState());
+        const profile=profileForScenario(state);
+        note.textContent=openingSourceLabel(profile)+" · "+draftBudgetRule(state)+" · "+fmtPct(state.likely)+" real · age "+state.targetAge;
+        button.onclick=()=>{
+          dialog.close();
+          importSettingsJSON({text:async()=>JSON.stringify({state})},null,entry.when);
+        };
+      }catch{button.disabled=true;note.textContent="Unable to read these earlier settings.";}
+      button.append(note);list.append(button);
+    }
+  }
+  document.getElementById("btn-v23-history").onclick=()=>{render();dialog.showModal();};
+  clear.onclick=()=>{
+    if(confirm("Remove the earlier plans from this browser’s history?")){
+      localStorage.removeItem(V23_HISTORY_KEY);render();
+    }
+  };
+}
 function restoreSharedV23Plan(){
   const {scenario,planControls}=STATE.sharedImport;
+  historySource=STATE.sharedImport.pending?"Applied Surface draft":"Restored Command Centre inputs";
   applySharedV23Scenario(scenario);
-  V23_SHARED_PLAN_CONTROLS.forEach(key=>{STATE[key]=planControls[key];});
+  V23_SHARED_PLAN_CONTROLS.forEach(key=>{if(Object.hasOwn(planControls,key))STATE[key]=planControls[key];});
   STATE.sharedImport.pending=false;
+  STATE.sharedImport.retained=false;
   applyStateToInputs();updateLabels();renderBandRows();rerenderAll();saveState();
 }
 
@@ -6627,22 +7225,25 @@ function syncSharedV23Banner(){
     STATE.liquidityMonths!==shared.liquidityMonths||STATE.simulationSeed!==shared.simulationSeed||STATE.salaryTaxYear!==shared.taxYear||
     (Object.hasOwn(shared,"investmentFloor")&&STATE.investmentFloor!==shared.investmentFloor)||
     (Object.hasOwn(shared,"laterCheckAge")&&STATE.laterCheckAge!==shared.laterCheckAge)||
-    V23_SHARED_PLAN_CONTROLS.some(key=>STATE[key]!==planControls[key]);
+    V23_SHARED_PLAN_CONTROLS.some(key=>Object.hasOwn(planControls,key)&&STATE[key]!==planControls[key]);
   const spend=STATE.totalSpendTarget!==null?v23TotalSpendLabel():STATE.spendMode==="fixed"
     ?"V23 age-band spending":`${fmtPctClean(STATE.spendReturnPct,0)} of ${STATE.spendMode==="returnPct"?"investment earnings":"the mandatory draw"}`;
   const source=shared.rail==="B"
     ? `Rail B · ${PSS_ELECTIONS[shared.pssElection].label} · ${PSS_PROJECTION_BASES[shared.pssProjectionBasis].shortLabel} basis`
     : "Rail A · March control";
   banner.classList.toggle("is-overridden",overridden);
-  document.getElementById("v23-shared-title").textContent=pending?"Surface draft ready to review":overridden?"V23 profile and plan controls take precedence":"Imported Command Centre plan active in V23";
+  document.getElementById("v23-shared-title").textContent=pending?"Surface draft ready to review":imported.retained&&STATE.totalSpendTarget===shared.spend&&rail===shared.rail&&STATE.likely===shared.realReturn&&STATE.targetAge===shared.targetAge?"Command Centre budget with retained V23 settings":overridden?"V23 profile and plan controls take precedence":"Imported Command Centre plan active in V23";
   document.getElementById("v23-shared-active").textContent=`${openingSourceLabel(p)} · ${fmtFull(p.netPension)} net PSS per year · ${spend} · ${fmtPct(STATE.likely)} real return · target age ${STATE.targetAge} · ${fmtFull(p.floor*1000)} goal${STATE.laterCheckAge===null?"":` · later check at ${STATE.laterCheckAge}`}`;
   document.getElementById("v23-shared-original").textContent=`${source} · ${fmtFull(shared.spend)} flat total spending per year · ${fmtPct(shared.realReturn)} real return · target age ${shared.targetAge}${shared.poolCPolicy?" · use Pool C after A/B":""}${shared.investmentFloor===undefined?"":` · ${fmtFull(shared.investmentFloor)} investment goal`}${shared.laterCheckAge==null?"":` · later check at ${shared.laterCheckAge}`}`;
+  if(pending)document.getElementById("v23-shared-active").textContent+=" · The draft replaces your custom opening figures with provider figures, sets the one-off to $0, allows Pool C after A/B with no reserve, uses 0.35% drag and 12% volatility, and keeps your V23 essentials.";
+  else if(overridden||imported.retained)document.getElementById("v23-shared-active").textContent+=" · One-off "+fmtFull(STATE.oneOff)+" · "+modelledPoolCLabel(STATE.poolCPolicy,STATE.poolCReserve)+" · "+fmtPctClean(STATE.poolCDrag,2)+" drag";
   const apply=document.getElementById("v23-restore-shared");
   apply.textContent=pending?"Apply draft with Pool C draw":"Restore imported plan";
-  apply.hidden=!overridden;
+  apply.hidden=!overridden&&!imported.retained;
 }
 
 function saveState(){
+  if(handoffDraft)return;
   try{localStorage.setItem(LS_KEY,JSON.stringify({
     defaultsVersion:V23_DEFAULTS_VERSION,profile:STATE.profile,pssElection:STATE.pssElection,pssProjectionBasis:STATE.pssProjectionBasis,totalSpendTarget:STATE.totalSpendTarget,targetAge:STATE.targetAge,
     customProfileInputs:STATE.customProfileInputs,sharedImport:STATE.sharedImport,investmentFloor:STATE.investmentFloor,laterCheckAge:STATE.laterCheckAge,
@@ -6653,7 +7254,10 @@ function saveState(){
     oneOff:STATE.oneOff,poolCDrag:STATE.poolCDrag,poolCReserve:STATE.poolCReserve,useReserveForOneOffs:STATE.useReserveForOneOffs,
     cpi:STATE.cpi,cpiDur:STATE.cpiDur,cpiAge:STATE.cpiAge,cpiDrag:STATE.cpiDrag,
     theme:STATE.theme,slotNames:STATE.slotNames,notes:STATE.notes,wash:STATE.wash
-  }));}catch(e){}
+  }));
+    if(priorPlan)rememberPlan();
+    return true;
+  }catch(e){return false;}
 }
 function loadState(){
   try{
@@ -6666,6 +7270,12 @@ function loadState(){
     if(!s){applyV23DefaultRailB();return;}
     STATE.sharedImport=s.sharedImport?.scenario&&s.sharedImport?.planControls
       &&!Object.keys(v23ControlProblems(s.sharedImport.planControls)).length?s.sharedImport:null;
+    // Earlier handoffs recorded local controls as if they had been imported.
+    // Preserve the plan and make Restore point at the aligned comparison.
+    if(STATE.sharedImport&&!Object.hasOwn(STATE.sharedImport.planControls,"poolCReserve")){
+      const imported=STATE.sharedImport;
+      imported.planControls={...imported.planControls,oneOff:0,poolCDrag:.0035,vol:.12,poolCPolicy:imported.scenario.poolCPolicy||"preserve",poolCReserve:null,useReserveForOneOffs:false,essentialSpending:null};
+    }
     STATE.essentialSpending=validEssentialSpending(s.essentialSpending);
     STATE.salaryTaxYear=(s.salaryTaxYear??STATE.sharedImport?.scenario.taxYear)==="2027-28"?"2027-28":"2026-27";
     const notices=[];
@@ -6711,6 +7321,7 @@ function loadState(){
 /* ========== INIT ========== */
 function init(){
   loadState();
+  priorPlan=captureScenarioState();
   importSharedV23Scenario(location.search);
   initialiseRetirementTheme();
   applyStateToInputs();
@@ -6740,7 +7351,8 @@ function init(){
   // Recalibrate: dynamic on every keystroke
   const rcBtn=document.getElementById("btn-rc-run");
   if(rcBtn)rcBtn.addEventListener("click",()=>{if(typeof renderRecalibrate==="function")renderRecalibrate();});
-  ["rc_age","rc_poolA","rc_poolB","rc_poolC","rc_gap"].forEach(id=>{
+  document.getElementById("rc_print")?.addEventListener("click",printReviewSheet);
+  ["rc_age","rc_poolA","rc_poolB","rc_poolC","rc_gap","rc_mode","rc_date"].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     el.addEventListener("input",()=>{if(typeof renderRecalibrate==="function")renderRecalibrate();});
   });
@@ -6750,6 +7362,8 @@ function init(){
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChartFocus();});
   showPage(currentPage||"executive");
+  wirePlanHistory();
+  if(handoffDraft)reviewHandoff();
 }
 
 document.addEventListener("DOMContentLoaded",init);
@@ -6806,13 +7420,13 @@ pre60:{t:"Pre-60 tracker",w:"A dated contribution-plan tracker to December 2033,
 ["Annual real return assumption","The pre-60 growth rate used for the Hostplus projection (real, after fees)."],
 ["Projected Hostplus @60","A quarterly tracker using your effective annual real return and prorated periods. It credits $650 gross salary sacrifice less 15% contributions tax and adds $550 after tax in the final phase. To change the retirement model’s opening, use Profile & PSS."],
 ["Reconciliation gap","The tracker and the fixed $317,448 retirement opening use different inputs and timing. A gap is a prompt to check current statements and contribution assumptions; editing this tracker does not automatically update the retirement model."]]},
-twopool:{t:"Three-pool structure",w:"Mechanics and balances of Pool A (ABP, 0% earnings tax), Pool B (accumulation transit, normally opens $0) and Pool C (external ETF).",h:["Pool C stays invested by default. In Plan controls you can let it pay remaining spending after Pools A and B, or limit withdrawals to the amount above a reserve.","Use the donuts to see composition shift from super-dominated to Pool-C-heavy across retirement."],f:[
-["Pool A @60","Tax-free account-based pension opening balance — the compounding engine, sized to kiss the cap."],
-["Pool B @60","$0 — transit vehicle only; anything landing here moves out on Day 1 (and later hosts wash re-contributions until each cycle commutes)."],
-["Pool C @60","External ETF portfolio opening balance (Pool B Day-1 withdrawal + one-off seed)."],
-["'after mandatory draws'","Pool A path shown net of statutory minimum withdrawals."],
-["'own earnings only'","Pool B grows only by its own earnings while non-zero — never by new deposits except wash re-contributions."],
-["'accumulated surplus'","Pool C growth = market return + every dollar of mandatory draw not consumed by spending."],
+twopool:{t:"Three-pool structure",w:"Mechanics and balances of Pool A (ABP, 0% earnings tax), Pool B (accumulation transit, normally opens $0) and Pool C (external ETF).",h:["Pool C stays invested by default. In Plan controls you can let it pay remaining spending after Pools A and B, or limit withdrawals to the amount above a reserve.","The opening cards show balances before any retirement expense. The birthday charts show what remains after payments and transfers."],f:[
+["Pool A at retirement","Opening account-based pension balance before any one-off."],
+["Pool B at retirement","$0 — transit vehicle only; anything landing here moves out on Day 1 (and later hosts wash re-contributions until each cycle commutes)."],
+["Pool C at retirement","External ETF portfolio opening balance (Pool B Day-1 withdrawal + one-off seed)."],
+["After withdrawals and transfers","The amount left after funding any one-off, withdrawals and transfers."],
+["Closing accumulation balance","Pool B can be zero when the money moves out on retirement day."],
+["Closing external balance","Pool C includes its own returns and any deposits, less withdrawals under the selected rule."],
 ["Chart series: Pool A (ABP) / Pool B (Accum) / Pool C (External ETF)","Balance of each pool by age. Pool B tracks flat at $0 for the whole projection — that is correct, it is a transit vehicle only."]]},
 trajectory:{t:"Capital trajectory",w:"Total and per-pool investments by age, with a breakdown of how opening capital reaches the target-age balance on the likely path.",h:["Hover/tap any age for exact real-dollar figures.","Add net investment growth and pension saved to opening investments, then subtract funded spending from investments and any one-offs paid."],f:[
 ["Three-scenario chart","Conservative / Base / Strong total-capital lines against the floor, target and strong reference bands."],
@@ -6851,17 +7465,18 @@ guardrails:{t:"Guardrail spending",w:"Advisory zone instructions remain the defa
 ["Spending zone at your target age","Your minimum takes priority. The Protect floor zone starts $100,000 above it as an early warning. A profile strong reference must sit above both the minimum and profile target to enable the higher spending zones."],
 ["Before guardrail multiplier","The spend level before any rail adjustment is applied."],
 ["Tighten / expand years","Years where the unchanged projection falls into a tighten or expand zone. The active plan is not automatically changed."],
+["Opening expense","Check requested, paid and unpaid for each election first. A capital goal can pass even if a bill could not be paid. An unpaid one-off blocks the Lifestyle release trigger. The adaptive simulation remains a separate illustration."],
 ["Comparison inputs used","The completed result records the budget, essentials, age checks and economic assumptions it used. When these inputs change, rerun the comparison."],
 ["Base gap vs Guardrail gap","Your entered spending gap alongside the suggested gap after applying the advisory factors."],
 ["Zone (table)","The band the portfolio occupies at each age."],
 ["Spend factor","In advisory mode this is a suggested multiplier. In the opt-in adaptive comparison it adjusts only desired spending above the entered essential total budget."],
 ["Instruction","The suggested response for that age and zone. It remains advisory unless you separately choose to act or run an adaptive comparison."],
 ["Normal gap @target","What your live spend rule produces at the target age, before any guardrail adjustment."],
-["Guardrail gap @target","The same gap after the zone multiplier (70% / 90% / 100% / 120% / 135%). Advisory only — it does not feed back into the projection."],
+["Guardrail gap @target","The same gap after the zone multiplier. When any opening expense remains unpaid, the advisory display caps increases at 100%. The active ledger keeps your chosen budget."],
 ["Comparison basis","Hold total lifestyle keeps overall desired spending the same across PSS elections. Hold additional gap above PSS keeps the extra programme the same, so total spending changes with the pension."],
 ["Comparison availability","Across-election comparison requires Rail B. Hold total lifestyle needs dollar age bands or an explicit total-spending target. Percentage-of-current-return spending cannot run an opening-year adaptive decision."],
 ["Age 75 and 85 checks","These checks belong to this comparison. Informational shows the balance. Preferred tests a goal. Hard flags any miss against the amount you enter. Decision Brief and Monte Carlo use the ages and investment floor in Plan controls."],
-["Paired Monte Carlo","Advisory and adaptive policies face the same simulated return path. Median is the middle sampled result; P10 is a weaker sampled result, not a guaranteed worst case. Read the spending delta beside the investment delta."],
+["Paired Monte Carlo","Advisory and adaptive policies face the same simulated return path. The median averages the middle two values for an even sample. P10 gives a weaker result. Some paths can finish below it. Read the spending delta beside the investment delta."],
 ["Funded age 60–69 / 60–74 / lifetime","Cumulative total spending the ledger actually funds over each stated age span, in today's dollars. Age 60 is an opening snapshot: the 60–69 window sums ten spending years ending at ages 61–70, and 60–74 sums fifteen ending at ages 61–75. These columns are sums, not annual amounts."],
 ["Discretionary age 60–74","Cumulative funded spending above the entered essential total budget over the same fifteen spending years ending at ages 61–75. A higher value means more above-essential lifestyle was funded."],
 ["Investments @75 / @85","Pool A+B+C investment capital at those ages. The home, after-tax estate and any separately held asset outside these pools are excluded."],
@@ -6874,7 +7489,8 @@ reinvest:{t:"Drawdown & reinvestment",w:"Follow the parts of your pension and ma
 ["Reinvestment table","Year-by-year: compulsory draw, amount spent, surplus banked, Pool C withdrawal, return and ending balance."],
 ["Surplus → Pool A (TBC headroom)","While transfer-balance headroom exists (e.g. after a wash commutation), surplus can re-enter the 0%-tax pension phase — the preferred destination."],
 ["Surplus → Pool C (External ETF)","Once the cap is saturated, surplus defaults outside super. This is the dominant recycling pathway in the plan."],
-["Pool C reconciliation","The ending balance is the prior balance plus growth and deposits, less withdrawals. For the capped rule, use the Decision Brief trace to see whether Pool C closed below its reserve."]]},
+["Pool A ceiling transfer","When Pool A exceeds its modelled ceiling, the excess moves into C and counts toward total deposits. It is already part of your investments. Counting it as earnings would double count it."],
+["Pool C reconciliation","The ending balance is the prior balance plus growth and deposits, less withdrawals. CSV includes the opening Pool C balance, earnings, deposits by source and withdrawals to cents. Individual cents can round differently from the total. For the capped rule, use the Decision Brief trace to see whether Pool C closed below its reserve."]]},
 oneoff:{t:"One-off capacity",w:"See what the plan can pay at retirement while meeting your investment goal and any essentials budget you set.",h:["Enter the requested amount in Plan controls. Read the funded and unpaid amounts and check the effect on your ordinary spending.","If you use a capped Pool C draw, switch on one-off access in Plan controls to use the amount above the reserve for this expense."],f:[
 ["Max @ Conservative (4%)","Largest Day-1 one-off that still clears the floor if returns run at 4% real."],
 ["Max @ Base (5%) / Strong (7%)","Same test at the base and strong returns — the spread shows how return-sensitive spare capacity is."],
@@ -6914,15 +7530,15 @@ estate:{t:"Estate & DBT analysis",w:"Illustrative death-benefit-tax and Pool C g
 montecarlo:{t:"Monte Carlo fan",w:"See the range of spending and investment outcomes across simulated market histories.",h:["Set your investment floor and target age in Plan controls. Add a later check to use the same market histories at both ages.","Read the spending and investment checks first. Then use P10, the median and P90 to see the range of balances. Keep the seed fixed while comparing inputs."],f:[
 ["Full budget and capital floor","Counts histories that cover the full budget every year through the selected birthday and reach the investment goal on that birthday. The essentials result uses your separate essentials budget."],
 ["P10 (downside)","At each age, about 10% of this run's sampled capital values are below this percentile. It is a sample statistic, not a worst case."],
-["P25 / P50 / P75","Lower quartile, median (central path), upper quartile."],
+["P25 / P50 / P75","Lower quartile, middle balance and upper quartile. V23 averages the two middle results when the count is even. Other percentiles take the lower observation between ranks."],
 ["P90 (upside)","Only 10% of paths end above this — the lucky-decile outcome."],
 ["Fan width","Wider = more outcome uncertainty; driven directly by the volatility slider."],
 ["Floor reference line","The dashed line on the fan is the floor band — read P10 against it, not against zero."],
 ["P10/P25/Median/P75/P90 @target cards","The percentile capital values at the target age, matching the fan lines at that vertical slice."],
 ["Re-render stability","The fixed simulation seed keeps unchanged inputs identical across re-renders. Use New repeatable sample only when you deliberately want to inspect a different set of paths."],
-["Median @target","The P50 path value at the target age — half the simulated outcomes land above it, half below."]]},
+["Median @target","The middle balance at your selected age. With an even number of simulations this is the average of the middle pair. It can lie between two simulated results."]]},
 histogram:{t:"Outcome histogram",w:"See how much stays invested at the target age across simulated market paths.",h:["Read the number of runs below your minimum above the table. Amber marks a chart bar spanning that minimum.","Each run belongs to one table range. If all finishes are identical the chart shows one bar. Check the spending summary too, as capital can remain while spending goes unpaid."],f:[
-["P10 / P25 / Median / P75 / P90","Percentile capital values at target age. The median is the middle balance across all runs."],
+["P10 / P25 / Median / P75 / P90","Percentile capital values at target age. The median uses the middle balance, averaging the middle two when the count is even. The same rule applies within each group."],
 ["Mean","The average balance across all runs. A few large outcomes can pull this above the median."],
 ["Investment range","The table orders the minimum, profile target and strong reference by dollar amount. Equal references share a boundary. A balance exactly at a boundary belongs to the higher range."],
 ["Median in range","The middle balance within that row, averaging the two middle balances when the count is even. A dash means no runs landed there. Rounded shares can differ slightly from 100% in total."],
@@ -6934,20 +7550,19 @@ longevity:{t:"Longevity risk",w:"See the share of simulated paths reaching capit
 ["Survival (≥target) @target","Share of paths at or above the profile target. With a $1.5 million minimum and $1 million profile target, $1.2 million meets the target but misses your minimum."],
 ["P(capital > 0)","Share of sampled paths with positive investment capital at that age. It does not show whether desired spending was fully funded."],
 ["P(>= floor) / P(>= target)","Probability that capital is still at or above the floor / target band at each age, so you can read survival deep into the tail rather than only at the target age."]]},
-sequence:{t:"Sequence of returns",w:"The same set of annual returns is played in reverse order to show the effect of when gains and losses happen.",h:["Compare strongest years first, weakest years first, and the steady-return reference. The two reordered paths use exactly the same returns through age 95."],f:[
-["Best / smooth / worst ordering","Best and worst use the same constructed annual returns in opposite order. Smooth uses a constant mean return as a separate reference."],
-["Spread at target age","The gap between best-first and worst-first uses the same constructed returns and isolates their ordering under this model."],
-["Best ordering / Smooth / Worst ordering","Best and worst reorder one constructed set of annual returns. The smooth line assumes the same constant return each year; differences from smooth include more than ordering alone."]]},
+sequence:{t:"Sequence of returns",w:"Does the timing of gains and losses matter to this plan?",h:["Compare the two orders at the target birthday. Both use exactly the same set of annual returns through that birthday, with a steady rate afterwards. Changing the birthday rebuilds the set."],f:[
+["Stronger years first / Weaker years first","A saver may benefit more from gains later. A person drawing down investments may benefit more from gains earlier. Check the two balances."],
+["Smooth (likely)","The steady line uses the same return every year. A comparison against that line also changes the amount of year-to-year variation."]]},
 sensitivity:{t:"Sensitivity scenarios",w:"Named what-if scenarios (return shifts, spending shifts, combinations) with end-capital under each.",h:["Use to find which combination first threatens the floor.","Pair with Tornado to see which single lever matters most."],f:[
 ["Scenario rows","Each row is one pre-defined assumption change from base."],
 ["Capital under each scenario","End-capital at target age; compare against the bands."],
 ["Floor / Target reference lines","Band lines drawn across the scenario bars — a bar ending below the floor line is the failure signature."],
 ["The four reference cases","The named low, default and higher gap cases use fixed-dollar spending rules. They remain reference points when your live plan uses a percentage override."],
 ["Your current spend rule","The last row is your live setting — whichever of the three modes is active. Compare it against the fixed-dollar references above it to see what your rule actually costs."]]},
-breakeven:{t:"Breakeven returns",w:"Target-age investment capital under different constant real-return assumptions.",h:["Read the floor crossing as the constant return this model needs to reach that target-age band, with all other inputs held fixed.","A low crossing shows less sensitivity to this one assumption; it does not make spending or capital market-proof."],f:[
-["Breakeven curve","End-capital as a function of assumed real return, all else at current settings."],
-["Band crossings","Where the curve intersects floor / target / strong — the breakeven returns."],
-["Floor / Target / Strong @age cards","0% means the goal is already met at zero real return. Unreached at 18% means the goal is beyond the range shown."]]},
+breakeven:{t:"Breakeven returns",w:"How much investment capital remains at your target age at each steady real return?",h:["The cards list estimated ranges that reach each goal. A rise in returns can also raise spending. Look for more than one crossing and check unpaid amounts separately."],f:[
+["Breakeven curve","Capital after spending for returns from 0% to 18% after inflation."],
+["Band crossings","We test quarter percentage point steps and refine each observed crossing to roughly 0.01 percentage point. A narrow interval can fall between samples."],
+["Floor / Target / Strong","The floor is your selected minimum. Target and strong are references. If no sampled rate reaches a goal, try a different spending rule or birthday."]]},
 stress:{t:"Stress test",w:"A 30% loss in the first operating year, followed by five years at half your likely real return.",h:["Compare capital at your target age. Use Sequence of returns to explore different timing."],f:[
 ["Base vs adverse path","Likely path against the same path with the crash injected."],
 ["Stress sensitivity table","Capital at key ages under each stress variant, with floor margin."],
@@ -6961,12 +7576,10 @@ probability:{t:"Simulation results",w:"Simplified Monte Carlo success frequencie
 ["P(capital > 0)","Sampled non-depletion frequency for the capital stack; the pension itself cannot deplete."],
 ["Re-render stability","Results reproduce for unchanged inputs and seed. A changed seed is a deliberately different sample, not a model-input result; compare inputs using the same seed."],
 ["P(>= floor) / P(>= target) / P(>= strong)","The share of sampled paths above each investment-capital band at the target age. The simulation uses the model's pool routing but does not represent future market regimes, rule changes, actual fund payment timing or personal spending shocks."]]},
-tornado:{t:"Tornado sensitivity",w:"Ranked bars: how much each single assumption moves capital at the target age when flexed through its plausible range.",h:["Spend review energy where the bars are long; ignore short bars.","Return and gap dominate in this structure; drag and one-offs are second-order."],f:[
-["Driver bars","Each bar = one assumption flexed low→high, all else held; length = dollar impact."],
-["Tornado detail table","The exact low/high values used and resulting capital range per driver."],
-["Downside / Upside bars","Each driver is flexed both ways: Downside = capital when the assumption moves against you, Upside = when it moves in your favour. Bar length = total swing."],
-["Lifestyle gap driver (mode-aware)","In age-band mode this flexes the gap between $40k (adverse) and $18k (favourable). Under an override it instead flexes the SLIDER by ±25 points, because the dollar bands are ignored in that mode. Note: at 100% of mandatory drawdown the adverse bar is legitimately ZERO — you cannot spend more than the compulsory minimum under that rule, so there is no downside left to test."],
-["Downside vs Upside sign","Downside means a less favourable value for the selected driver, such as lower return or higher spending. The table shows the actual low and high inputs used."]]},
+tornado:{t:"Tornado sensitivity",w:"Which single change moves your investments most at the selected birthday?",h:["Compare case A and case B with the base. A positive bar means more capital remains. Check spending separately."],f:[
+["Driver bars","The chart ranks the difference between the two cases. Either case can end higher."],
+["Tornado detail table","The row label lists case A first, then B. Return and drag changes are percentage points. Spending overrides stay between 0% and 100%."],
+["Return order","A puts the weaker returns first. B puts the stronger returns first. The same set is used in both cases up to the selected birthday."]]},
 health:{t:"Health events",w:"Illustrative care bills applied to your active plan, including any existing retirement one-off.",h:["Select a scenario and check how much care the eligible pools can pay. A capital line can stay high while care goes unpaid if Pool C is preserved."],f:[
 ["Scenario cards","Only bills from your retirement birthday through 105 enter the projection. Earlier events are disabled. If a scenario starts before retirement, only its remaining payments count. A disabled event says nothing about its cost before retirement."],
 ["Impact chart/table","Capital path with the event versus without."],
@@ -6976,7 +7589,7 @@ health:{t:"Health events",w:"Illustrative care bills applied to your active plan
 cpishock:{t:"CPI shock",w:"A modelled inflation pulse with pension-indexation lag and a chosen real-return drag.",h:["Set spike size, duration and starting age, then compare investment capital under base and shock paths.","The illustration does not prove that actual pension payments, expenses or invested assets will fully offset inflation."],f:[
 ["CPI shock magnitude","Size of the inflation pulse above baseline."],
 ["Shock duration (yrs)","How many years the pulse persists."],
-["Shock starting age","When it begins."],
+["First affected year ending at age","63 means the year from age 62 to 63. A shock keeps its original dates after a change to retirement age. The model applies only years within the retirement forecast."],
 ["Real return drag","The real-return haircut applied to invested capital during the shock."],
 ["Base vs CPI shock series","The likely path with and without the inflation pulse — the wedge between them is the cumulative real-wealth cost of the shock."],
 ["Base @ / CPI shock @","Both paths include the current retirement one-off. The table also shows any planned spending the eligible pools could not fund through the target age."],
@@ -7023,7 +7636,7 @@ reviewdelta:{t:"What changed?",w:"Annual review comparison of recorded and model
 ["Balance difference","The percentage by which your recorded capital is ahead of or behind the same-age model balance. It includes the effects of cash flows as well as returns. When modelled capital is $0, read the dollar difference."]]},
 triggers:{t:"Action triggers",w:"Planning prompts based on modelled thresholds, with a timeline view.",h:["When a trigger shows Active, check actual balances and the assumptions behind it before choosing an action. This page does not change spending automatically.","Adviser notes persist locally and export with settings."],f:[
 ["Trigger register","Each row: condition, threshold, action, status."],
-["Active triggers","The count in the page and navigation comes from the same register. It includes missed full-budget and essentials checks."],
+["Active triggers","The count in the page and navigation comes from the same register. It includes unpaid opening expenses, missed annual budgets and missed essentials. Resolve a retirement bill before considering an increase."],
 ["Primary risk trigger","An early warning based on the investment floor margin. Read the funding triggers beside it."],
 ["Estate/tax trigger","A review prompt when the Pool C balance at the selected age exceeds the stated threshold."],
 ["Trigger timeline","When each trigger becomes testable across the horizon."],
@@ -7037,13 +7650,12 @@ audit:{t:"Assumption audit",w:"Every live assumption with its source, default an
 ["Pool A / B / C (Day 1)","The active profile opening. Rail A and shared Rail B remain distinct and must not reuse one another’s Pool A or Pool C values."],
 ["Pool C tax drag","The selected annual modelled reduction to Pool C return. The default is 0.35%; actual tax and fund costs may differ."],
 ["Floor / Target / Strong capital","The active investment-capital amounts for the three target-age planning bands. They exclude the home."]]},
-recalibrate:{t:"Annual recalibration",w:"Compare an alternative projection from entered balances and a fixed gap with the current model path.",h:["Enter confirmed balances and review the recalibrated chart and floor margin.","Running this page does not overwrite saved plan settings or adopt a new baseline. Record a decision separately if the actuals justify changing the plan."],f:[
-["Actuals entry","The age when you recorded your three pool balances, from retirement through age 95, and a fixed dollar amount to spend above net PSS. Leave the gap blank to use the current plan’s first year after that age."],
-["Run recalibration","Starts from the entered balances with the modelled cap headroom at that age. It treats the original retirement one-off as already accounted for. To change projected Hostplus at retirement, use Profile & PSS."],
-["Recalibrated vs model chart","The chart shows the alternative capital path and floor line. Use the cards to compare its target-age capital with the current base path."],
-["Floor margin","Post-recalibration margin at the target age — the number that decides whether anything changes."],
-["Actual pool total / Actual vs model at age","The entered Pool A/B/C total is compared with the modelled balance at that age. The page shows a dollar difference; it does not infer an actual investment return."],
-["Actual gap (fixed)","The fixed annual gap entered for this alternative projection. It does not change your active age bands or percentage spend rule."]]},
+recalibrate:{t:"Annual recalibration",w:"How would my spending hold up if I started from today's statement balances?",h:["Use the statement age and all three balances. Enter zero for an empty pool. These figures clear on reload.","Compare the most recently saved scenario, your current plan and a projection from the statement. Only future spending years through the current target age count. Opening bills are shown separately."],f:[
+["Continue my plan","Keeps future budgets, growth since retirement, pension savings and access to Pool C. Changed balances can change percentage-based budgets."],
+["Fixed gap above net pension","Spends all the pension plus the entered amount every year. Zero spends the whole pension. This test replaces your usual spending schedule on this page only."],
+["Run recalibration","Uses your balances after past expenses, with modelled room to return money to super at the statement age. It cannot verify historical bills or explain investment performance."],
+["Floor margin","Shows how far investments clear the goal. Check annual spending paid and unpaid separately, especially with protected money in Pool C."],
+["Print one-page review","The separate review printout omits private notes unless selected. Longer notes and budgets appear as excerpts."]]},
 checklist:{t:"Annual review checklist",w:"The full review procedure as a persistent tick-list, printable for filing.",h:["Progress saves in this browser and is included in Export settings. Print for a file copy.","Reset all at the start of each annual cycle."],f:[
 ["Checklist sections","Statement gathering → recalibration → delta review → triggers → decision log → export/backup."],
 ["Progress bar","Completion across all items this cycle."]]},
@@ -7069,7 +7681,8 @@ const CONTROLS = [
 ["TBC at retirement","Transfer balance cap anchor ($2.1M real). Pool A is sized to this minus the special value minus the $5k buffer."],
 ["Default gap for band reset (pa)","The annual top-up above net pension used when resetting the age bands. Edit your current spending in Plan controls."],
 ["Minimum total investments ($)","The investment floor for all three pools together, excluding the home. Clear the field to use the active profile’s default floor. The profile also supplies Target and Strong guide levels."],
-["Spending by age","Set bands in Plan controls and choose a Budget basis for each one. For example, choose Total spending and enter $160,000 from 60 and $122,000 from 70. Check First spending year beside each amount."],
+["Money trail","Under Income & draws or Capital trajectory choose the spending year and select Show money trail. A chart tap selects the year. In Decision brief inspect a comparison or simulated miss to trace that exact path. Compare pension spent and saved, transfers, paid costs, missing cash and opening and closing balances."],
+["Spending by age","The first band always starts at retirement. You can change its amount. Add a later band for a different budget. Set bands in Plan controls and choose a Budget basis for each one. For example, choose Total spending and enter $160,000 from 60 and $122,000 from 70. Check First spending year beside each amount."],
 ["Band presets","Ramp and Front-load reduce top-ups later in life. They skip earlier steps if you retire later. At 70, the later $24,000 step applies immediately. New birthday bands run from the active retirement age through 94. Older schedules can use the year ending at 95. Check First spending year before relying on a date."],
 ["Gap real growth","Extra real escalation applied on top of the bands — models lifestyle creep beyond CPI."],
 ["Spending rule","Total annual spending is one after-tax budget. A budget below net PSS sends the remainder to Pool C. New age bands start on the birthday listed. Saved bands keep their original start timing and show the first spending year in the editor. When you change the budget basis, V23 uses the band's first year to find a starting amount. % draw is capped at 100% of the mandatory draw. If there is no draw or positive earnings to convert, the new percentage starts at zero. V23 remembers your flat budget and bands when you switch rules."],
@@ -7084,6 +7697,9 @@ const CONTROLS = [
 ["Requested one-off at retirement","A lump sum you want to withdraw at retirement. The funding note shows what the selected Pool C policy can actually fund."],
 ["Pool C ETF drag","The annual drag on Pool C defaults to 0.35% and can be changed in Plan controls. It is not a measured upper bound or a complete personal tax calculation."],
 ["MC runs","How many market histories Monte Carlo uses. More runs can smooth the sample, and take longer to calculate."],
+["Try a plan safely","In Scenario → Compare, choose Preview this example in V23. Read the side-by-side results before choosing a workspace. Cancel or close the tab to leave both plans alone. Use in Command Centre takes the flat example there. Apply to V23 takes the flat budget into the detailed planner. Each website remembers its own settings."],
+["Check what carries over","The aligned choice uses the provider figures, zero opening expense, Pool C held back, 0.35% drag, 12% volatility and no separate essentials target. If you have different V23 settings, the extra column shows their effect. Apply with my V23 settings keeps those amounts where compatible with the election. Check custom opening figures, reserve, minimum and later birthday before applying. Surface’s Pool C draft needs its separate approval."],
+["Undo a change","Open Plan history for up to 12 earlier plans on this browser. Select a change to compare it, then Apply import to restore its earlier settings. Notes, checklist and slots stay in place. When importing a full backup, review slots A, B and C individually. Merge keeps the local name and scenario together. Replace takes both from the file and can empty a slot. A missing slot stays untouched. Plan history is local and can be cleared."],
 ["Export settings and Import","Plan only shares the active calculation inputs. Full backup also includes notes, saved slots and checklist. Import compares the file with your current plan before you apply. Undo import restores the previous plan in this tab and keeps later edits to saved records. Check the plan ID under Decision Brief. Invalid control values are rejected before Apply."],
 ["Reset V23 and recovery","Reset changes the active plan and keeps notes, names, saved scenarios and checklist. Before a reset or import V23 saves one previous plan in this browser. Choose Recover previous plan to compare it and Apply import to restore it. Later changes to saved records are kept. Each new reset, import or recovery replaces that copy. Download a full backup before clearing browser data."],
 ["Print and CSV","Choose Brief pack for the goal, trace and plan ID. CSV downloads the modelled annual ledger. Use Export settings to reopen an editable plan later."]];
@@ -7104,7 +7720,7 @@ const GLOSSARY = [
 ["NCC wash","A modelled withdraw-and-recontribute strategy using the original PSS lump as a limited source. Cycles and tax effects depend on the chosen election, verified contribution eligibility and provider handling; 100% pension has no PSS lump to wash."],
 ["Taxable / tax-free components","Super's internal tax split. Rail A and each Rail B option use the exact split from their own PSS iEstimator; Hostplus is kept unresolved rather than borrowing the PSS ratio. Confirm provider execution before acting."],
 ["Sequence risk","Early weak investment returns can change later capital and spending support even when long-run average returns are similar. The Sequence page tests selected orderings."],
-["P10 … P90","Monte Carlo percentiles: P10 = 10% of paths end lower (downside decile); P50 = median; P90 = upside decile."],
+["P10 … P90","Monte Carlo percentiles: P10 = 10% of paths end lower (downside decile); P50 = the middle result or the average of the middle two; P90 = upside decile."],
 ["Guardrails","Zone-based spending suggestions are advisory by default. The opt-in Policy Comparator tests a closed-loop adaptive rule without changing the saved plan."],
 ["FAS / ABM / PCF","PSS pension inputs: Final Average Salary × Accrued Benefit Multiple ÷ Pension Conversion Factor (11 at 60)."],
 ["Cap-kiss allocation","Day-1 sequence sizing Pool A to just under the TBC ($5,000 buffer), overflow exiting via Pool B to Pool C."],
@@ -7307,7 +7923,7 @@ function openPalette(){
 
 /* ---------- welcome (first run) ---------- */
 function buildWelcome(){
-  if(store.get("v23_welcome")==="done"||sharedV23ScenarioFromQuery(location.search))return;
+  if(store.get("v23_welcome")==="done"||STATE.sharedImport||sharedV23ScenarioFromQuery(location.search))return;
   const o=makeOverlay("v23-welcome");
   o.setAttribute("aria-labelledby","v23-welcome-heading");
   const m=el("div",{class:"v23-modal"});
@@ -7388,8 +8004,8 @@ function boot(){
     "Pool A (ABP)":"Pool A",
     "PSS net pension":"PSS pension",
     "Adverse sequence":"Adverse seq",
-    "Best ordering (luck)":"Best order",
-    "Worst ordering (shock)":"Worst order",
+    "Stronger years first":"Strong first",
+    "Weaker years first":"Weak first",
     "Smooth (likely)":"Smooth"
   };
   const squeeze = t => {
@@ -7551,7 +8167,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       const {budget,realReturn,detailed,flat,floor,flatFloor,detailedPass,flatPass}=comparison;
       document.getElementById("v23-handoff-values").textContent=`${fmtFull(budget)} per year flat · ${fmtPctClean(realReturn)} real return · age ${age} · ${salaryYearLabel()} salary comparison.`;
       document.getElementById("v23-handoff-limits").textContent=`V23 sends its first-year planned budget as a flat amount. ${budget!==plan.spend?`The first year is ${fmtFull(plan.spend)}, outside the flat comparison range. The destination uses ${fmtFull(budget)}.`:"Later-year bands, one-offs and the V23 essentials check stay in V23."}`;
-      const summary=check=>check.capital===null?"Outside forecast":`${fmtFull(check.capital)} invested · ${fmtFull(Math.max(0,check.planned-check.funded))} spending unfunded`;
+      const summary=check=>check.capital===null?"Outside forecast":`${fmtFull(check.capital)} invested · ${fmtFull(Math.max(0,check.planned-check.funded))} spending unfunded${check.openingMiss?` · ${fmtCents(check.oneOffShortfall)} opening expense unpaid`:""}`;
       const why=document.createElement("p");
       why.textContent=`V23 goal ${fmtFull(floor)}${STATE.laterCheckAge===null?"":` · later check at ${STATE.laterCheckAge}`}. Command Centre goal ${fmtFull(flatFloor)}${later===null?"":` · later check at ${later}`}. ${detailed.capital===null?"The detailed projection has no balance at this age.":detailedPass!==flatPass?`The combined verdict changes. ${detailedPass?"V23":"The flat comparison"} pays the full budget every year and reaches its investment goal.`:detailedPass?"Both views pay the full budget and reach their investment goals.":"Both views fall short on spending, investments or both."}`;
       document.getElementById("v23-handoff-comparison").replaceChildren(reportFields([[`V23 at ${age}`,summary(detailed)],[`Flat comparison at ${age}`,summary(flat)]]),why);

@@ -20,7 +20,13 @@ Command Centre uses a flat annual net-spending comparison. V23 keeps its separat
 5. Use the on-site Guide for the controls and examples. Export settings can share the active plan inputs or back up notes, saved comparisons and review records.
 6. Read the static model reference for source dates, calculation boundaries and tax assumptions. [Read the guide](https://mick353.github.io/retirement/model-reference.html#using-the-planner)
 
-## Checking a change in V23.16
+## Checking a change in V23.17
+
+In Scenario → Compare, choose Preview this example in V23. Read the side-by-side results before choosing a workspace. Cancel or close the tab to leave both plans alone. Use in Command Centre takes the flat example there. Apply to V23 takes the flat budget into the detailed planner. Each website remembers its own settings.
+
+Open Plan history for up to 12 earlier plans on this browser. Select a change to compare it, then Apply import to restore its earlier settings. Notes, checklist and slots stay in place. When importing a full backup, review slots A, B and C individually. Merge keeps the local name and scenario together. Replace takes both from the file and can empty a slot. A missing slot stays untouched. Plan history is local and can be cleared.
+
+In Annual recalibration, enter the date, age and all three balances, including zeroes. Continue my plan keeps future bands and pension savings. Fixed gap above net pension tests a different spending rule. Compare the latest saved scenario, current plan and statement projection. Read unpaid spending and the first missed year before judging the capital left. Print the review before leaving. Statement inputs clear on reload and notes are optional.
 
 Start with the planned budget, the amount paid and the first year they differ. Inspect the year before interpreting the balance. In Scenario → Frontier, preview an annual change of $5,000 or $10,000 at both checkpoints, then apply it or cancel. Risk checks funding separately from a Pool A balance. Compare can open the example itself in V23.
 

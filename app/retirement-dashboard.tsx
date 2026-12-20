@@ -412,9 +412,9 @@ const SECTION_GUIDES: Partial<Record<SectionKey, GuideCopy>> = {
 };
 const SCENARIO_GUIDES: Record<ScenarioTool, GuideCopy> = {
   lab: { use: "Set an annual after-tax budget and read the ledger. Use Solve and spend to preview a spending or return change. Open First retirement year and fund payment dates to enter starting bank cash, dated deposits and extra bills.", read: "Compare spending paid and unpaid with investments left. Select Update calendar for date changes and Calculate cash balance for deposits and bills. The lowest bank balance checks opening cash and each closing balance. The first day short checks closing cash only. Apply a Solve and spend result when you want to use it in the active plan.", limit: "The cash estimate depends on the dates and amounts you enter. Check your investment goal separately in Risk." },
-  explore: { use: "Choose an illustration or Income by year. Tap the chart or move the age control to inspect a year.", read: "Use Income by year to see what funded spending. Open the exact table for individual figures. Changing the age you inspect keeps the plan's investment checkpoint in Active comparison plan.", limit: "Explore uses Command Centre's flat budget and keeps Pool C invested. Set spending by age and other Pool C rules in V23." },
-  compare: { use: "Read the preset cards with the current investment return and target age. Select Use spend & rail to adopt a card's budget and rail here. Preview this example in V23 opens that card separately.", read: "Read spending, investments and gross estate together. The sampled frequency shows how often the selected investment goal is reached. Add a later age in Active comparison plan to see that balance too.", limit: "A higher investment balance can come from spending less. Use Risk to check whether the budget is paid in every year." },
-  frontier: { use: "Select a spending point or move the annual spending control. Use Active comparison plan to change the target age.", read: "Read the cost of extra spending in investment capital. The estate figure adds the selected home value.", limit: "A triangle flags unpaid spending. Red marks investments below your goal. Preview the next budget before applying it. Open Risk for the year-by-year breakdown." },
+  explore: { use: "Choose an illustration or Income by year. Tap the chart or move the age control to inspect a year.", read: "Use Income by year to see what funded spending. Open Table for the full ledger. The gap is the budget above net PSS. Gross draw is the actual withdrawal, including any surplus saved. Select Compare Rail for both sets of balances at the inspected age. Changing the age you inspect keeps the plan's investment checkpoint in Active comparison plan.", limit: "Explore uses Command Centre's flat budget and keeps Pool C invested. Set spending by age and other Pool C rules in V23." },
+  compare: { use: "Read the preset cards with the current investment return and target age. Select Use spend & rail to adopt a card's budget and rail here. Preview this example in V23 opens a temporary, read-only copy. Your working plans stay put until you explicitly apply a change.", read: "Read spending, investments and gross estate together. The joint count requires every annual budget to be paid and the investment goal to be reached. Compare and Risk test both rails against the same 600 histories. Add a later age in Active comparison plan to see that balance too.", limit: "A higher investment balance can come from spending less. Use Risk to check whether the budget is paid in every year." },
+  frontier: { use: "Select a spending point or move the annual spending control. Use Active comparison plan to change the target age.", read: "Compare what you requested with what was actually paid. When withdrawals run out, a smaller request can fund more spending over time. The estate figure adds the selected home value.", limit: "A triangle flags unpaid spending. Red marks investments below your goal. Preview the next budget before applying it. Open Risk for the year-by-year breakdown." },
   surface: { use: "Tap a point or select it with the arrow keys to preview an annual budget and assumed real return. The preview stays visible after selection.", read: "Compare keeping Pool C invested with drawing it after Pools A and B. Read the amount unfunded alongside investments left at your target age.", limit: "Apply updates the budget and return in Command Centre, where Pool C stays invested. Open the V23 draft to test Pool C withdrawals." },
   risk: { use: "Open Edit investment goal and ages to set your minimum and the birthdays to check. Enter an essentials budget to check it separately.", read: "The joint check counts histories that pay the budget every year and reach the investment minimum at the chosen age. When spending first falls short counts each history once. The typical gap is the median unpaid amount in that first year. Select Inspect one path to see how it was funded.", limit: "The funding and investment checks use the same 600 histories with 12% volatility and keep Pool C invested. If essentials exceed the annual budget, preview spending that amount first. A gap can come from the lower spending instruction alone. The 3D volume uses a separate sample with its own size and volatility. Its filters track Pool A at 95. Only the annual funding checks tell you whether bills were paid." },
 };
@@ -523,6 +523,7 @@ const fmt = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD",
 const fmt1 = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 1 });
 const pct = (n: number, d = 0) => `${(n * 100).toFixed(d)}%`;
 const money = (n: number) => fmt.format(Number.isFinite(n) ? n : 0);
+const preciseReturn = (rate: number) => `${(rate * 100).toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 6 })}%`;
 const cashDollars = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", minimumFractionDigits: 2 }).format;
 const compactMoney = (n: number) => n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}m` : `$${Math.round(n / 1_000)}k`;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -684,18 +685,21 @@ function quantile(values: number[], q: number) {
   return ordered[index] ?? 0;
 }
 
-function commandMarketPath(rail: Rail, mean: number, volatility: number, seed: number, run: number) {
-  const random = seededGenerator(seed + run * 7_919 + Math.round(rail.capital));
+function commandMarketPath(rail: Rail, mean: number, volatility: number, seed: number, run: number, replayV2316 = false) {
+  // Freeze the old prudent 70/30 offset for everyone. Only a historical replay
+  // should vary market returns with opening capital.
+  const streamOffset = replayV2316 ? Math.round(rail.capital) : 804_588;
+  const random = seededGenerator(seed + run * 7_919 + streamOffset);
   return Array.from({ length: 35 }, () => clamp(mean + volatility * normalSample(random), -0.55, 0.45));
 }
 
-function monteCarloFan(rail: Rail, spend: number, mean: number, taxYear: TaxYear, volatility = 0.12, runs = 600, seed = 20260814, essentials: number | null = null, floor = COMMAND_CENTRE_DEFAULT_FLOOR) {
+function monteCarloFan(rail: Rail, spend: number, mean: number, taxYear: TaxYear, volatility = 0.12, runs = 600, seed = 20260814, essentials: number | null = null, floor = COMMAND_CENTRE_DEFAULT_FLOOR, replayV2316 = false) {
   const ages = Array.from({ length: 36 }, (_, index) => 60 + index);
   const paths = Array.from({ length: ages.length }, () => [] as number[]);
   const funding = fundingPathCounts(ages.length);
   const misses: PathFundingMisses[] = [];
   for (let run = 0; run < runs; run += 1) {
-    const annualReturns = commandMarketPath(rail, mean, volatility, seed, run);
+    const annualReturns = commandMarketPath(rail, mean, volatility, seed, run, replayV2316);
     const path = calculateCanonicalFlatRetirementLedger({
       poolA: rail.poolA, poolC: rail.poolC, netPension: rail.netPension,
       spend, realReturn: mean, poolCDrag: POOL_C_DRAG, annualReturns,
@@ -716,6 +720,23 @@ function monteCarloFan(rail: Rail, spend: number, mean: number, taxYear: TaxYear
     funding,
     misses: { budget: fundingMissTimeline(misses, "budget"), essentials: fundingMissTimeline(misses, "essentials") },
   };
+}
+
+function HistoricalRiskSample({ rail, spend, mean, taxYear, seed, floor, age }: {
+  rail: Rail; spend: number; mean: number; taxYear: TaxYear; seed: number; floor: number; age: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const historical = useMemo(() => {
+    if (!open) return null;
+    const sample = monteCarloFan(rail, spend, mean, taxYear, .12, 600, seed, null, floor, true);
+    const balances = sample.paths[age - 60];
+    return [360, 600].map(size => balances.slice(0, size).filter(value => value >= floor).length);
+  }, [open, rail, spend, mean, taxYear, seed, floor, age]);
+  return <details onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>Reproduce a V23.16 investment check</summary>
+    <p>Use the original inputs and seed. The earlier method varied the market sample with starting capital. This replay only explains older results. Your current checks stay on the shared sample.</p>
+    {historical && <p>Rail {rail.key} · {money(spend)}/yr · seed {seed} · investments of at least {money(floor)} at {age}. Old Compare sample {historical[0]} of 360. Old Risk sample {historical[1]} of 600.</p>}
+  </details>;
 }
 
 function endingWithShock(rail: Rail, spend: number, mean: number, targetAge: number, shockAge: number, shock: number, taxYear: TaxYear) {
@@ -2346,16 +2367,17 @@ function FrontierCurve({ rail, selectedSpend, homeValue, realReturn, targetAge, 
 }
 
 function AdjustableControl({ label, value, min, max, step, baseline, scale = 1, format, onChange }: { label: string; value: number; min: number; max: number; step: number; baseline: number; scale?: number; format: (value: number) => string; onChange: (value: number) => void }) {
-  const displayValue = Number((value * scale).toFixed(4));
-  const set = (next: number) => onChange(clamp(Number((next / scale).toFixed(6)), min, max));
+  const displayValue = Number((value * scale).toFixed(6));
+  const set = (next: number) => onChange(clamp(Number((next / scale).toFixed(8)), min, max));
   return (
     <label className="precision-control">
       <span>{label}<b>{format(value)}</b></span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
       <div className="precision-entry">
-        <button type="button" aria-label={`Decrease ${label}`} onClick={() => onChange(clamp(value - step, min, max))}>−</button>
-        <input aria-label={`${label} precise value`} inputMode="decimal" type="number" min={min * scale} max={max * scale} step={step * scale} value={displayValue} onChange={(event) => set(Number(event.target.value))} />
-        <button type="button" aria-label={`Increase ${label}`} onClick={() => onChange(clamp(value + step, min, max))}>+</button>
+        <button type="button" aria-label={`Decrease ${label}`} onClick={() => set((value - step) * scale)}>−</button>
+        <PlanNumberInput ariaLabel={`${label} precise value`} value={displayValue} min={min * scale} max={max * scale}
+          step={scale === 100 ? .000001 : 1} onChange={set} />
+        <button type="button" aria-label={`Increase ${label}`} onClick={() => set((value + step) * scale)}>+</button>
         <small className={value === baseline ? "" : value > baseline ? "positive" : "negative"}>{value === baseline ? "Baseline" : `${value > baseline ? "+" : ""}${format(value - baseline)} vs baseline`}</small>
       </div>
     </label>
@@ -2385,12 +2407,12 @@ function CollapsiblePanel({ title, copy, meta, badge, children, className = "" }
   </details>;
 }
 
-function PlanNumberInput({value,min,max,step=1,onChange}: {value:number;min:number;max:number;step?:number;onChange:(n:number)=>void}) {
+function PlanNumberInput({value,min,max,step=1,onChange,ariaLabel}: {ariaLabel?:string;value:number;min:number;max:number;step?:number;onChange:(n:number)=>void}) {
   const [draft,setDraft]=useState(String(value));
   useEffect(()=>setDraft(String(value)),[value]);
   const n=Number(draft);
   const valid=draft.trim()!=="" && Number.isFinite(n) && n>=min && n<=max && (step<1 || Number.isInteger(n));
-  return <><input type="number" min={min} max={max} step={step} value={draft} aria-invalid={!valid}
+  return <><input type="number" aria-label={ariaLabel} inputMode={step<1 ? "decimal" : "numeric"} min={min} max={max} step={step} value={draft} aria-invalid={!valid}
     onChange={event=>{const text=event.target.value;setDraft(text);const number=Number(text);if(text!=="" && Number.isFinite(number) && number>=min && number<=max && (step<1 || Number.isInteger(number)))onChange(number);}}
     onBlur={()=>{if(!valid)setDraft(String(value));}} />
     {!valid && <small role="status">Enter {min.toLocaleString("en-AU")}–{max.toLocaleString("en-AU")}. The plan keeps its last valid value.</small>}</>;
@@ -2436,7 +2458,7 @@ function VisualExplorerPanel({scenario, theme, panel, view, onSpend, onView}: {
     return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",escape);};
   },[expanded]);
   return <section className={`integrated-explorer ${expanded?"expanded":""}`} aria-label="Interactive plan explorer">
-    <div className="explorer-frame-toolbar"><span>{ready?"Uses your active Command Centre plan":"Loading the interactive view…"}<br/><b>Rail {scenario.rail} · {scenario.rail==="A"?"March control":scenario.pssElection==="100"?"100% pension":scenario.pssElection} · {money(scenario.spend)}/yr · {pct(scenario.realReturn,1)} real return · target age {scenario.targetAge}</b></span><button className="secondary" type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?"Close focus view":"Focus view"}</button></div>
+    <div className="explorer-frame-toolbar"><span>{ready?"Uses your active Command Centre plan":"Loading the interactive view…"}<br/><b>Rail {scenario.rail} · {scenario.rail==="A"?"March control":scenario.pssElection==="100"?"100% pension":scenario.pssElection} · {money(scenario.spend)}/yr · {preciseReturn(scenario.realReturn)} real return · target age {scenario.targetAge}</b></span><button className="secondary" type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?"Close focus view":"Focus view"}</button></div>
     <iframe ref={frameRef} src={source} title={`Retirement ${panel==="studio"?"six-view visual studio":panel}`} style={{height}} inert={!ready} aria-busy={!ready} onLoad={sendScenario} />
     {!ready && <p className="explorer-loading">Your scenario is being applied. If this stays here, <button type="button" className="secondary" onClick={()=>{const frame=frameRef.current;if(frame)frame.src=source;}}>retry the view</button>.</p>}
   </section>;
@@ -2567,10 +2589,13 @@ export default function RetirementDashboard() {
   const grossEquivalent = grossForNet(spend, taxYear);
   const fan = useMemo(() => monteCarloFan(rail, spend, realReturn, taxYear, .12, 600, simulationSeed, riskEssentials, investmentFloor), [rail, spend, realReturn, taxYear, simulationSeed, riskEssentials, investmentFloor]);
   const trajectoryLabels = Array.from({ length: Math.max(1, targetAge - 60 + 1) }, (_, i) => 60 + i);
-  const trajectoryReturns = [...new Set([0.04, realReturn, 0.065].map((value) => Number(value.toFixed(4))))].sort((a, b) => a - b);
-  const trajectorySeries = trajectoryReturns.map((r, i) => ({
-    name: `${pct(r, 1)} real${r === realReturn ? " · active" : " · comparison"}`,
-    color: r === realReturn ? "#47d6a0" : ["#f3a950", "#6f8cff", "#9d79ff"][i],
+  const trajectoryReturns = [
+    { rate: realReturn, active: true },
+    ...[.04, .065].filter(rate => Math.abs(rate - realReturn) > 1e-12).map(rate => ({ rate, active: false })),
+  ].sort((a, b) => a.rate - b.rate);
+  const trajectorySeries = trajectoryReturns.map(({ rate: r, active }, i) => ({
+    name: `${preciseReturn(r)} real${active ? " · active" : " · comparison"}`,
+    color: active ? "#47d6a0" : ["#f3a950", "#6f8cff", "#9d79ff"][i],
     values: trajectoryLabels.map((age) => ledgerEndingAtAge(rail, spend, r, age, taxYear)),
   }));
   const currentPf = 2_908.56;
@@ -3149,7 +3174,7 @@ export default function RetirementDashboard() {
           <label>PSS projection basis<select value={pssProjectionBasis} onChange={(e) => chooseProjectionBasis(normaliseProjectionBasis(e.target.value))}><option value="source-825">Current source · 8.2% / 5% / 2.5% · 4 elections</option><option value="prudent-630">Prudent · 6% / 5% / 3% · 4 elections</option></select><small className="control-help">This provider basis creates the retirement-day PSS figures. It does not replace the separate real-return control below.</small></label>
           <label>PSS election<select value={effectivePssElection} onChange={(e) => { const next = normaliseElectionForBasis(pssProjectionBasis, e.target.value); const option = activePssElections[next]!; setPssElection(next); setRailKey("B"); setWashCycles(option.lumpSum > 0 ? Math.ceil(option.lumpSum / 130_000) : 0); }}>{activePssElectionKeys.map((key) => activePssElections[key]!).map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}</select><small className="control-help">Selecting an election updates pension, lump, TBC, pools, drawdown, surplus and wash capacity everywhere. Both provider bases have four direct elections; the prudent 100% pension estimate is from 9 September, after the other prudent estimates.</small></label>
           <AdjustableControl label="Flat net annual spend" value={spend} min={76_000} max={MAX_FLAT_SPEND} step={1_000} baseline={110_000} format={money} onChange={setSpend} />
-          <AdjustableControl label="Real investment return" value={realReturn} min={0.02} max={0.075} step={0.005} baseline={0.05} scale={100} format={(value) => pct(value, 1)} onChange={setRealReturn} />
+          <AdjustableControl label="Real investment return" value={realReturn} min={0.02} max={0.075} step={0.005} baseline={0.05} scale={100} format={preciseReturn} onChange={setRealReturn} />
           <AdjustableControl label="Liquid reserve target" value={liquidityMonths} min={0} max={24} step={3} baseline={12} format={(value) => `${Math.round(value)} months of starting gap`} onChange={setLiquidityMonths} />
           <AdjustableControl label="Target age" value={targetAge} min={70} max={95} step={1} baseline={75} format={(value) => `${Math.round(value)}`} onChange={changeTargetAge} />
           <AdjustableControl label="Real home value" value={homeValue} min={300_000} max={1_000_000} step={25_000} baseline={HOME_BASELINE} format={money} onChange={setHomeValue} />
@@ -3158,7 +3183,7 @@ export default function RetirementDashboard() {
         </aside>
         <div className="scenario-results">
           <div className="metrics three">
-            <Metric label={pssSurplus > 0 ? "PSS surplus to reinvest" : "Portfolio draw required"} value={money(pssSurplus > 0 ? pssSurplus : portfolioDraw)} sub={pssSurplus > 0 ? `PSS covers ${pct(rail.netPension / spend, 1)} of spending; Pool A draw is $0 unless a statutory minimum applies` : `${pct(rail.netPension / spend, 1)} of spending covered by PSS`} tone="violet" />
+            <Metric label={pssSurplus > 0 ? "PSS surplus to reinvest" : "Requested gap above net PSS"} value={money(pssSurplus > 0 ? pssSurplus : portfolioDraw)} sub={pssSurplus > 0 ? `PSS covers ${pct(rail.netPension / spend, 1)} of spending; Pool A draw is $0 unless a statutory minimum applies` : `${pct(rail.netPension / spend, 1)} of spending covered by PSS`} tone="violet" />
             <Metric label={`Ending investment capital @${targetAge}`} value={money(endCapital)} sub={`${pct(realReturn, 1)} real return · ${money(endCapital - investmentFloor)} vs ${money(investmentFloor)} investment floor`} tone={endCapital >= investmentFloor ? "green" : "amber"} />
             <Metric label="Selected spend gross equivalent" value={money(grossEquivalent)} sub={`${taxYear} resident rates + 2% Medicare`} />
           </div>
@@ -3217,12 +3242,13 @@ export default function RetirementDashboard() {
     const scenarios = Object.entries(COMPARISON_PLANS).map(([key, plan]) => {
       const scenario = plan;
       const scenarioRail = railFor(scenario.rail, pssElection, pssProjectionBasis);
-      const draw = Math.max(0, scenario.spend - scenarioRail.netPension);
       const capitalAtTarget = ledgerEndingAtAge(scenarioRail, scenario.spend, realReturn, targetAge, taxYear);
       const laterCapital = laterCheckAge === null ? 0 : ledgerEndingAtAge(scenarioRail, scenario.spend, realReturn, laterCheckAge, taxYear);
-      const scenarioFan = monteCarloFan(scenarioRail, scenario.spend, realReturn, taxYear, .12, 360, simulationSeed, null, investmentFloor);
-      const probability = scenarioFan.funding[comparisonTargetIndex].capital / scenarioFan.paths[comparisonTargetIndex].length;
-      return { key, ...scenario, scenarioRail, draw, capitalAtTarget, laterCapital, estateAtTarget: capitalAtTarget + homeValue, probability };
+      const scenarioFan = monteCarloFan(scenarioRail, scenario.spend, realReturn, taxYear, .12, 600, simulationSeed, null, investmentFloor);
+      const counts = scenarioFan.funding[comparisonTargetIndex];
+      const laterCounts = laterCheckAge === null ? null : scenarioFan.funding[laterCheckAge - 60];
+      const runs = scenarioFan.paths[comparisonTargetIndex].length;
+      return { key, ...scenario, scenarioRail, capitalAtTarget, laterCapital, estateAtTarget: capitalAtTarget + homeValue, counts, laterCounts, runs };
     });
     const baseline = scenarios[0];
     return <>
@@ -3231,18 +3257,26 @@ export default function RetirementDashboard() {
         <div className="compare-head"><div><Badge tone={scenario.key === "baseline" ? "good" : scenario.key === "lifestyle" ? "estimated" : "modelled"}>{scenario.key === "baseline" ? "Reference" : `Option ${index + 1}`}</Badge><h3>{scenario.label}</h3><p>{scenario.intent}</p></div><span>Rail {scenario.rail}{scenario.rail === "B" ? ` · ${activePssElections[effectivePssElection]!.label} · ${projectionBasis.shortLabel}% basis` : ""}</span></div>
         <div className="compare-spend"><span>Flat net annual spend</span><strong>{money(scenario.spend)}</strong><small>{fmt1.format(scenario.spend / 26)} per fortnight · held constant in real dollars each retirement year</small><small className="compare-assumption">Active assumptions: <b>{pct(realReturn, 1)} real return p.a.</b> after inflation · target age {targetAge} · {money(homeValue)} real home</small></div>
         <SpendingSummary rail={scenario.scenarioRail} spend={scenario.spend} realReturn={realReturn} targetAge={targetAge} laterCheckAge={laterCheckAge} />
-        <dl className="compare-outcomes"><div><dt>Capital @{targetAge}</dt><dd>{money(scenario.capitalAtTarget)}</dd></div>{laterCheckAge !== null && <div><dt>Capital @{laterCheckAge}</dt><dd>{money(scenario.laterCapital)}</dd></div>}<div><dt>Gross estate @{targetAge} · incl. home</dt><dd>{money(scenario.estateAtTarget)}</dd></div><div><dt>Sim. frequency ≥{money(investmentFloor)} @{targetAge}</dt><dd>{pct(scenario.probability, 0)}</dd></div></dl>
+        <dl className="compare-outcomes"><div><dt>Capital @{targetAge}</dt><dd>{money(scenario.capitalAtTarget)}</dd></div>{laterCheckAge !== null && <div><dt>Capital @{laterCheckAge}</dt><dd>{money(scenario.laterCapital)}</dd></div>}<div><dt>Gross estate @{targetAge} · incl. home</dt><dd>{money(scenario.estateAtTarget)}</dd></div><div><dt>Investment goal {money(investmentFloor)} at {targetAge}</dt><dd>{scenario.counts.capital} of {scenario.runs} · {pct(scenario.counts.capital / scenario.runs, 1)}</dd></div>
+          <div><dt>Budget paid every year through {targetAge}</dt><dd>{scenario.counts.lifestyle} of {scenario.runs}</dd></div>
+          <div><dt>Budget and goal both met at {targetAge}</dt><dd>{scenario.counts.lifestyleAndCapital} of {scenario.runs} · {pct(scenario.counts.lifestyleAndCapital / scenario.runs, 1)}</dd></div>
+          {scenario.laterCounts && <>
+            <div><dt>Investment goal at {laterCheckAge}</dt><dd>{scenario.laterCounts.capital} of {scenario.runs}</dd></div>
+            <div><dt>Budget paid every year through {laterCheckAge}</dt><dd>{scenario.laterCounts.lifestyle} of {scenario.runs}</dd></div>
+            <div><dt>Budget and goal both met at {laterCheckAge}</dt><dd>{scenario.laterCounts.lifestyleAndCapital} of {scenario.runs}</dd></div>
+          </>}
+        </dl>
         <div className="compare-delta"><span>Versus baseline</span><b>{scenario.key === "baseline" ? "Reference plan" : `${scenario.capitalAtTarget >= baseline.capitalAtTarget ? "+" : ""}${money(scenario.capitalAtTarget - baseline.capitalAtTarget)} capital @${targetAge}`}</b></div>
-        <div className="compare-actions"><button className="secondary" onClick={() => { applyComparisonPlan(scenario); go("scenario"); }}>Use spend & rail</button><a className="text-button" href={sharedPageUrl("deep-model.html?page=income", { ...currentScenario, rail: scenario.rail, spend: scenario.spend }, theme, carryGoalsToV23)} target="_blank" rel="noreferrer">Preview this example in V23 ↗</a></div>
+        <div className="compare-actions"><button className="secondary" onClick={() => { applyComparisonPlan(scenario); go("scenario"); }}>Use spend & rail</button><a className="text-button" href={sharedPageUrl("deep-model.html?page=income", { ...currentScenario, rail: scenario.rail, spend: scenario.spend }, theme, carryGoalsToV23) + "&preview=1"} target="_blank" rel="noreferrer">Preview this example in V23</a></div>
       </article>)}</section>
       <section className="panel comparison-matrix">
-        <div className="panel-head"><div><h3>Trade-off matrix</h3><p>Active assumptions: {pct(realReturn, 1)} real return p.a. after inflation · target age {targetAge} · {money(homeValue)} real home. Longer bars are better within each row; spending is preference, not a score.</p></div><Badge tone="modelled">Active assumptions</Badge></div>
-        {[{ label: "Lifestyle spending", field: "spend" as const }, { label: `Age-${targetAge} investments`, field: "capitalAtTarget" as const }, ...(laterCheckAge === null ? [] : [{ label: `Age-${laterCheckAge} investments`, field: "laterCapital" as const }]), { label: `Age-${targetAge} gross estate · incl. home`, field: "estateAtTarget" as const }].map((metric) => {
+        <div className="panel-head"><div><h3>Trade-off matrix</h3><p>Active assumptions: {pct(realReturn, 1)} real return p.a. after inflation · target age {targetAge} · {money(homeValue)} real home. A longer bar means a larger figure. The spending bar shows the budget requested. Check how much was actually paid on each card.</p></div><Badge tone="modelled">Active assumptions</Badge></div>
+        {[{ label: "Requested spending", field: "spend" as const }, { label: `Age-${targetAge} investments`, field: "capitalAtTarget" as const }, ...(laterCheckAge === null ? [] : [{ label: `Age-${laterCheckAge} investments`, field: "laterCapital" as const }]), { label: `Age-${targetAge} gross estate · incl. home`, field: "estateAtTarget" as const }].map((metric) => {
           const maximum = Math.max(...scenarios.map((scenario) => scenario[metric.field]));
           return <div className="matrix-row" key={metric.label}><b>{metric.label}</b>{scenarios.map((scenario) => <div key={scenario.key}><span>{scenario.label}</span><i><em style={{ width: `${scenario[metric.field] / Math.max(1, maximum) * 100}%` }} /></i><strong>{money(scenario[metric.field])}</strong></div>)}</div>;
         })}
       </section>
-      <div className="note"><b>How to interpret:</b> compare each example's funded spending, age-{targetAge} investments and gross estate under the active {pct(realReturn, 1)} real-return assumption. Check the first unpaid year before treating a larger budget as affordable. Each card uses 360 market histories at 12% volatility with seed {simulationSeed}. Risk uses 600. The same rail gets the same first 360 histories. Different starting capital changes the sample, so cross-rail results are illustrative. Preview this example in V23 opens the card’s budget and rail separately.</div>
+      <div className="note"><b>How to interpret:</b> compare each example's funded spending, age-{targetAge} investments and gross estate under the active {pct(realReturn, 1)} real-return assumption. Check the first unpaid year before treating a larger budget as affordable. Each card tests the same 600 market histories as Risk at 12% volatility with seed {simulationSeed}. Both rails see the same returns. The joint count shows how often the full budget was paid every year and the investment goal was reached. A V23 preview is read-only until you apply it.</div>
     </>;
   };
 
@@ -3331,7 +3365,8 @@ export default function RetirementDashboard() {
   const renderFrontier = () => {
     const rows = FRONTIER_SPENDS.map((s) => ({
       spend: s,
-      draw: Math.max(0, s - rail.netPension),
+      gap: Math.max(0, s - rail.netPension),
+      first: operationalLedger(rail, s, realReturn, taxYear)[1],
       gross: grossForNet(s, taxYear),
       values: RETURNS.map((r) => ledgerEndingAtAge(rail, s, r, targetAge, taxYear)),
       activeCapital: ledgerEndingAtAge(rail, s, realReturn, targetAge, taxYear),
@@ -3356,8 +3391,8 @@ export default function RetirementDashboard() {
       <SpendingTradeoffs rail={rail} spend={spend} realReturn={realReturn} targetAge={targetAge} laterCheckAge={laterCheckAge} simulationSeed={simulationSeed} investmentFloor={investmentFloor} marketPath={commandMarketPath} onApply={setSpend} />
       <VisualExplorerPanel scenario={currentScenario} theme={theme} panel="trade" view="table" onSpend={setSpend} onView={setVisualView}/>
       <CollapsiblePanel title="Detailed return comparison matrix" copy="Fixed comparison rates alongside the active scenario" meta={`Active ${pct(realReturn,1)} real · age ${targetAge}`}>
-        <div className="panel-head"><div><h3>Full age-{targetAge} outcome matrix</h3><p>Birthday-year planning path using current ABP rate bands and Pool C drag. The fund calculates legal financial-year payments; current selected rail: {rail.short}.</p></div><Badge tone="modelled">Active {pct(realReturn, 1)} real</Badge></div>
-        <div className="table-wrap"><table><thead><tr><th>Net spend</th><th>Per fortnight</th><th>Gross equivalent</th><th>Portfolio draw</th>{RETURNS.map((r) => <th key={r}>Investments · {pct(r, 1)}</th>)}<th>Estate · active {pct(realReturn, 1)}</th></tr></thead><tbody>{rows.map((r) => <tr key={r.spend} className={spend === r.spend ? "selected-row" : ""} onClick={() => setSpend(r.spend)}><td><b>{money(r.spend)}</b></td><td>{fmt1.format(r.spend / 26)}</td><td>{money(r.gross)}</td><td>{money(r.draw)}</td>{r.values.map((v, i) => <td key={i}>{money(v)}</td>)}<td><b>{money(r.activeCapital + homeValue)}</b></td></tr>)}</tbody></table></div>
+        <div className="panel-head"><div><h3>Full age-{targetAge} outcome matrix</h3><p>Year 1 uses the active return for age 60–61. Gross draw includes compulsory withdrawals. Paid includes pension and money spent from investments. Any surplus goes to Pool C. The fund calculates legal financial-year payments; current selected rail: {rail.short}.</p></div><Badge tone="modelled">Active {pct(realReturn, 1)} real</Badge></div>
+        <div className="table-wrap"><table><thead><tr><th>Net spend</th><th>Per fortnight</th><th>Gross equivalent</th><th>Requested gap above net PSS</th><th>Gross draw · year 1</th><th>Paid · year 1</th><th>Reinvested · year 1</th><th>Unpaid · year 1</th>{RETURNS.map((r) => <th key={r}>Investments · {pct(r, 1)}</th>)}<th>Estate · active {pct(realReturn, 1)}</th></tr></thead><tbody>{rows.map((r) => <tr key={r.spend} className={spend === r.spend ? "selected-row" : ""} onClick={() => setSpend(r.spend)}><td><b>{money(r.spend)}</b></td><td>{fmt1.format(r.spend / 26)}</td><td>{money(r.gross)}</td><td>{money(r.gap)}</td><td>{money(r.first.draw)}</td><td>{money(r.first.fundedSpend)}</td><td>{money(r.first.reinvestment)}</td><td>{cashDollars(r.first.shortfall)}</td>{r.values.map((v, i) => <td key={i}>{money(v)}</td>)}<td><b>{money(r.activeCapital + homeValue)}</b></td></tr>)}</tbody></table></div>
       </CollapsiblePanel>
       <section className="panel two-models"><article><Badge tone="modelled">Fixed comparison</Badge><h3>Investment benchmarks</h3><p>$1.2m / $1.5m / $1.75m age-75 investments at 4% / 5% / 6.5%. Home excluded; these remain fixed framework benchmarks, not active-scenario outputs.</p></article><article><Badge tone="good">Model B</Badge><h3>Spending frontier</h3><p>Your {money(investmentFloor)} investment goal plus the selected {money(homeValue)} home gives {money(investmentFloor + homeValue)} gross estate at the goal.</p></article><div><strong>Active selected position · age {targetAge}</strong><p>{money(spend)} spend · {money(activeCapitalAtTarget)} investments · {money(activeEstateAtTarget)} estate at {pct(realReturn, 1)} real.</p></div></section>
     </>;
@@ -3393,7 +3428,7 @@ export default function RetirementDashboard() {
       <SectionHeading eyebrow="Uncertainty made visible" title="Risk studio" copy="See how often the pension and permitted withdrawals fund the budget, and how often your investments clear the floor." />
       <section className="panel risk-funding" aria-labelledby="risk-funding-heading">
         <div className="panel-head">
-          <div><h3 id="risk-funding-heading">Spending and investment goals</h3><p>Each check looks at spending from retirement up to that birthday and investments on the birthday. {laterCheckAge === null ? `The check uses ${paths} market histories.` : `Both ages use the same ${paths} market histories.`} Pool C stays invested.</p></div>
+          <div><h3 id="risk-funding-heading">Spending and investment goals</h3><p>Each check looks at spending from retirement up to that birthday and investments on the birthday. {laterCheckAge === null ? `The check uses ${paths} market histories.` : `Both ages use the same ${paths} market histories.`} Pool C stays invested. Both rails and the Compare cards use the same 600 histories at 12% volatility for this seed.</p><HistoricalRiskSample rail={rail} spend={spend} mean={realReturn} taxYear={taxYear} seed={simulationSeed} floor={investmentFloor} age={targetAge} /></div>
           <label htmlFor="cc-risk-essentials">Essential spending ($/yr)
             <input key={riskEssentials ?? "unset"} id="cc-risk-essentials" type="number" defaultValue={riskEssentials ?? ""} min={0} step="any" inputMode="decimal" placeholder="Optional"
               onBlur={event => {
@@ -3728,13 +3763,13 @@ export default function RetirementDashboard() {
 
   const goalSummary = `${money(investmentFloor)} investment goal at age ${targetAge}${laterCheckAge === null ? "" : ` and ${laterCheckAge}`}`;
   const planControls=<details className="shared-plan-controls" ref={planControlsRef}>
-    <summary><span className="plan-summary-title">Active comparison plan <small>Expand to adjust · applies to every Command Centre view</small></span><span className="plan-summary-values"><b>Rail {railKey} · {railKey==="B"?rail.electionLabel:"March control"}</b><b>{money(spend)}/yr</b><b>{pct(realReturn,1)} real return</b><b>{goalSummary}</b></span></summary>
+    <summary><span className="plan-summary-title">Active comparison plan <small>Expand to adjust · applies to every Command Centre view</small></span><span className="plan-summary-values"><b>Rail {railKey} · {railKey==="B"?rail.electionLabel:"March control"}</b><b>{money(spend)}/yr</b><b>{preciseReturn(realReturn)} real return</b><b>{goalSummary}</b></span></summary>
     <div className="shared-plan-fields">
       <label>Modelling rail<select value={railKey} onChange={e=>setRailKey(e.target.value as RailKey)}><option value="B">Rail B · current CSC elections</option><option value="A">Rail A · March control</option></select></label>
       <label>CSC projection basis<select value={pssProjectionBasis} disabled={railKey==="A"} onChange={e=>chooseProjectionBasis(e.target.value as PssProjectionBasisKey)}><option value="source-825">8.2% fund / 5% salary / 2.5% CPI</option><option value="prudent-630">6% fund / 5% salary / 3% CPI</option></select></label>
       <label>PSS election<select value={effectivePssElection} disabled={railKey==="A"} onChange={e=>setPssElection(e.target.value as PssElectionKey)}>{activePssElectionKeys.map(key=><option key={key} value={key}>{activePssElections[key]!.label}</option>)}</select></label>
       <label>Flat net spending / year<PlanNumberInput value={spend} min={76000} max={MAX_FLAT_SPEND} step={1000} onChange={setSpend}/></label>
-      <label>Real return after inflation (%)<PlanNumberInput value={Number((realReturn*100).toFixed(2))} min={2} max={7.5} step={0.25} onChange={n=>setRealReturn(n/100)}/></label>
+      <label>Real return after inflation (%)<PlanNumberInput value={Number((realReturn*100).toFixed(6))} min={2} max={7.5} step={0.000001} onChange={n=>setRealReturn(n/100)}/></label>
       <label>Target age<PlanNumberInput value={targetAge} min={70} max={95} onChange={changeTargetAge}/></label>
       <label>Minimum total investments ($)
         <input key={investmentFloor} id="cc-investment-floor" type="number" min={0} step="any" inputMode="decimal" defaultValue={investmentFloor}
@@ -3798,7 +3833,7 @@ export default function RetirementDashboard() {
           <nav>{NAV.map((item, index) => { const showGroup = index === 0 || item.group !== NAV[index - 1].group; return <div key={item.key}>{showGroup && <div className="nav-group">{item.group}</div>}<button aria-current={section === item.key ? "page" : undefined} className={section === item.key ? "active" : ""} onClick={() => go(item.key)}><span>{item.label}</span></button></div>; })}</nav>
           <a className="deep-link spending-deep-link" href={v23SpendPlanUrl} target="_blank" rel="noreferrer"><span>Set spending plan in V23</span><small>Fine-tune age-by-age gaps and drawdown periods. Command Centre spending is a flat comparison lens.</small><b>Open Income &amp; draws ↗</b></a>
           <a className="deep-link" href="./model-reference.html" target="_blank" rel="noreferrer"><span>Model reference</span><small>Static formulas, assumptions, controls and source lineage</small><b>Readable without JavaScript ↗</b></a>
-          <div className="version">20 December 2026 · Command Centre + V23.16</div>
+          <div className="version">20 December 2026 · Command Centre + V23.17</div>
         </aside>
         <main className="content" id="command-content">
           {planControls}

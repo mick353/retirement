@@ -175,7 +175,7 @@
   }
 
   function endingAt(rail, spend, realReturn, age) {
-    return operationalLedger(rail, spend, realReturn).find((row) => row.age === age)?.ending || rail.capital;
+    return operationalLedger(rail, spend, realReturn).find((row) => row.age === age)?.ending ?? rail.capital;
   }
 
   function rowAt(ledger, age) {
@@ -193,7 +193,7 @@
       pss: state.pssElection,
       basis: state.pssProjectionBasis,
       spend: String(Math.round(state.spend)),
-      return: String(Number(state.realReturn.toFixed(4))),
+      return: String(state.realReturn),
       age: String(state.targetAge),
       home: String(Math.round(state.home)),
       taxYear: state.taxYear,
@@ -293,9 +293,10 @@
     $("selectedAge").textContent = `${row.age - 1}→${row.age}`;
     $("selectedPension").textContent = money0.format(row.pension);
     $("selectedDraw").textContent = money0.format(row.draw);
+    $("selectedGap").textContent = money0.format(Math.max(0,row.spend-row.pension));
     $("selectedSpend").textContent = money0.format(row.spend);
     $("selectedFundedSpend").textContent = money0.format(row.fundedSpend);
-    $("selectedShortfall").textContent = row.shortfall > 0 ? money0.format(row.shortfall) : "—";
+    $("selectedShortfall").textContent = row.shortfall >= .005 ? money2.format(row.shortfall) : "—";
     $("selectedReinvestment").textContent = money0.format(row.reinvestment);
     $("selectedGross").textContent = money0.format(row.grossEquivalent);
     $("selectedSpendGross").textContent = money0.format(grossForNet(row.fundedSpend));
@@ -341,7 +342,7 @@
       label: "EXACT ANNUAL LEDGER",
       hint: "Select a row or use the age controls",
       summary: "Every birthday-year row exposes the exact values behind all five graphical views.",
-      disclosure: "The table is the exact annual real-dollar ledger used by every visual mode. Age 60 is the opening snapshot; annual pension, draw, spending and growth begin in the age 60→61 row.",
+      disclosure: "Opening is before any payments. The requested gap is the budget above net PSS. Actual draw can exceed it when a compulsory payment goes back into savings, or fall short when Pool A runs out. Paid includes pension. Compare Rail adds the other plan below each year.",
     },
   };
 
@@ -409,13 +410,21 @@
     context.restore();
   }
 
-  function drawHorizon(frame, ledger) {
+  function returnSeries(comparisons) {
+    const selected = { rate: state.realReturn, active: true };
+    const other = comparisons.filter(rate => Math.abs(rate - selected.rate) > 1e-12);
+    return [selected, ...other.map(rate => ({ rate, active: false }))].sort((a,b) => a.rate - b.rate);
+  }
+
+  const rateLabel = rate => `${(rate * 100).toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 6 })}%`;
+
+  function drawHorizon(frame, ledger, comparison = null) {
     const { context, width, height } = frame;
     const palette = visualPalette();
     const pad = { l: width < 620 ? 48 : 68, r: width < 620 ? 24 : 76, t: 76, b: 62 };
-    const rates = [...new Set([.02, .04, state.realReturn, .065, .075].map((value) => Number(value.toFixed(4))))].sort((a, b) => a - b);
-    const paths = rates.map((rate) => operationalLedger(currentRail(), state.spend, rate));
-    const maximum = Math.max(...paths.flatMap((path) => path.map((row) => row.ending)), 1) * 1.08;
+    const rates = returnSeries([.02, .04, .065, .075]);
+    const paths = rates.map(({rate, active}) => active ? ledger : operationalLedger(currentRail(), state.spend, rate));
+    const maximum = Math.max(...paths.flatMap(path => path.map(row => row.ending)), ...(comparison ?? []).map(row => row.ending), 1) * 1.08;
     const x = (index) => pad.l + index / Math.max(1, ledger.length - 1) * (width - pad.l - pad.r);
     const y = (value, index = 0, layer = 0) => pad.t + (1 - value / maximum) * (height - pad.t - pad.b) - (state.visualPerspective ? layer * 5 + index * .08 : 0);
     const gradient = context.createLinearGradient(0, 0, 0, height);
@@ -442,7 +451,7 @@
     }
 
     paths.forEach((path, layer) => {
-      const active = rates[layer] === state.realReturn;
+      const active = rates[layer].active;
       const values = path.map((row) => row.ending);
       traceLine(context, values, x, (value, index) => y(value, index, layer));
       context.strokeStyle = active ? palette.green : [palette.violet, palette.blue, palette.cyan, palette.amber, palette.violet][layer];
@@ -457,13 +466,11 @@
       context.fillStyle = active ? palette.green : palette.muted;
       context.font = active ? "900 10px Arial, sans-serif" : "700 9px Arial, sans-serif";
       context.textAlign = "left";
-      context.fillText(`${pct(rates[layer])}${active ? " active" : ""}`, x(last) + 7, y(values[last], last, layer));
+      if (width >= 620) context.fillText(`${rateLabel(rates[layer].rate)}${active ? " active" : ""}`, x(last) + 7, y(values[last], last, layer), pad.r - 10);
     });
 
-    if (state.compareRail) {
-      const otherRail = state.rail === "A" ? railBForElection(state.pssElection, state.pssProjectionBasis) : RAILS.A;
-      const other = operationalLedger(otherRail, state.spend, state.realReturn).map((row) => row.ending);
-      traceLine(context, other, x, (value, index) => y(value, index, 0));
+    if (comparison) {
+      traceLine(context, comparison.map(row => row.ending), x, (value, index) => y(value, index, rates.findIndex(series => series.active)));
       context.setLineDash([7, 6]); context.strokeStyle = palette.amber; context.lineWidth = 2; context.globalAlpha = .9; context.stroke(); context.setLineDash([]); context.globalAlpha = 1;
     }
 
@@ -473,7 +480,7 @@
     plane.addColorStop(0, withAlpha(palette.cyan, .03)); plane.addColorStop(.5, withAlpha(palette.cyan, .26)); plane.addColorStop(1, withAlpha(palette.cyan, .04));
     context.fillStyle = plane; context.fillRect(selectedX - 5, pad.t, 10, height - pad.t - pad.b);
     context.strokeStyle = palette.cyan; context.lineWidth = 2; context.beginPath(); context.moveTo(selectedX, pad.t); context.lineTo(selectedX, height - pad.b); context.stroke();
-    const selectedY = y(ledger[selectedIndex].ending, selectedIndex, rates.indexOf(state.realReturn));
+    const selectedY = y(ledger[selectedIndex].ending, selectedIndex, rates.findIndex(series => series.active));
     context.beginPath(); context.arc(selectedX, selectedY, 7, 0, Math.PI * 2); context.fillStyle = palette.green; context.shadowColor = palette.green; context.shadowBlur = 15; context.fill(); context.shadowBlur = 0;
     context.textAlign = "center"; context.fillStyle = palette.text; context.font = "800 10px Arial, sans-serif";
     ledger.forEach((row, index) => { if (row.age % 5 === 0 || row.age === 95) context.fillText(String(row.age), x(index), height - 27); });
@@ -495,7 +502,7 @@
     context.fillStyle = palette.text; context.font = "800 9px Arial, sans-serif"; context.textAlign = "left"; context.fillText(label, x(0), centre(0) - Math.max(3, values[0] * widthScale) / 2 - 10);
   }
 
-  function drawRiver(frame, ledger) {
+  function drawRiver(frame, ledger, comparison = null) {
     const { context, width, height } = frame;
     const palette = visualPalette();
     const pad = { l: width < 620 ? 42 : 70, r: 30, t: 92, b: 46 };
@@ -507,7 +514,7 @@
     ledger.forEach((row, index) => { if (row.age % 5 === 0 || row.age === 95) { context.beginPath(); context.moveTo(x(index), pad.t); context.lineTo(x(index), height - pad.b); context.stroke(); } });
 
     const pssValues = ledger.map((row) => row.age === 60 ? 0 : row.pension);
-    const drawValues = ledger.map((row) => row.age === 60 ? Math.max(0, state.spend - currentRail().netPension) : row.draw);
+    const drawValues = ledger.map((row) => row.draw);
     const surplusValues = ledger.map((row) => row.reinvestment);
     drawRibbon(context, pssValues, x, (index) => height * .28 + Math.sin(index * .35) * 8, widthScale, palette.green, "INDEXED PSS · ANNUAL FLOW", palette);
     drawRibbon(context, drawValues, x, (index) => height * .43 + Math.sin(index * .27 + .8) * 13, widthScale, palette.blue, "POOL A DRAW · ANNUAL FLOW", palette);
@@ -515,16 +522,15 @@
 
     const capitalTop = height * .70;
     const capitalBottom = height - pad.b;
-    const maximum = Math.max(...ledger.map((row) => row.ending), 1) * 1.06;
+    const maximum = Math.max(...ledger.map(row => row.ending), ...(comparison ?? []).map(row => row.ending), 1) * 1.06;
     const capitalY = (value) => capitalBottom - value / maximum * (capitalBottom - capitalTop);
     fillBetween(context, ledger.map((row) => row.ending), ledger.map(() => 0), x, capitalY, withAlpha(palette.blue, .22));
     fillBetween(context, ledger.map((row) => row.poolC), ledger.map(() => 0), x, capitalY, withAlpha(palette.violet, .32));
     traceLine(context, ledger.map((row) => row.ending), x, capitalY); context.strokeStyle = palette.blue; context.lineWidth = 3; context.stroke();
     traceLine(context, ledger.map((row) => row.poolC), x, capitalY); context.strokeStyle = palette.violet; context.lineWidth = 2; context.stroke();
     context.fillStyle = palette.muted; context.font = "800 8px Arial, sans-serif"; context.textAlign = "left"; context.fillText("CAPITAL STOCK · SEPARATE SCALE", pad.l, capitalTop - 12);
-    if (state.compareRail) {
-      const other = operationalLedger(state.rail === "A" ? railBForElection(state.pssElection, state.pssProjectionBasis) : RAILS.A, state.spend, state.realReturn);
-      traceLine(context, other.map((row) => row.ending), x, capitalY); context.setLineDash([6, 5]); context.strokeStyle = palette.amber; context.lineWidth = 2; context.stroke(); context.setLineDash([]);
+    if (comparison) {
+      traceLine(context, comparison.map((row) => row.ending), x, capitalY); context.setLineDash([6, 5]); context.strokeStyle = palette.amber; context.lineWidth = 2; context.stroke(); context.setLineDash([]);
     }
 
     const selectedIndex = clamp(state.selectedCapitalAge - 60, 0, ledger.length - 1);
@@ -539,7 +545,7 @@
     const calloutX = gateX > width - calloutWidth - 28 ? gateX - calloutWidth - 12 : gateX + 12;
     context.fillStyle = withAlpha(palette.panel, .93); context.fillRect(calloutX, 92, calloutWidth, 68); context.strokeStyle = withAlpha(palette.violet, .35); context.strokeRect(calloutX, 92, calloutWidth, 68);
     context.textAlign = "left"; context.fillStyle = palette.text; context.font = "900 9px Arial, sans-serif"; context.fillText(`AGE ${selected.age} FLOW GATE`, calloutX + 9, 108);
-    context.fillStyle = palette.muted; context.font = "700 8px Arial, sans-serif"; context.fillText(`PSS ${money0.format(selected.age === 60 ? currentRail().netPension : selected.pension)} p.a.`, calloutX + 9, 125); context.fillText(`Draw ${money0.format(selected.age === 60 ? Math.max(0, state.spend - currentRail().netPension) : selected.draw)} p.a.`, calloutX + 9, 140); context.fillText(`Reinvest ${money0.format(selected.reinvestment)} p.a.`, calloutX + 9, 155);
+    context.fillStyle = palette.muted; context.font = "700 8px Arial, sans-serif"; context.fillText(`PSS ${money0.format(selected.pension)} p.a.`, calloutX + 9, 125); context.fillText(`Draw ${money0.format(selected.draw)} p.a.`, calloutX + 9, 140); context.fillText(`Reinvest ${money0.format(selected.reinvestment)} p.a.`, calloutX + 9, 155);
     context.fillStyle = palette.text; context.font = "900 10px Arial, sans-serif"; context.textAlign = "center";
     ledger.forEach((row, index) => { if (row.age % 5 === 0 || row.age === 95 || row.age === state.selectedCapitalAge) context.fillText(String(row.age), x(index), height - 22); });
     visualGeometry = { mode: "linear", plotLeft: pad.l, plotWidth: width - pad.l - pad.r, width, height };
@@ -567,8 +573,6 @@
     const span = Math.PI * 1.72;
     context.strokeStyle = withAlpha(palette.blue, .65); context.lineWidth = 2; context.shadowColor = palette.blue; context.shadowBlur = 8; context.beginPath(); context.ellipse(cx, cy, orbitRx, orbitRy, 0, start, start + span); context.stroke(); context.shadowBlur = 0;
     context.strokeStyle = withAlpha(palette.green, .23); context.lineWidth = 10; context.beginPath(); context.ellipse(cx, cy, orbitRx - 18, orbitRy - 8, 0, start, start + span); context.stroke();
-    if (state.compareRail) { context.setLineDash([7, 6]); context.strokeStyle = palette.amber; context.lineWidth = 1.5; context.beginPath(); context.ellipse(cx, cy, orbitRx + 12, orbitRy + 6, 0, start, start + span); context.stroke(); context.setLineDash([]); }
-
     const selected = rowAt(ledger, state.selectedCapitalAge);
     const estate = Math.max(1, selected.ending + state.home);
     const maxRadius = Math.min(width * .24, 225);
@@ -656,10 +660,10 @@
       { label: "Home", value: state.home, color: palette.amber },
     ];
     const total = Math.max(1, parts.reduce((sum, part) => sum + part.value, 0));
-    const cx = width * .46;
-    const cy = height * .52;
-    const outer = Math.min(width, height) * .30;
-    const inner = outer * .48;
+    const cx = width / 2;
+    const cy = height / 2;
+    const outer = Math.min(width, height) * .36;
+    const inner = outer * .62;
     let angle = -Math.PI / 2;
     for (let depth = state.visualPerspective ? 18 : 2; depth >= 1; depth -= 1) {
       let sideAngle = -Math.PI / 2;
@@ -670,25 +674,41 @@
       const gradient = context.createRadialGradient(cx, cy, inner, cx, cy, outer);
       gradient.addColorStop(0, withAlpha(part.color, .46)); gradient.addColorStop(1, part.color);
       context.beginPath(); context.arc(cx, cy, outer, angle, angle + sweep); context.arc(cx, cy, inner, angle + sweep, angle, true); context.closePath(); context.fillStyle = gradient; context.shadowColor = withAlpha(part.color, .35); context.shadowBlur = 13; context.fill(); context.shadowBlur = 0; context.strokeStyle = withAlpha("#ffffff", .3); context.lineWidth = 2; context.stroke();
-      const mid = angle + sweep / 2;
-      const labelRadius = (outer + inner) / 2;
-      const lx = cx + Math.cos(mid) * labelRadius;
-      const ly = cy + Math.sin(mid) * labelRadius;
-      if (part.value / total > .08) { context.fillStyle = palette.text; context.font = "900 10px Arial, sans-serif"; context.textAlign = "center"; context.fillText(part.label, lx, ly - 5); context.font = "700 9px Arial, sans-serif"; context.fillText(pct(part.value / total), lx, ly + 8); }
       angle += sweep;
     });
-    context.fillStyle = palette.text; context.textAlign = "center"; context.font = "900 14px Arial, sans-serif"; context.fillText(`AGE ${row.age} ESTATE`, cx, cy - 8); context.font = "900 21px Arial, sans-serif"; context.fillText(money0.format(total), cx, cy + 15); context.fillStyle = palette.muted; context.font = "700 9px Arial, sans-serif"; context.fillText("REAL · BEFORE COSTS AND RESIDUAL DBT", cx, cy + 34);
-    const coverage = clamp(currentRail().netPension / Math.max(1, state.spend), 0, 1);
-    context.beginPath(); context.arc(cx, cy, outer + 28, -.5 * Math.PI, -.5 * Math.PI + coverage * Math.PI * 2); context.strokeStyle = palette.green; context.lineWidth = 7; context.lineCap = "round"; context.stroke(); context.lineCap = "butt";
-    context.fillStyle = palette.green; context.font = "900 10px Arial, sans-serif"; context.fillText(`PSS COVERS ${pct(coverage)} OF PLANNED SPENDING`, cx, cy - outer - 49);
-    const legendX = Math.min(width - 185, cx + outer + 58);
-    parts.forEach((part, index) => { const yy = cy - 44 + index * 56; context.fillStyle = part.color; context.beginPath(); context.arc(legendX, yy, 6, 0, Math.PI * 2); context.fill(); context.fillStyle = palette.text; context.textAlign = "left"; context.font = "900 10px Arial, sans-serif"; context.fillText(part.label, legendX + 14, yy - 5); context.fillStyle = palette.muted; context.font = "700 9px Arial, sans-serif"; context.fillText(`${money0.format(part.value)} · ${pct(part.value / total)}`, legendX + 14, yy + 10); });
+    const maxTextWidth = inner * 1.72;
+    context.fillStyle = palette.text;
+    context.textAlign = "center";
+    context.font = "800 14px Arial, sans-serif";
+    context.fillText(`AGE ${row.age} ESTATE`, cx, cy - 9, maxTextWidth);
+    context.font = "900 21px Arial, sans-serif";
+    context.fillText(money0.format(total), cx, cy + 17, maxTextWidth);
+    const coverage = currentRail().netPension / Math.max(1, state.spend);
+    context.beginPath();
+    context.arc(cx, cy, outer + 28, -.5 * Math.PI, -.5 * Math.PI + Math.min(1, coverage) * Math.PI * 2);
+    context.strokeStyle = palette.green; context.lineWidth = 7; context.lineCap = "round"; context.stroke();
+    // Keep text out of the ring and let browser zoom reflow the real figures.
+    $("estateLegend").innerHTML = `<strong>Gross estate at ${row.age} · ${money0.format(total)}</strong>
+      <div>${parts.map(part => `<span><i style="background:${part.color}"></i>${part.label}
+        <b>${money0.format(part.value)}</b> ${pct(part.value / total)}</span>`).join("")}</div>
+      <p>Net PSS covers ${pct(Math.min(coverage,1))} of your annual budget. The green ring shows how much pension would cover each year, up to 100%. Estate values are before costs and residual death benefits tax.</p>`;
     visualGeometry = { mode: "static", width, height };
   }
 
-  function renderVisualTable(ledger) {
-    $("visualTableBody").innerHTML = ledger.map((row) => `<tr tabindex="0" data-visual-row-age="${row.age}" class="${row.age === state.selectedCapitalAge ? "active" : ""}"><td>${row.age === 60 ? "60 · opening" : `${row.age - 1}→${row.age}`}</td><td>${money0.format(row.openingA)}</td><td>${money0.format(row.openingC)}</td><td>${money0.format(row.pension)}</td><td>${money0.format(row.mandatory)}</td><td>${money0.format(row.draw)}</td><td>${money0.format(row.reinvestment)}</td><td>${money0.format(row.externalTaxDrag)}</td><td>${money0.format(row.poolA)}</td><td>${money0.format(row.poolC)}</td><td>${money0.format(row.ending)}</td><td>${money0.format(row.ending + state.home)}</td></tr>`).join("");
+  function renderVisualTable(ledger, comparison) {
+    const rowHtml = (row, rail) => {
+      const period = row.age === 60 ? "60 · opening" : `${row.age - 1}→${row.age}`;
+      const values = [row.openingA, row.openingC, row.pension, row.spend, Math.max(0, row.spend - row.pension),
+        row.mandatory, row.draw, row.fundedSpend, row.shortfall, row.reinvestment,
+        row.externalTaxDrag, row.poolA, row.poolC, row.ending, row.ending + state.home];
+      return `<tr tabindex="0" data-visual-row-age="${row.age}" data-row-rail="${rail}" class="${row.age === state.selectedCapitalAge ? "active" : ""}">
+        <td>${period} · Rail ${rail}</td>${values.map(value => `<td>${money2.format(value)}</td>`).join("")}</tr>`;
+    };
+    const focused = document.activeElement?.dataset;
+    $("visualTableBody").innerHTML = ledger.map((row,i) => rowHtml(row, state.rail)
+      + (comparison ? rowHtml(comparison[i],state.rail === "A" ? "B" : "A") : "")).join("");
     $("visualTableBody").querySelectorAll("tr").forEach((row) => {
+      if (focused?.visualRowAge === row.dataset.visualRowAge && focused?.rowRail === row.dataset.rowRail) row.focus({ preventScroll: true });
       const select = () => selectCapitalAge(ledger, Number(row.dataset.visualRowAge));
       row.addEventListener("click", select);
       row.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); } });
@@ -705,19 +725,22 @@
     $("visualAgeOut").textContent = String(row.age);
     $("visualStageAge").textContent = `AGE ${row.age}`;
     $("visualInspectorAge").textContent = `Age ${row.age}`;
-    $("visualInspectorYear").textContent = isOpening ? "Retirement-day opening snapshot" : `End of planning year ${row.age - 60} · age ${row.age - 1}→${row.age}`;
+    $("visualInspectorYear").textContent = isOpening ? "Retirement-day opening before any annual payments" : `End of planning year ${row.age - 60} · age ${row.age - 1}→${row.age}`;
     $("visualInspectorCapital").textContent = money0.format(row.ending);
-    $("visualInspectorCapitalChange").textContent = `${pct(state.realReturn)} real return used · after inflation`;
+    $("visualInspectorCapitalChange").textContent = `${rateLabel(state.realReturn)} real return used · after inflation`;
     $("visualInspectorEstate").textContent = money0.format(estate);
     $("visualInspectorPoolA").textContent = money0.format(row.poolA);
     $("visualInspectorPoolC").textContent = money0.format(row.poolC);
-    $("visualInspectorPension").textContent = `${money0.format(rail.netPension)} p.a.`;
-    $("visualInspectorDraw").textContent = `${money0.format(isOpening ? Math.max(0, state.spend - rail.netPension) : row.draw)} p.a.`;
+    $("visualInspectorPension").textContent = `${money0.format(row.pension)} p.a.`;
+    $("visualInspectorGap").textContent = `${money0.format(Math.max(0, row.spend - row.pension))} p.a.`;
+    $("visualInspectorDraw").textContent = `${money0.format(row.draw)} p.a.`;
+    $("visualInspectorPaid").textContent = `${money0.format(row.fundedSpend)} p.a.`;
+    $("visualInspectorUnpaid").textContent = `${(row.shortfall > 0 && row.shortfall < 1 ? money2 : money0).format(row.shortfall)} p.a.`;
     $("visualInspectorReinvestment").textContent = `${money0.format(row.reinvestment)} p.a.`;
     $("visualInspectorDrag").textContent = `${money0.format(row.externalTaxDrag)} p.a.`;
     $("visualInspectorGross").textContent = isOpening ? "Begins in year 1" : `${money0.format(row.grossEquivalent)} p.a.`;
     $("visualSpendGross").textContent = isOpening ? "Begins in year 1" : `${money0.format(grossForNet(row.fundedSpend))} p.a.`;
-    $("visualInspectorCoverage").textContent = pct(rail.netPension / Math.max(1, state.spend));
+    $("visualInspectorCoverage").textContent = pct(Math.min(1, rail.netPension / Math.max(1, state.spend)));
     $("visualShareA").textContent = pct(row.poolA / total);
     $("visualShareC").textContent = pct(row.poolC / total);
     $("visualShareHome").textContent = pct(state.home / total);
@@ -729,6 +752,30 @@
 
   function renderVisualStudio(ledger) {
     activeVisualLedger = ledger;
+    const otherRail = state.rail === "A" ? "B" : "A";
+    const railB = railBForElection(state.pssElection, state.pssProjectionBasis);
+    const comparison = state.compareRail
+      ? operationalLedger(otherRail === "A" ? RAILS.A : railB, state.spend, state.realReturn)
+      : null;
+    const readout = $("visualRailComparison");
+    readout.hidden = !comparison;
+    if (comparison) {
+      const snapshot = (key, rows) => {
+        const row = rowAt(rows, state.selectedCapitalAge);
+        const name = key === "A" ? "March control" : railB.electionLabel;
+        return `<div><strong>Rail ${key} · ${name}</strong>
+          <b>${money0.format(row.ending)} invested</b>
+          <span>Pool A ${money0.format(row.poolA)} · Pool C ${money0.format(row.poolC)}</span>
+          <span>${money0.format(row.ending + state.home)} estate</span>
+          <span>${row.age === 60 ? "Opening before any payments" :
+            `${row.age-1}–${row.age} · ${money0.format(row.fundedSpend)} paid · ${money2.format(row.shortfall)} unpaid`}</span></div>`;
+      };
+      const overlay = ["horizon", "river"].includes(state.visualMode);
+      readout.innerHTML = `<p>Age ${state.selectedCapitalAge} · ${state.visualMode === "table" ? "Each year shows both rails." :
+        overlay ? `The dashed line tracks Rail ${otherRail} investments.` : `The chart shows Rail ${state.rail}. Compare both rails here.`}</p>
+        ${snapshot(state.rail,ledger)}${snapshot(otherRail,comparison)}`;
+    }
+    $("visualHover").hidden = true;
     const copy = VISUAL_MODE_COPY[state.visualMode];
     $("visualWorkspace").dataset.mode = state.visualMode;
     $("visualStageMode").textContent = copy.label;
@@ -737,7 +784,7 @@
     $("visualDisclosure").textContent = copy.disclosure;
     $("visualRail").textContent = state.rail === "B" ? `B · ${currentRail().electionLabel}` : "A · March 2026 control";
     $("visualSpend").textContent = `${money0.format(state.spend)} p.a.`;
-    $("visualReturn").textContent = `${pct(state.realReturn)} p.a.`;
+    $("visualReturn").textContent = `${rateLabel(state.realReturn)} p.a.`;
     $("visualTarget").textContent = String(state.targetAge);
     $("visualDimensionToggle").classList.toggle("active", state.visualPerspective);
     $("visualDimensionToggle").setAttribute("aria-pressed", String(state.visualPerspective));
@@ -747,15 +794,18 @@
     $("visualCompareRail").textContent = state.compareRail ? `Rail ${state.rail === "A" ? "B" : "A"} visible` : `Compare Rail ${state.rail === "A" ? "B" : "A"}`;
     $("visualModeTabs").querySelectorAll("button").forEach((button) => { const active = button.dataset.visualMode === state.visualMode; button.classList.toggle("active", active); button.setAttribute("aria-selected", String(active)); });
     const tableMode = state.visualMode === "table";
+    $("visualCanvas").setAttribute("aria-label", copy.label + " · change the inspected age with the arrow keys");
     $("visualWorkspace").hidden = tableMode;
     $("visualTableWrap").hidden = !tableMode;
     renderVisualInspector(ledger);
-    renderVisualTable(ledger);
-    if (tableMode) return;
+    if (tableMode) {
+      renderVisualTable(ledger, comparison);
+      return;
+    }
     const frame = canvasFrame();
     if (!frame) return;
-    if (state.visualMode === "horizon") drawHorizon(frame, ledger);
-    else if (state.visualMode === "river") drawRiver(frame, ledger);
+    if (state.visualMode === "horizon") drawHorizon(frame, ledger, comparison);
+    else if (state.visualMode === "river") drawRiver(frame, ledger, comparison);
     else if (state.visualMode === "orbit") drawOrbit(frame, ledger);
     else if (state.visualMode === "waterfall") drawWaterfall(frame, ledger);
     else drawSunburst(frame, ledger);
@@ -811,20 +861,20 @@
 
   function renderCapitalChart(rail, activeLedger) {
     const colors = chartTheme();
-    const returns = [...new Set([0.04, state.realReturn, 0.065].map((value) => Number(value.toFixed(4))))].sort((a, b) => a - b);
-    const colorPool = [colors.amber, colors.green, colors.blue];
-    const ledgers = returns.map((realReturn) => operationalLedger(rail, state.spend, realReturn));
+    const returns = returnSeries([.04, .065]);
+    const colorPool = [colors.amber, colors.violet, colors.blue];
+    const ledgers = returns.map(({rate, active}) => active ? activeLedger : operationalLedger(rail, state.spend, rate));
     if (charts.capital) charts.capital.destroy();
     charts.capital = new Chart($("capitalChart"), {
       type: "line",
       data: {
         labels: ledgers[0].map((row) => row.age),
         datasets: ledgers.map((ledger, index) => ({
-          label: `${pct(returns[index])} real${returns[index] === state.realReturn ? " · active" : ""}`,
+          label: `${rateLabel(returns[index].rate)} real${returns[index].active ? " · active" : ""}`,
           data: ledger.map((row) => row.ending),
-          borderColor: returns[index] === state.realReturn ? colors.green : colorPool[index],
-          backgroundColor: returns[index] === state.realReturn ? colors.green : colorPool[index],
-          borderWidth: returns[index] === state.realReturn ? 4 : 2,
+          borderColor: returns[index].active ? colors.green : colorPool[index],
+          backgroundColor: returns[index].active ? colors.green : colorPool[index],
+          borderWidth: returns[index].active ? 4 : 2,
           pointRadius: 0,
           tension: .16,
         })),
@@ -848,8 +898,11 @@
   function frontierPoints(rail) {
     const spends = [...new Set([state.spend, ...Array.from({ length: 13 }, (_, index) => 80_000 + index * 5_000)])].sort((a, b) => a - b);
     return spends.map((spend) => {
+      const first = retirementEngine.calculateFlatRetirementLedger({
+        poolA: rail.poolA, poolC: rail.poolC, netPension: rail.netPension, spend, realReturn: state.realReturn, endAge: 61
+      })[1];
       const capital = endingAt(rail, spend, state.realReturn, state.targetAge);
-      return { spend, draw: Math.max(0, spend - rail.netPension), capital, estate: capital + state.home };
+      return { spend, gap: Math.max(0, spend - rail.netPension), first, capital, estate: capital + state.home };
     });
   }
 
@@ -913,13 +966,32 @@
       : `${money0.format(rail.dbSpecialValue + rail.poolA)} total super-balance structure`;
   }
 
+  function budgetChange(rail) {
+    const lower = retirementEngine.commandCentreSpend(state.spend - 10_000);
+    if (lower >= state.spend) return { title: "No lower comparison", detail: "This is the minimum annual budget in Command Centre." };
+    const [{ current, preview }] = retirementEngine.compareFlatBudgets(
+      { ...rail, spend: state.spend, realReturn: state.realReturn }, lower, [state.targetAge], 0, []
+    );
+    const delta = key => {
+      const amount = preview[key] - current[key];
+      if (Math.abs(amount) < .005) return "no change";
+      return (amount > 0 ? "+" : "−") + (Math.abs(amount) < 1 ? money2 : money0).format(Math.abs(amount));
+    };
+    return {
+      title: `${money0.format(state.spend)} to ${money0.format(lower)} a year · through age ${state.targetAge}`,
+      detail: `Over ${current.years} years · requested ${delta("planned")} · actually paid ${delta("funded")} · unpaid ${delta("unpaid")} · invested at ${state.targetAge} ${delta("capital")}.`,
+    };
+  }
+
   function renderTradeTable(rail, points) {
-    $("tradeAssumptions").textContent = `${pct(state.realReturn)} real return p.a. after inflation · Rail ${state.rail} · ${rail.electionLabel} · age ${state.targetAge} · ${money0.format(state.home)} real home. Each row holds its annual spending flat in today's dollars; spending is the only variable.`;
+    $("tradeAssumptions").textContent = `${pct(state.realReturn)} real return p.a. after inflation · Rail ${state.rail} · ${rail.electionLabel} · age ${state.targetAge} · ${money0.format(state.home)} real home. Each row tests a flat budget. The gap is the request above net PSS. Year 1 (60–61) shows the actual draw, what you spent including pension, what was saved and what went unpaid. Select a row to change your plan.`;
     $("tradeCapitalHead").textContent = `Investments @${state.targetAge}`;
     $("tradeEstateHead").textContent = `Estate @${state.targetAge}`;
-    $("tradeRows").innerHTML = points.filter((point) => point.spend >= 90_000 && point.spend <= 130_000 && point.spend % 10_000 === 0).map((point) => `
+    $("tradeRows").innerHTML = points.filter((point) => point.spend === state.spend || (point.spend >= 90_000 && point.spend <= 130_000 && point.spend % 10_000 === 0)).map((point) => `
       <tr data-spend="${point.spend}" class="${point.spend === state.spend ? "active" : ""}" tabindex="0" aria-label="Use ${money0.format(point.spend)} spending">
-        <td>${money0.format(point.spend)}</td><td>${money0.format(point.draw)}</td><td>${money0.format(point.capital)}</td><td>${money0.format(point.estate)}</td>
+        <td>${money0.format(point.spend)}</td><td>${money0.format(point.gap)}</td><td>${money0.format(point.first.draw)}</td>
+        <td>${money0.format(point.first.fundedSpend)}</td><td>${money0.format(point.first.reinvestment)}</td>
+        <td>${money2.format(point.first.shortfall)}</td><td>${money0.format(point.capital)}</td><td>${money0.format(point.estate)}</td>
       </tr>`).join("");
     $("tradeRows").querySelectorAll("tr").forEach((row) => {
       const select = () => { state.spend = Number(row.dataset.spend); $("spend").value = state.spend; sendHost({type:"spend",spend:state.spend}); renderAll(); };
@@ -927,16 +999,9 @@
       row.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); } });
     });
 
-    const lowerSpend = Math.max(80_000, state.spend - 10_000);
-    const current = endingAt(rail, state.spend, state.realReturn, state.targetAge);
-    const lower = endingAt(rail, lowerSpend, state.realReturn, state.targetAge);
-    const preservation = Math.max(0, lower - current);
-    const years = Math.max(0, state.targetAge - 60);
-    $("spendDelta").textContent = `${money0.format(preservation)} more investments at age ${state.targetAge}`;
-    const yearText = years === 1 ? "1 full retirement year" : `${years} full retirement years`;
-    $("spendDeltaDetail").textContent = years === 0
-      ? "Launch snapshot only: no full retirement-year spending has occurred."
-      : `Benefit: higher estate and investment capital. Cost: ${money0.format((state.spend - lowerSpend) * years)} less real consumption across ${yearText}.`;
+    const change = budgetChange(rail);
+    $("spendDelta").textContent = change.title;
+    $("spendDeltaDetail").textContent = change.detail;
   }
 
   function renderObjectives(rail, ledger) {
@@ -962,9 +1027,9 @@
     $("objectiveGrid").innerHTML = objectives.map(([label, value, verdict, detail]) => `<article class="objective-card"><div><span>${label}</span><em>${verdict}</em></div><strong>${value}</strong><small>${detail}</small></article>`).join("");
 
     const orientation = state.spend <= 95_000 ? "estate-first" : state.spend <= 110_000 ? "balanced lifestyle and estate" : state.spend <= 125_000 ? "lifestyle-led" : "high-spending optionality";
-    const lower = endingAt(rail, Math.max(80_000, state.spend - 10_000), state.realReturn, state.targetAge);
+    const change = budgetChange(rail);
     $("priorityReading").textContent = `Rail ${state.rail} at ${money0.format(state.spend)} is ${orientation}.`;
-    $("priorityTradeoff").textContent = `It preserves the indexed PSS floor and ${money0.format(target.ending)} of modelled investment capital, while costing ${money0.format(Math.max(0, lower - target.ending))} at age ${state.targetAge} versus spending $10,000 less.`;
+    $("priorityTradeoff").textContent = `${change.title}. ${change.detail}`;
   }
 
   function renderTax(rail, ledger) {
