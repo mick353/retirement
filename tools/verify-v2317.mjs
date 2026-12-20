@@ -136,7 +136,14 @@ export async function checkMoney(p,base){
   await change(p,{targetAge:80,totalSpendTarget:122000,spendMode:"fixed",customProfileInputs:{retireAge:70,grossPension:100000,netPension:90000,lumpSum:310000,hostplus:0},cpiAge:63,cpiDur:3});
   await show(p,"twopool");assert.match(await p.locator("#tpCards").innerText(),/Pool A @70/i);
   assert.equal(await p.locator("#donut_80").count(),1);
-  assert.ok(await p.evaluate(()=>[...document.querySelectorAll("#donut_row canvas")].every(c=>Chart.getChart(c))));
+  // renderTwoPool creates the canvases synchronously and draws on the next task.
+  const donuts=p.locator("#donut_row canvas");
+  assert.deepEqual(await donuts.evaluateAll(cs=>cs.map(c=>c.id)),["donut_80"]);
+  assert.match(await p.locator("#donut_row").innerText(),/Age 90.*No investments left/s);
+  await p.waitForFunction(id=>{
+    const chart=Chart.getChart(id);
+    return chart && chart.canvas===document.getElementById(id) && chart.width>0 && chart.height>0;
+  },"donut_80",{timeout:5000});
   await show(p,"cpishock");assert.match(await p.locator("#cp_interval").innerText(),/No shock applied/);
 }
 export async function checkExplorer(p,base){
