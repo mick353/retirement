@@ -105,7 +105,7 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
     }
   }
   for (const rail of rails.slice(0,8)) for (const spend of [90000,167104]) {
-    const { funding, misses, ...legacyShape } = dashboard.monteCarloFan(rail,spend,.065,"2026-27",.12,30,20260814);
+    const { funding, misses, ...legacyShape } = dashboard.monteCarloFan(rail,spend,.065,"2026-27",.12,30,20260814,null,500000,true);
     assert.deepEqual(json(legacyShape),
       json(oldDashboard.monteCarloFan(rail,spend,.065,"2026-27",.12,30,20260814)),
       "Seeded Monte Carlo: every path and percentile matches the frozen baseline");
@@ -113,11 +113,36 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
     assert.equal(misses.budget.at(-1)?.cumulative ?? 0, 30 - funding.at(-1).lifestyle);
   }
   const auditRail=dashboard.railBForElection("70-30","prudent-630");
+  // Independently reconstruct the common stream using the frozen implementation.
+  // The old capital term only seeded that generator. The trial rail still supplies
+  // the pension and both starting pools. Do not alter the historical fixtures.
+  for (const rail of rails.slice(0,9)) {
+    const shared = dashboard.monteCarloFan(rail,130000,.05,"2026-27",.12,30,20260814);
+    const expected = oldDashboard.monteCarloFan({...rail, capital:804588},130000,.05,"2026-27",.12,30,20260814);
+    assert.deepEqual(json(shared.paths),json(expected.paths),"Returns match across elections and rails");
+  }
+  const comparison = dashboard.monteCarloFan(auditRail,130000,.05,"2026-27",.12,600,20260814);
+  assert.equal(comparison.funding[15].capital,451,"Compare and Risk share the full 600 histories");
+  assert.equal(comparison.paths[15].slice(0,360).filter(value=>value>=500000).length,280,"Historical Compare prefix");
   const audit=dashboard.monteCarloFan(auditRail,160000,.05,"2026-27",.12,600,20260814,122000);
   assert.deepEqual(json(audit.funding[15]), {
     capital: 427, lifestyle: 11, lifestyleAndCapital: 11, essentials: 16, essentialsAndCapital: 16,
   }, "Capital and funded-budget outcomes are counted on the same 600 paths");
   const paths = Array.from({length:600}, (_, i) => dashboard.commandMarketPath(auditRail,.05,.12,20260814,i));
+  for (const rail of [core.RAIL_A_SOURCE, dashboard.railBForElection("100","prudent-630")]) {
+    const results = dashboard.monteCarloFan(rail,130000,.05,"2026-27",.12,600,20260814);
+    const actual = {capital:0, lifestyle:0, lifestyleAndCapital:0};
+    paths.forEach((annualReturns,i) => {
+      const rows = core.calculateFlatRetirementLedger({...rail,spend:130000,realReturn:.05,annualReturns,endAge:75});
+      const funded = rows.slice(1).every(row => row.shortfall < .005);
+      const capital = rows[15].ending >= 500000;
+      assert.equal(results.paths[15][i],rows[15].ending);
+      actual.capital += Number(capital);
+      actual.lifestyle += Number(funded);
+      actual.lifestyleAndCapital += Number(funded && capital);
+    });
+    for (const [metric,value] of Object.entries(actual)) assert.equal(results.funding[15][metric],value);
+  }
   const plan = {...auditRail, realReturn:.05, spend:160000};
   const [early, late] = core.compareFlatBudgets(plan,170000,[75,85],500000,paths);
   for (const {current,preview} of [early,late]) {
@@ -133,7 +158,7 @@ export function validateLedgerMigration({ core, browserEngine, dashboard, atlasS
   assert.equal(audit.funding[25].lifestyleAndCapital, 0);
   assert.equal(audit.misses.budget.findLast(group => group.age <= 75).cumulative, 589);
   assert.equal(audit.misses.essentials.findLast(group => group.age <= 75).cumulative, 584);
-  console.log("Seeded risk parity: 16 scenarios, 480 paths and all percentiles unchanged.");
+  console.log("Legacy replay parity: 16 scenarios, 480 paths and all percentiles unchanged. Shared 600-path funding counts verified.");
   assert.ok(correctedRows > 0, "Sampled fixtures must exercise the corrected loss-year withdrawal");
   const lossYear = { poolA: 100_000, poolC: 50_000, netPension: 100_000, spend: 200_000, realReturn: .05, annualReturns: [-.30], poolCDrag: 0, endAge: 61 };
   const reserve = core.calculateFlatRetirementLedger(lossYear)[1];

@@ -323,3 +323,213 @@ test("Saved controls match the editor limits without changing the live plan", ()
     }
   }
 });
+test("Opening budget is anchored without shifting historical spending years", () => {
+  const ctx=modelContext();
+  const result=JSON.parse(vm.runInContext(`(()=>{
+    const checks=[];
+    for(const age of [55,60,68,70])for(const original of [
+      [{age:67,amount:140000,unit:"totalDollar",startOnBirthday:true}],
+      [{age:60,amount:12000},{age:70,amount:9000},{age:80,amount:7000}],
+      [{age:60,amount:12000},{age:62,amount:24000,startOnBirthday:true},{age:71,amount:30000,startOnBirthday:false}],
+      [{age:66,amount:10000,unit:"returnPct"},{age:70,amount:50,unit:"drawPct"}],
+    ]){
+      const active=operatingBands(original,age);
+      const run=gapBands=>runModel({profile:{...getProfile(),retireAge:age},gapBands,totalSpendTarget:null,spendMode:"fixed"}).rows;
+      checks.push(active[0].age===age,JSON.stringify(run(original))===JSON.stringify(run(active)));
+    }
+    return JSON.stringify(checks);
+  })()`,ctx));
+  assert.ok(result.every(Boolean));
+});
+
+test("Review starts after recorded balances, carries growth and pension saving, counts missed cash",()=>{
+  const ctx=modelContext();
+  vm.runInContext(`
+    Object.assign(STATE,{likely:.05,spendMode:"fixed",poolCPolicy:"preserve",totalSpendTarget:122000,
+      gapGrowth:0,poolCDrag:.0035,oneOff:0,targetAge:75});
+  `,ctx);
+  const data=JSON.parse(vm.runInContext(`(()=>{
+    const p=railBProfileForElection("100","prudent-630");
+    const initial=runModel({profile:p}).rows[0];
+    const cont=reviewProjection(p,initial,[initial.poolA,initial.poolB,initial.poolC],null);
+    const extra=reviewProjection(p,initial,[0,0,initial.poolC],60000);
+    STATE.poolCPolicy="after-abp";
+    const canUse=reviewProjection(p,initial,[0,0,initial.poolC],60000);
+    const replay=[];
+    const q=railBProfileForElection("70-30","prudent-630");
+    Object.assign(STATE,{oneOff:100000,gapGrowth:.02,gapBands:[{age:60,amount:110000,unit:"totalDollar"},{age:72,amount:38000,unit:"dollar",startOnBirthday:true}]});
+    for(const totalSpendTarget of [122000,null]){
+      STATE.totalSpendTarget=totalSpendTarget;
+      const rows=runModel({profile:q}).rows;
+      for(const start of [60,65,74,90,95]){
+        const at=rows[start-60];
+        const resumed=reviewProjection(q,at,[at.poolA,at.poolB,at.poolC],null);
+        replay.push(resumed.every(r=>Math.abs(r.total-rows[r.age-60].total)<.001));
+      }
+    }
+    return JSON.stringify({cap:cont[15].total,gap:reviewWindow(extra,60,75),unlocked:reviewWindow(canUse,60,75),replay});
+  })()`,ctx));
+  assert.equal(Math.round(data.cap),913057);
+  assert.equal(Math.round(data.gap.unpaid),900000);
+  assert.equal(data.gap.first,61);
+  assert.ok(data.unlocked.unpaid<data.gap.unpaid);
+  assert.ok(data.replay.every(Boolean));
+});
+
+function v2317Model(election = "70-30") {
+  const ctx = modelContext();
+  const state = vm.runInContext("STATE", ctx);
+  Object.assign(state, { pssProjectionBasis:"prudent-630", totalSpendTarget:122000, gapGrowth:0, spendMode:"fixed",
+    simulationSeed:20260814, poolCPolicy:"preserve", poolCDrag:.0035, oneOff:0, essentialSpending:100000,
+    targetAge:75, likely:.065, vol:.12 });
+  return { ctx, state, profile:ctx.railBProfileForElection(election,state.pssProjectionBasis) };
+}
+
+test("An unpaid one-off does not change an investment-only pass or permit a spending release", () => {
+  const { ctx, profile } = v2317Model("100");
+  const checks = [{age:75,kind:"hard",amount:500000}];
+  for (const opening of [0,75000,190000]) {
+    const outcomes = ["advisory","adaptive"].map(mode=>{
+      const run = ctx.runModel({profile,startAbp:opening,oneOff:190000,policy:{mode,essentialTotal:100000}});
+      const report = ctx.policySummary(run,profile,checks,100000);
+      assert.equal(report.oneOffRequested,190000);
+      assert.equal(report.oneOffFunded,opening);
+      assert.equal(report.oneOffShortfall,190000-opening);
+      assert.equal(report.hardBreach,false);
+      assert.equal(report.shortfallYears,0);
+      const assessment = ctx.checkPlanFunding(run.rows,85,profile);
+      const actions = ctx.triggerStatusRows(profile,run.rows[25],assessment,85);
+      assert.equal(actions.find(row=>row[0]==="Lifestyle release")[2],opening===190000?"Active":"Watch");
+      assert.equal(actions.find(row=>row[0]==="Retirement one-off")[2],opening===190000?"Clear":"Active");
+      return report;
+    });
+    const pair=ctx.pairedPolicyOutcome(...outcomes);
+    assert.equal(pair.advisoryOpeningMiss,opening<190000);
+    assert.equal(pair.adaptiveOpeningMiss,opening<190000);
+  }
+});
+
+test("Adaptive validation follows each year's effective rule and refuses only active current-return input", () => {
+  const { ctx, profile }=v2317Model();
+  const input = { profile,policy:{mode:"adaptive",essentialTotal:80000},spendReturnPct:.5,
+    gapBands:[{age:60,unit:"dollar",amount:10000},{age:70,unit:"returnPct",amount:50}],totalSpendTarget:null };
+  assert.doesNotThrow(()=>ctx.runModel({...input,spendMode:"drawPct"}));
+  assert.doesNotThrow(()=>ctx.runModel({...input,spendMode:"fixed",endAge:69}));
+  assert.doesNotThrow(()=>ctx.runModel({...input,spendMode:"fixed",totalSpendTarget:130000}));
+  for (const spendMode of ["fixed","returnPct"]) assert.throws(()=>ctx.runModel({...input,spendMode}),/percentage-of-return/);
+});
+
+test("Breakeven reports interior windows, plateaus and multiple qualifying intervals", () => {
+  const { ctx, profile }=v2317Model();
+  const opts = {profile, gapBands:[{age:60,unit:"returnPct",amount:110}],totalSpendTarget:null,poolCPolicy:"after-abp",poolCDrag:.015};
+  const [window]=ctx.breakevenRanges(740000,ctx.breakevenCurve(opts));
+  assert.ok(window.start>0 && window.start<.02 && window.end>.05 && window.end<.18);
+  assert.equal(ctx.findBreakevenReturn(740000,opts),window.start);
+  const curve=ctx.breakevenCurve({profile,startAbp:0,startAcc:0,startPoolC:0,totalSpendTarget:profile.netPension});
+  assert.equal(ctx.breakevenRanges(0,curve).length,1);
+  assert.equal(ctx.breakevenRanges(1,curve).length,0);
+  const intervals=ctx.breakevenRanges(1,ctx.breakevenCurve({},r=>r<.03||r>.08?1:0));
+  assert.equal(intervals.length,2);
+  assert.equal(intervals[0].start,0);
+  assert.equal(intervals[1].end,.18);
+});
+
+test("Every pool closes including ceiling transfers without double counting portfolio growth", () => {
+  const { ctx, profile }=v2317Model();
+  for (const totalSpendTarget of [90000,122000,160000]) {
+    const rows=ctx.runModel({profile,totalSpendTarget,poolCPolicy:"after-abp"}).rows;
+    let transfer=0;
+    for (const [i,r] of rows.entries()) {
+      if(i===0)continue;
+      const prev=rows[i-1];
+      transfer+=r.ceilingTransfer;
+      assert.equal(r.totalToPoolC,r.toPoolC+r.ceilingTransfer);
+      assert.ok(Math.abs(prev.poolC*(1+r.rC)+r.totalToPoolC-r.poolCDraw-r.oneOffPoolCDrawn-r.poolC)<.005);
+      assert.ok(Math.abs(prev.poolA*(1+r.rA)-r.mandDraw+r.toABP-r.extraDraw-r.ceilingTransfer-r.poolA)<.005);
+      assert.equal(r.poolB,0);
+      assert.ok(Math.abs(prev.total+prev.poolA*r.rA+prev.poolC*r.rC+r.pension-r.fundedTotalSpend-r.total)<.005);
+    }
+    if(totalSpendTarget===122000){
+      // For fourteen years A earns 6.5% of its original balance, less the gap.
+      const perYear=profile.poolA_day1*.065-(122000-profile.netPension);
+      assert.ok(Math.abs(transfer-14*perYear)<.005);
+      assert.equal(transfer.toFixed(2),"30003.90","Round once after summing transfers");
+    }
+  }
+});
+
+test("Reordering uses the same observations through the selected age with a common continuation", () => {
+  for (const election of ["70-30","100"]) {
+    const {ctx,profile}=v2317Model(election);
+    for (const targetAge of [60,75,85,95]) {
+      const [high,low]=["best","worst"].map(order=>Array.from(ctx.runWithSequence(order,{profile,targetAge}).rows.slice(1),r=>r.rA));
+      const n=targetAge-60;
+      assert.deepEqual(high.slice(0,n),low.slice(0,n).reverse());
+      assert.deepEqual(high.slice(n),low.slice(n));
+    }
+  }
+});
+
+test("Inflation shocks only affect original year-end dates that overlap retirement", () => {
+  const {ctx,state,profile}=v2317Model();
+  for(const [cpiAge,expected] of [[63,[]],[70,[71,72]],[71,[71,72,73]],[95,[95]]]) {
+    Object.assign(state,{cpiAge,cpiDur:3,cpiDrag:2,cpi:6});
+    const run=ctx.runCPI({profile,startAge:70});
+    assert.deepEqual(Array.from(run.filter(r=>r.inShock),r=>r.age),expected);
+    if(!expected.length)assert.equal(run.at(-1).total,ctx.runModel({profile,startAge:70}).rows.at(-1).total);
+  }
+  assert.deepEqual(Array.from(ctx.poolChartAges(70,80)),[80,90]);
+  assert.deepEqual(Array.from(ctx.poolChartAges(70,90)),[80,90]);
+  assert.deepEqual(Array.from(ctx.poolChartAges(70,75)),[75,80,90]);
+});
+
+test("Fan, histogram and comparison use the same middle value convention", () => {
+  const {ctx,state,profile}=v2317Model("100");
+  state.targetAge=95;
+  for (const runs of [1,99,100]) {
+    const mc=ctx.runMC({profile,runs,sd:.20});
+    const sorted=mc.samplesAtTarget.sort((a,b)=>a-b);
+    const middle=(sorted[Math.floor((runs-1)/2)]+sorted[Math.floor(runs/2)])/2;
+    assert.equal(mc.percentiles[2].at(-1),middle);
+    if(runs===100)assert.equal(Math.round(middle),2677552);
+    assert.equal(ctx.modelPercentile(sorted,.5),middle);
+    assert.equal(ctx.histogramGroups(sorted,{floor:0,target:0,strong:0}).rows.at(-1)[3],"$"+Math.round(middle).toLocaleString("en-US"));
+  }
+  assert.equal(ctx.modelPercentile([2,2,2,2],.5),2);
+});
+
+test("V23 CSV retains legacy columns, reconciles Pool C inflows and itemises unpaid opening bills", () => {
+  const { ctx, state }=v2317Model();
+  let downloaded;
+  ctx.document.createElement=()=>({click(){}});
+  ctx.Blob=function([csv]){downloaded=csv};
+  const rows = (election,amount) => {
+    state.profile="custom";
+    state.pssElection=election;
+    state.oneOff=amount;
+    vm.runInContext('PROFILES.custom=railBProfileForElection(STATE.pssElection,STATE.pssProjectionBasis)',ctx);
+    ctx.exportCSV();
+    const [columns,...data]=downloaded.split("\n").map(line=>line.split(","));
+    assert.equal(columns[12],"Total To Pool C");
+    assert.equal(columns[39],"Cash flow reconciliation difference ($)");
+    return data.map(fields=>{
+      assert.equal(fields.length,columns.length);
+      return Object.fromEntries(columns.map((key,i)=>[key,Number(fields[i])]));
+    });
+  };
+  const paid=rows("70-30",0);
+  assert.equal(paid[1]["Pool A ceiling transfer exact ($)"],2143.14);
+  assert.equal(paid[1]["Total To Pool C"],2143);
+  assert.equal(paid[1]["Total to Pool C exact ($)"],2143.14);
+  for (const row of paid) {
+    assert.equal(row["Cash flow reconciliation difference ($)"],0);
+    const deposits=row["Mandatory surplus to Pool C exact ($)"]+row["Pension saved exact ($)"]+row["Pool A ceiling transfer exact ($)"];
+    assert.ok(Math.abs(row["Total to Pool C exact ($)"]-deposits)<.011);
+    const ending=row["Opening Pool C exact ($)"]+row["Pool C growth exact ($)"]+deposits-row["Pool C withdrawals including one-offs exact ($)"];
+    assert.ok(Math.abs(row["Closing Pool C exact ($)"]-ending)<.021);
+  }
+  const [unpaid]=rows("100",190000);
+  assert.equal(unpaid["One-off Requested"],190000);
+  assert.equal(unpaid["One-off Funded"],0);
+  assert.equal(unpaid["One-off Unfunded"],190000);
+});

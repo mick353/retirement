@@ -355,7 +355,7 @@ export function fundingMissTimeline(paths: PathFundingMisses[], kind: FundingMis
  * Pool B, one-off and policy-aware workbench ledger until that richer domain
  * can be migrated with its own parity contract.
  */
-export const RETIREMENT_ENGINE_VERSION = "2026-12-20.1";
+export const RETIREMENT_ENGINE_VERSION = "2026-12-20.2";
 export const TRANSFER_BALANCE_CAP = 2_100_000;
 export const TRANSFER_BALANCE_BUFFER = 5_000;
 export const HOSTPLUS_OPENING_ANCHOR = 317_447.66;

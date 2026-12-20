@@ -675,3 +675,43 @@ html[data-embedded="true"] .panel {max-width:100%;box-sizing:border-box;}
  html[data-embedded="true"] .visual-mode-tabs button {min-width:0;white-space:normal;}
  html[data-embedded="true"] .visual-mode-tabs button small {font-size:10px;}
 }
+
+/* Keep figures in the document so large text and narrow layouts can reflow. */
+.visual-workspace[hidden], .visual-table-wrap[hidden], .rail-comparison[hidden],
+.visual-workspace:not([data-mode="sunburst"]) .estate-legend,
+.visual-workspace[data-mode="sunburst"] .visual-stage-badge { display:none; }
+.visual-workspace[data-mode="sunburst"] .visual-stage { height:auto; }
+.estate-legend, .rail-comparison {
+  padding:1rem; background:var(--panel); border-block:1px solid var(--line);
+  font-size:.9rem; color:var(--text); line-height:1.5; overflow-wrap:anywhere;
+}
+.estate-legend > div, .rail-comparison { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.estate-legend > div { margin:.75rem 0; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+.estate-legend b, .rail-comparison :is(strong,b,span) { display:block; }
+.estate-legend i { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; margin-right:.5rem; }
+.estate-legend p, .rail-comparison p { grid-column:1/-1; margin:0; font-size:.95rem; }
+.rail-comparison > div { border-left:3px solid var(--blue); padding-left:.8rem; }
+.rail-comparison > div:last-child { border-color:var(--amber); }
+.rail-comparison b { font-size:1.1rem; color:var(--green); }
+.visual-table-wrap table, .trade-panel table { font-size:.875rem; }
+.visual-table-wrap th, .trade-panel th { font-size:.8rem; }
+.visual-table-wrap :is(th, td):first-child { position:sticky; left:0; background:var(--panel-2); z-index:1; }
+.visual-table-wrap th:first-child { z-index:3; }
+.trade-panel .delta-box :is(span, small), #tradeAssumptions { font-size:.875rem; line-height:1.55; }
+.trade-panel .delta-box b { font-size:1rem; }
+
+.visual-inspector, .visual-inspector dl, .visual-inspector dl > div { min-width:0; }
+.visual-inspector dt, .visual-inspector dd, .visual-inspector-primary small,
+.visual-inspector-head small, .visual-tools .secondary { font-size:.875rem; line-height:1.35; }
+.visual-inspector dl > div { align-items:baseline; flex-wrap:wrap; gap:.25rem .75rem; }
+.visual-inspector dt { flex:1 1 45%; overflow-wrap:anywhere; }
+.visual-inspector dd { margin-left:auto; overflow-wrap:anywhere; }
+.visual-toolbar, .visual-tools { flex-wrap:wrap; }
+.visual-tools .secondary { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+.visual-mode-tabs b { font-size:.875rem; overflow-wrap:anywhere; }
+.visual-mode-tabs small { font-size:.75rem; overflow-wrap:anywhere; }
+@media (max-width:650px) {
+  html[data-embedded="true"] .visual-mode-tabs { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+  html[data-embedded="true"] .visual-mode-tabs button small { font-size:.75rem; }
+  .visual-tools { max-width:100%; }
+}

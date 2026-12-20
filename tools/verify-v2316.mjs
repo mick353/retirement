@@ -248,7 +248,7 @@ async function checkFrontier(page, command) {
   assert.match(await detail.innerText(), /\$95,434\.30.*unpaid.*age 69/is);
   const changes = page.locator(".spending-tradeoffs");
   await changes.locator("summary").click();
-  assert.match(await changes.innerText(), /600 histories.*seed.*360 histories.*Pool C/is);
+  assert.match(await changes.innerText(), /600 histories.*seed.*Pool C/is);
   const preview = changes.locator("[data-spending-preview]");
   for (const step of [-10000, -5000, 5000, 10000]) {
     await changes.locator('[data-spending-change="' + step + '"]').click();
@@ -285,6 +285,7 @@ async function checkExamples(page, command) {
       assert.match(await card.locator(".spending-summary").innerText(), /unfunded/i);
       const link = card.getByRole("link", { name: /Preview this example in V23/ });
       const url = new URL(await link.getAttribute("href"), page.url());
+      assert.equal(url.searchParams.get("preview"), "1");
       assert.equal(url.searchParams.get("rail"), rail);
       assert.equal(Number(url.searchParams.get("spend")), spend);
       assert.equal(Number(url.searchParams.get("return")), .05);

@@ -5,6 +5,8 @@ import { extname, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium, devices, webkit } from "playwright";
+import { verifyV2317Review } from "./verify-v2317-review.mjs";
+import { verifyV2317 } from "./verify-v2317.mjs";
 import { verifyV2316 } from "./verify-v2316.mjs";
 
 const { values: { artifact = "pages", url, "mobile-engine": mobileEngine } } = parseArgs({
@@ -265,6 +267,8 @@ async function exerciseV23(page, base) {
   assert.match(await cards.innerText(), /\$90,000\/yr.*\$5,434\/yr average surplus/s);
   assert.equal((await chartValues(page, "#in_chart", "PSS pension consumed"))[0], 90000);
   await page.getByRole("button", { name: "Add band" }).click();
+  assert.equal(await page.locator('[data-band-age="0"]').getAttribute("readonly"), "");
+  assert.equal(await page.locator('[data-band-remove="0"]').count(), 0);
   const nextAge = page.locator('[data-band-age="1"]');
   await nextAge.fill("70");
   await nextAge.press("Tab");
@@ -356,6 +360,9 @@ async function exerciseV23EdgeCases(page, base) {
   }, value);
 
   await visit("scencomp");
+  // Prior journey left age bands in V23. Review the different incoming flat budget first.
+  await page.locator("#v23-handoff-review").waitFor();
+  await Promise.all([page.waitForURL(u=>!u.searchParams.has("shared")),page.locator("#v23-apply-aligned").click()]);
   const restore = page.getByRole("button", { name: "Restore imported plan" });
   if (await restore.isVisible()) await restore.click();
   const alternativeCapital = async () => (await chartValues(page, "#sc_right_chart", "Alternative"))[15];
@@ -380,6 +387,7 @@ async function exerciseV23EdgeCases(page, base) {
   assert.notEqual(await spendingFactor.locator("td").nth(1).innerText(), await spendingFactor.locator("td").nth(3).innerText());
 
   await visit("recalibrate");
+  await verifyV2317Review(page);
   const gap = page.locator("#rc_gap");
   await gap.fill("0");
   const noGap = await chartValues(page, "#rc_chart", "Recalibrated total");
@@ -417,6 +425,9 @@ async function exerciseV23EdgeCases(page, base) {
 
   destination.searchParams.set("pss", "100");
   await visit("health");
+  // The existing opening expense must be acknowledged for the new election.
+  await page.locator("#v23-handoff-review").waitFor();
+  await Promise.all([page.waitForURL(u=>!u.searchParams.has("shared")),page.locator("#v23-keep-local").click()]);
   await page.getByRole("button", { name: majorCare, exact: true }).press("Enter");
   const healthCosts = page.locator("#health_summary");
   assert.match(await healthCosts.innerText(), /\$0 funded.*\$150,000 unfunded/s);
@@ -1355,6 +1366,7 @@ try {
       await exerciseGuideHelp(page, preview.base);
       if (!mobileEngine && width === 1440) await exerciseSideMenu(page, preview.base);
       await verifyV2316(page, preview.base);
+      await verifyV2317(page, preview.base);
       await exerciseAIContextPrivacy(page, preview.base);
       assert.deepEqual(errors, [], `Browser errors at ${width}px`);
       console.log(`Retirement browser journeys passed at ${width}px${mobileEngine ? ` (${mobileEngine} profile)` : ""} on ${preview.base.href}`);

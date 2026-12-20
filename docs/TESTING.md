@@ -2,6 +2,17 @@
 
 GitHub **Validate** runs TypeScript, the calculation and website checks, and the browser journeys on pull requests. **Deploy GitHub Pages** runs the checks against the artifact it will publish. The screenshot comparison remains a separate, manually dispatched workflow.
 
+## V23.17 acceptance
+
+Use a disposable profile and the isolated adviser harness below. The browser runner includes tools/verify-v2317.mjs and tools/verify-v2317-review.mjs. Exercise both published origins separately. Never clear a user's browser storage.
+
+- Begin with distinct working budgets, occupied slots and a recovery copy. Follow the actual Compare popup through reload, close and Cancel. Compare all stored plans and records. Check independent adoption, existing V23 controls, history restore and mixed empty, missing and legacy slots.
+- Check the first band, annual review continuation versus fixed gap, empty actual fields, the money trail and notes excluded from print by default. Confirm the chart agrees with the selected annual row to the cent.
+- Compare a paid and an unpaid $190,000 opening expense. Check the trigger register, dormant bands, qualifying rate intervals, CPI dates, unique birthday charts, sequence labels, exact CSV transfer and common median.
+- Compare both rails in six Explore views, the precision of the active return marker, opening draw and unpaid spending. Inspect the narrow Sunburst manually as well as checking page widths. Verify the matched Frontier result of $17,349 more paid when the prudent 70/30 budget falls from $170,000 to $160,000 at 5% through 75.
+- Retain the historical seeded paths for replay. Test the common 600 histories independently across different opening balances. Any changes in displayed frequencies should be attributable to the explicit sample selection.
+- Repeat the iOS and Android profiles and offline upgrade after changing the service worker. Keep generated QA receipts outside the release source.
+
 ## V23.16 acceptance
 
 The December review is covered by `tools/verify-v2316.mjs` in the browser suite. Use a disposable browser context for every run. Fixtures clear their own browser storage and use synthetic records. They cover reset and recovery, legacy clears, validation, histogram membership, a small funding miss, early retirement, health timing, Frontier previews, Compare links, pension-only Risk, essentials, bank drafts and redacted sharing, and 320/340px Annual Review. Run on both artifacts. Check the preview totals against the canonical ledger and trace, including $414,055 unpaid at 75 under the $160,000 prudent 70/30 reserve case.
