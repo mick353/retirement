@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#071220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<title>Robinson Retirement Dashboard V23 — Guardrails · Decision Brief · Three-Pool</title>
+<script src="./vendor/chart.umd.js"></script>
+<script src="./retirement-engine.js?v=8"></script>
+<style>
+@@include styles/base.css
+</style>
+<style id="v23-skin">
+@@include styles/skin.css
+
+</style>
+</head>
+<body>
+@@include markup/navigation.html
+@@include markup/controls.html
+
+@@include markup/planning.html
+
+@@include markup/risk.html
+
+@@include markup/review.html
+
+  </main>
+</div>
+
+<div class="chart-focus" id="chart-focus" aria-hidden="true">
+  <div class="chart-focus-panel">
+    <div class="flex-row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 id="chart-focus-title" style="margin:0">Chart focus</h2>
+      <button class="btn" id="btn-chart-focus-close">Close</button>
+    </div>
+    <img id="chart-focus-img" alt="Focused chart preview" />
+    <div class="chart-focus-readout" id="chart-focus-readout"></div>
+  </div>
+</div>
+
+<footer>
+  Robinson retirement model V23 · Real dollars · Three-pool · TBC-aware · Guardrails · Save slots · Dynamic target age ·
+  <span class="kbd">Pool A</span> tax-free · <span class="kbd">Pool B</span> 15% drag · <span class="kbd">Pool C</span> external ETF ·
+  <span class="kbd">PSS</span> CPI-indexed floor
+</footer>
+<script>
+@@include engine/planning-rules.js
+@@include engine/profiles.js
+
+@@include state/defaults.js
+
+@@include ui/theme.js
+
+@@include engine/bands.js
+@@include engine/spending.js
+@@include state/elections.js
+
+@@include engine/ledger.js
+
+@@include engine/monte-carlo.js
+
+@@include engine/policies.js
+@@include pages/policy-comparator.js
+
+@@include engine/stress.js
+
+@@include ui/charts-and-status.js
+
+@@include pages/overview.js
+
+@@include pages/cash-flow.js
+
+
+@@include engine/wash.js
+
+
+@@include pages/wash-and-estate.js
+
+@@include pages/risk.js
+
+@@include pages/scenarios.js
+
+@@include pages/review.js
+
+@@include pages/decision-brief.js
+
+@@include pages/guardrails-and-triggers.js
+
+@@include state/scenarios.js
+@@include ui/verdict.js
+@@include state/import-export.js
+@@include ui/navigation.js
+
+@@include ui/controls.js
+
+@@include ui/band-editor-and-sliders.js
+
+@@include ui/profile-and-export.js
+
+@@include state/handoff.js
+
+@@include state/history.js
+
+@@include ui/init.js
+</script>
+<script id="v23-extras">
+@@include ui/guide.js
+
+</script>
+<script>
+@@include ui/precision-and-context.js
+</script>
+<style>
+@@include styles/adviser.css
+</style>
+<script>
+@@include ui/adviser.js
+</script>
+</body>
+</html>

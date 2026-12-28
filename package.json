@@ -7,8 +7,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite --config vite.pages.config.ts",
-    "dev:pages": "vite --config vite.pages.config.ts",
+    "dev": "npm run build:engine && vite --config vite.pages.config.ts",
+    "dev:pages": "npm run build:engine && vite --config vite.pages.config.ts",
     "build:engine": "node tools/build-retirement-engine.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.pages.json",
     "validate:model": "npm run build:engine && node tools/validate-retirement-model.mjs",

@@ -1,0 +1,352 @@
+    <!-- ========== PAGES ========== -->
+
+    <p class="decision-proof-note" id="v23-import-result" role="status" hidden></p>
+    <section class="page active" id="page-executive">
+      <div class="spending-control-callout">
+        <div><b>Set the age-by-age spending plan in Income &amp; draws.</b><span>The controls above are global; use age bands there for the actual gap and drawdown periods, then review their result on the Income &amp; draws page.</span></div>
+        <a href="#income" data-page="income" class="btn">Set age bands ↗</a>
+      </div>
+      <div class="note good"><b>Presentation view.</b> All values in today's dollars. Target age is dynamically set via the slider above — all cards, charts and tables update automatically.</div>
+      <div class="status-strip" id="exec_badges"></div>
+      <div class="cards" id="exec_cards"></div>
+      <div class="exec-hero">
+        <div class="panel">
+          <h2 id="exec_chart_title">Capital at target age against target bands</h2>
+          <div class="chart-wrap"><canvas id="exec_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Executive scenario table</h2>
+          <table id="exec_tbl"></table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Policy summary</h2>
+        <div class="decision-grid" id="exec_policy"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-decisionbrief">
+      <div class="note good"><b>Decision brief.</b> Review the PSS election and spending plan currently selected in V23. Print the Brief pack for your annual review.</div>
+      <div class="cards" id="brief_cards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Spending and floor checks</h2>
+          <div class="decision-grid" id="brief_reco"></div>
+        </div>
+        <div class="panel">
+          <h2>Investment capital at the selected age</h2>
+          <div class="chart-wrap"><canvas id="brief_chart"></canvas></div>
+        </div>
+      </div>
+      <details class="panel decision-workbench" id="decision-draft-tools">
+        <summary>Compare alternatives on the same market paths</summary>
+        <p class="muted">Compare your current plan, a lower flat budget, another pension election and a different Pool C rule. Your plan changes when you confirm a draft.</p>
+        <form class="decision-form" id="decision-draft-form">
+          <label>Alternative annual budget ($)<input id="decision-draft-budget" type="number" min="0" step="any" inputmode="decimal" placeholder="Suggest a lower budget"></label>
+          <label>Alternative PSS election<select id="decision-draft-election"><option value="auto">Suggest an election</option><option value="60-40">60 / 40</option><option value="65-35">65 / 35</option><option value="70-30">70 / 30</option><option value="100">100% pension</option></select></label>
+          <label>Across elections<select id="decision-draft-semantics"><option value="rule">Keep the spending rule</option><option value="total">Keep the full dollar budget</option><option value="gap">Keep the extra dollar amount above PSS</option></select></label>
+          <button type="submit" class="btn v23-primary">Run plan comparison</button>
+        </form>
+        <p id="decision-draft-status" class="decision-proof-note" role="status">Run the comparison when the inputs are ready.</p>
+        <div id="decision-draft-results" class="decision-alternatives" hidden></div>
+        <section id="decision-first-misses" aria-labelledby="decision-first-miss-title" hidden>
+          <h3 id="decision-first-miss-title">When spending first falls short</h3>
+          <p class="decision-proof-note">Each history is counted once per spending check. The amount is the middle unpaid amount in the first missed year for histories starting to fall short that year. This is a spending check. The investment goal is shown above.</p>
+          <div class="decision-trace-period">
+            <label for="decision-miss-plan">Plan</label><select id="decision-miss-plan"></select>
+            <label for="decision-miss-kind">Spending to check</label><select id="decision-miss-kind"><option value="budget">Full budget</option><option value="essentials">Essentials</option></select>
+          </div>
+          <p id="decision-miss-checkpoints" class="decision-proof-note" role="status"></p>
+          <div class="first-miss-scroll v23-tblwrap" id="decision-miss-region" role="region" aria-label="First spending shortfalls by year" tabindex="0" hidden><table id="decision-miss-table"></table></div>
+        </section>
+      </details>
+      <details class="panel decision-workbench" id="decision-cash-trace">
+        <summary>Trace spending and investments by year</summary>
+        <div class="decision-trace-period"><label for="decision-trace-age">Period to inspect</label><select id="decision-trace-age"></select><button class="btn" id="decision-trace-active" type="button" hidden>Inspect active plan</button></div>
+        <p class="decision-proof-note" id="decision-trace-label"></p>
+        <p id="decision-trace-explanation" role="status"></p>
+        <div class="cash-trace" id="decision-trace-results"></div>
+        <p class="decision-proof-note">Transfers move money between pools and leave total investments unchanged. The reconciliation difference checks that the opening amount, growth, savings and payments add up to the closing figure.</p>
+      </details>
+      <details class="panel decision-workbench decision-receipt" id="decision-plan-receipt">
+        <summary>Plan ID and calculation basis</summary>
+        <div id="decision-plan-record"></div>
+      </details>
+      <div class="grid-2">
+        <div class="panel"><h2>Active assumptions</h2><table id="brief_assumptions"></table></div>
+        <div class="panel"><h2>Next actions</h2><table id="brief_actions"></table></div>
+      </div>
+      <div class="panel adviser-notes"><h2>Adviser notes</h2><textarea data-note-key="decisionbrief" placeholder="Add adviser/family notes for the decision brief..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
+    <dialog class="v23-overlay" id="decision-draft-preview" aria-labelledby="decision-draft-heading">
+      <div class="v23-modal">
+        <h3 id="decision-draft-heading">Review the draft settings</h3>
+        <div class="decision-receipt" id="decision-draft-confirmation"></div>
+        <form method="dialog" class="decision-summary-actions">
+          <button class="btn" value="cancel" autofocus>Keep current plan</button>
+          <button class="btn v23-primary" id="decision-draft-apply" value="apply">Apply draft to V23</button>
+        </form>
+      </div>
+    </dialog>
+
+    <section class="page" id="page-overview">
+      <div class="note">All figures in <b>today's dollars</b> (real). Pool A is tax-free ABP; Pool B has 15% earnings tax drag; Pool C is an external ETF funded by mandatory draw surplus (TSB-saturated — cannot re-enter super). PSS pension is CPI-indexed and treated as flat in real terms.</div>
+      <div class="target-banner" id="targetBanner"></div>
+      <div class="cards" id="ovCards"></div>
+      <div class="panel">
+        <h2>TBC allocation at retirement</h2>
+        <div class="muted smaller" style="margin-bottom:8px">Pension special value = gross pension × 16. Pool A receives capital up to TBC headroom, the rest cascades to Pool B.</div>
+        <div class="tbc-grid" id="tbcGrid"></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Three-scenario capital trajectory</h2>
+          <div class="chart-wrap"><canvas id="ov_scen"></canvas></div>
+          <table id="ov_scen_tbl"></table>
+        </div>
+        <div class="panel">
+          <h2>Mandatory draw schedule (Pool A only)</h2>
+          <table id="ov_mand_tbl"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-pre60">
+      <div class="note"><b>Pre-60 Hostplus tracker.</b> Projects to age 60 in today’s dollars. It assumes $650 gross salary sacrifice per fortnight from July 2026, less 15% contributions tax, and adds $550 per fortnight after tax from March 2028. It tracks these planned contributions. The opening balance for the retirement model is set separately in Profile &amp; PSS.</div>
+      <div class="cards" id="pre60_cards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Hostplus trajectory to age 60</h2>
+          <div class="chart-wrap"><canvas id="pre60_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Recalibration: enter current balance</h2>
+          <div class="recal-form">
+            <label>Current Hostplus balance ($) <input type="number" id="pre60_current" step="1000" value="24522" placeholder="Enter current balance"/></label>
+            <label>Current age <input type="number" id="pre60_cpage" step="0.1" min="50" max="59.9" value="52.5" placeholder="Your current age"/></label>
+            <label>Annual real return assumption (%) <input type="number" id="pre60_ret" step="0.1" min="0" max="15" value="6.5" placeholder="6.5"/></label>
+          </div>
+          <button class="btn" id="btn-pre60-recalc" style="margin-bottom:10px">Recalculate</button>
+          <div id="pre60_recal_result"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Contribution phase detail</h2>
+        <table id="pre60_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-twopool">
+      <div class="cards" id="tpCards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Pool composition at key ages — donut view</h2>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center" id="donut_row"></div>
+        </div>
+        <div class="panel">
+          <h2>Three-pool trajectory (likely)</h2>
+          <div class="chart-wrap"><canvas id="tp_chart"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pool composition over time</h2>
+        <table id="tp_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-guardrails">
+      <div class="note good"><b>Guardrail spending system.</b> Advisory guidance is the default. The Policy Comparator can also simulate an opt-in adaptive rule that changes spending before each year's return is applied. Comparisons do not change your saved plan.</div>
+      <div class="panel" id="policy-comparator">
+        <h2>Policy Comparator</h2>
+        <p>Compare this plan with its adaptive version using the same economic assumptions and identical Monte Carlo return paths. Essential spending must be entered explicitly before adaptive cuts can run. An active percentage-of-return rule needs the current year's unknown return and cannot be compared. For a percentage of mandatory draw, choose the additional gap basis and current election only.</p>
+        <div class="grid-2">
+          <label>Comparison basis <select id="pc_basis"><option value="total">Hold total lifestyle constant</option><option value="gap">Hold additional gap above PSS constant</option></select></label>
+          <label>Essential total spending per year ($) <input id="pc_essential" type="number" min="0" step="1000" placeholder="Required for adaptive mode"></label>
+          <label>Other PSS election <select id="pc_election"><option value="same">Current election only</option><option value="60-40">60 / 40</option><option value="65-35">65 / 35</option><option value="70-30">70 / 30</option><option value="100">100% pension</option></select></label>
+          <label>Monte Carlo paths <input id="pc_runs" type="number" min="1" max="1000" step="1" value="200"></label>
+          <p class="muted smaller" style="grid-column:1/-1">These age 75 and 85 settings apply to this comparison. The Decision Brief and Monte Carlo fan use the ages you choose in Plan controls.</p>
+          <div><label for="pc_75_kind">Age 75 check</label> <select id="pc_75_kind"><option value="informational">Informational only</option><option value="preferred">Preferred target</option><option value="hard">Hard constraint</option><option value="inactive">Inactive</option></select> <input id="pc_75_amount" aria-label="Age 75 investment capital target ($)" type="number" min="0" step="any" placeholder="Capital target ($)"></div>
+          <div><label for="pc_85_kind">Age 85 check</label> <select id="pc_85_kind"><option value="informational">Informational only</option><option value="preferred">Preferred target</option><option value="hard">Hard constraint</option><option value="inactive">Inactive</option></select> <input id="pc_85_amount" aria-label="Age 85 investment capital target ($)" type="number" min="0" step="any" placeholder="Capital target ($)"></div>
+        </div>
+        <button class="btn" type="button" id="pc_run">Compare advisory and adaptive</button>
+        <div id="pc_status" role="status" class="muted smaller"></div>
+        <div id="pc_output" hidden>
+          <p id="pc_context" class="muted smaller"></p>
+          <h3>Opening expense</h3>
+          <p>Check this payment first. It happens before investment returns begin and is the same on every simulated path for that election. An unpaid bill can leave more invested even when the capital check passes.</p>
+          <table id="pc_opening"></table>
+          <h3>Annual spending and capital</h3>
+          <p>Unfunded years count ongoing spending only. The age checks below measure investments alone.</p>
+          <table id="pc_results"></table>
+          <table id="pc_checks"></table>
+          <div id="pc_paired" class="muted smaller"></div>
+        </div>
+      </div>
+      <div class="cards" id="gr_cards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Guardrail-adjusted discretionary gap</h2>
+          <div class="chart-wrap"><canvas id="gr_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Capital zones</h2>
+          <div class="chart-wrap"><canvas id="gr_zone_chart"></canvas></div>
+        </div>
+      </div>
+      <div class="panel"><h2>Operating rules by age</h2><table id="gr_tbl"></table></div>
+      <div class="panel adviser-notes"><h2>Adviser notes</h2><textarea data-note-key="guardrails" placeholder="Add notes about guardrail spending rules..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
+
+    <section class="page" id="page-trajectory">
+      <div class="panel">
+        <h2>Capital trajectory — three scenarios with target reference lines</h2>
+        <div class="chart-wrap tall"><canvas id="tj_chart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2 id="wf-title">Opening to closing capital on the likely path</h2>
+        <div class="muted smaller" style="margin-bottom:8px">Opening investments plus the increases and decreases below reconcile to closing investments. Money transferred between investment pools stays in the total. Amounts are in today’s dollars.</div>
+        <div class="wf-container" id="wf_container"></div>
+      </div>
+      <div class="panel">
+        <h2>Likely path — Pool A vs Pool B vs Pool C vs Total</h2>
+        <div class="chart-wrap"><canvas id="tj_pools"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-income">
+      <div class="note good"><b>Set your spending in Plan controls above.</b> Use <b>Total annual spending</b> for one budget, or <b>Spending by age</b> for several. A band can set your entire budget, or just the extra spending above net PSS.</div>
+      <div class="cards" id="in_cards"></div>
+      <div class="panel">
+        <h2>Income composition by year (likely path)</h2>
+        <div class="muted smaller">Bars show what the plan actually spends from PSS and each investment pool. Compare them with the planned spending line to see any shortfall. The other line shows net PSS plus the required ABP draw.</div>
+        <div class="chart-wrap"><canvas id="in_chart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>Earnings vs spending — what actually compounds</h2>
+        <div class="muted smaller">The green area is investment earnings you did NOT spend, so it stays invested and compounds. Where the spending line crosses above the earnings line you are consuming capital, not just growth.</div>
+        <div class="chart-wrap"><canvas id="in_chart2"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>Lifestyle phases &amp; ramped-draw strategy</h2>
+        <div class="muted smaller">Each row is an automatic cashflow sub-phase inside one age-band input. A band splits whenever its funding result changes, so fully funded years, partial funding, a shortfall or surplus routing never get blended into one misleading average.</div>
+        <div class="phase-reading">
+          <div class="status-strip" id="in_phase_context"></div>
+          <div class="note good" id="in_phase_guide"></div>
+        </div>
+        <div class="table-view-tools" role="group" aria-label="Lifestyle phase table detail">
+          <div><button type="button" data-income-table-mode="essential" aria-pressed="true">Essential columns</button><button type="button" data-income-table-mode="full" aria-pressed="false">Full detail</button></div>
+          <small id="income-table-view-note">Essential view keeps the spending result, funding source and gross-equivalent comparison visible.</small>
+        </div>
+        <table id="in_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-reinvest">
+      <div class="spending-control-callout">
+        <div><b>Looking for net income and gross salary equivalent?</b><span>Those comparisons sit in Income &amp; draws, alongside the age-band lifestyle phases. This page reconciles money moving into and—when explicitly selected—out of Pool C.</span></div>
+        <a href="#income" data-page="income" class="btn">Open Income &amp; draws ↗</a>
+      </div>
+      <div class="panel">
+        <h2>Pool C recycling and use (likely path)</h2>
+        <div class="muted smaller">Opening balances follow the active profile. Rail A preserves the March/V5 control; Rail B uses the selected 1 September iEstimator. The TBC position, source-limited NCC wash and Pool C routing remain explicit.</div>
+        <div class="note" id="ri-empty" hidden></div>
+        <div class="chart-wrap"><canvas id="ri_chart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>Reinvestment table</h2>
+        <div class="table-view-tools" role="group" aria-label="Reinvestment table detail">
+          <div><button type="button" data-reinvest-table-mode="key" aria-pressed="true">Key ages &amp; activity</button><button type="button" data-reinvest-table-mode="all" aria-pressed="false">Every year</button></div>
+          <small id="reinvest-table-view-note">Key view keeps every year with Pool C activity plus the main age checkpoints.</small>
+        </div>
+        <table id="ri_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-oneoff">
+      <div class="cards" id="oo_cards"></div>
+      <div class="note" id="oo_funding"></div>
+      <div class="panel">
+        <h2 id="oo_chart_title">Maximum one-off without breaching floor at target age</h2>
+        <div class="muted smaller">The maximum must be funded at retirement under your Pool C policy and leave enough capital at the target age. The chart shows only fully funded withdrawals.</div>
+        <div class="chart-wrap"><canvas id="oo_chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-bequest">
+      <div class="panel">
+        <h2>Bequest trajectory (capital to age 95)</h2>
+        <div class="chart-wrap tall"><canvas id="bq_chart"></canvas></div>
+      </div>
+      <div class="panel"><h2>Bequest at key ages</h2><table id="bq_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-wash">
+      <div class="note good"><b>PSS tax illustration.</b> These controls model a possible withdrawal and recontribution from the original PSS lump. They change the estimated tax on that source in Wash and Estate. Investment balances use a separate, fixed routing assumption. The annual cap uses a birthday-balance proxy. Verify actual prior-30-June balances, contribution history and provider eligibility before a transaction.</div>
+      <div class="panel">
+        <h2>Wash controls</h2>
+        <div class="grid-2">
+          <div>
+            <div class="slider-block"><div class="lab"><span>Wash enabled</span><span class="val" id="lbl-washon"></span></div>
+              <select id="sel_washon"><option value="1">On</option><option value="0">Off</option></select></div>
+            <div class="slider-block"><div class="lab"><span>Start age</span><span class="val" id="lbl-washstart"></span></div>
+              <input type="range" id="sl_washstart" min="60" max="74" step="1" value="61"></div>
+            <div class="slider-block"><div class="lab"><span>Annual wash amount</span><span class="val" id="lbl-washamt"></span></div>
+              <input type="range" id="sl_washamt" min="0" max="@@number(PSS_WASH_ANNUAL_LIMIT)" step="5000" value="@@number(PSS_WASH_ANNUAL_LIMIT)"></div>
+            <div class="slider-block"><div class="lab"><span>Maximum washes</span><span class="val" id="lbl-washmax"></span></div>
+              <input type="range" id="sl_washmax" min="0" max="7" step="1" value="6"></div>
+          </div>
+          <div>
+            <div class="slider-block"><div class="lab"><span>Stop when remaining DBT ≤</span><span class="val" id="lbl-washtgt"></span></div>
+              <input type="range" id="sl_washtgt" min="0" max="50000" step="1000" value="10000"></div>
+            <div class="slider-block"><div class="lab"><span>Planning cutoff age (recheck legal timing)</span><span class="val" id="lbl-washcut"></span></div>
+              <input type="range" id="sl_washcut" min="65" max="80" step="1" value="75"></div>
+            <div class="slider-block"><div class="lab"><span>Component method</span><span class="val" id="lbl-washmethod"></span></div>
+              <select id="sel_washmethod">
+                <option value="separate">Separate interests (strategy)</option>
+                <option value="merged">Merged interest (inefficient comparator)</option>
+              </select></div>
+            <div class="note warn" style="margin-top:10px"><b>Execution matters.</b> The separate-interest scenario assumes the original taxable share applies to amounts withdrawn from that interest. The merged-interest scenario spreads the remaining PSS taxable amount over the modelled super balance. Verify actual components and confirm the fund can implement the chosen structure.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="wash_cards"></div>
+      <div class="panel" id="wash-tax-panel">
+        <h2>Taxable component &amp; death-benefits tax by age</h2>
+        <div class="muted smaller">This schedule estimates the taxable part of the original PSS principal still in super. The estimate is limited by remaining super. It does not track the provider’s actual tax components or the tax on Hostplus earnings.</div>
+        <div class="chart-wrap"><canvas id="wash_chart"></canvas></div>
+      </div>
+      <div class="panel" id="wash-schedule-panel">
+        <h2>Year-by-year wash schedule <span class="muted smaller">— edit any amount to hand-build your own schedule</span></h2>
+        <div class="muted smaller" style="margin-bottom:8px">Blank = use the annual default. Type 0 to skip a year. <button type="button" class="pill" id="wash_clear_sched">Clear all overrides</button></div>
+        <table id="wash_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-estate">
+      <div class="note good"><b>Investment estate scenarios.</b> The PSS-only line uses the same tax illustration as NCC Wash and assumes a sale of the Pool C investments. It leaves other super tax unresolved. The higher-tax scenario assumes all super is taxed at 17% and models a Pool C sale at a 23.5% effective rate on the whole balance. Actual tax depends on components, cost basis, beneficiary and how assets are transferred or sold.</div>
+      <div class="cards" id="estate_cards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Investment capital under illustrative tax assumptions</h2>
+          <div class="chart-wrap"><canvas id="estate_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Estate composition at target age</h2>
+          <div id="estate_donut_wrap" style="height:280px;display:flex;align-items:center;justify-content:center">
+            <canvas id="estate_donut" style="max-height:260px;max-width:260px"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><h2>Estate analysis at key ages</h2><table id="estate_tbl"></table></div>
+      <div class="panel">
+        <h2>Why the real number is higher than the worst-case lines</h2>
+        <div class="muted smaller" style="margin-bottom:10px">Four structural factors can move actual tax materially away from the severe ceiling. The green line remains modelled and depends on annual component refreshes.</div>
+        <div class="decision-grid">
+          <div class="decision-card"><div class="k">1 · Spouse / dependant exemption</div><div class="v">DBT can be $0</div><div class="s">Super paid to a spouse or other tax dependant attracts <b>no</b> death benefits tax at all, regardless of the taxable component. The 17% only applies to adult non-dependants (e.g. independent children).</div></div>
+          <div class="decision-card"><div class="k">2 · Tax-free super component</div><div class="v">Source-specific</div><div class="s">Each PSS election uses the exact component split in its own iEstimator. Hostplus components remain unresolved and are not assigned the PSS ratio. The worst-case cards still assume 100% taxable.</div></div>
+          <div class="decision-card"><div class="k">3 · CGT is on the gain, not the balance</div><div class="v">Far less than 23.5%</div><div class="s">Pool C CGT applies only to <i>unrealised gains</i>, not the whole balance. On death, assets transfer at your cost base — no CGT event is triggered then; beneficiaries inherit the cost base and pay only when they sell, at their own rate and discount.</div></div>
+          <div class="decision-card"><div class="k">4 · Late-life restructuring</div><div class="v">Withdraw tax-free</div><div class="s">Over 60 you can withdraw from super tax-free while alive, converting it to personal cash that escapes DBT entirely. A re-contribution or simple drawdown strategy in late life can sharply reduce the super DBT exposure shown here.</div></div>
+        </div>
+      </div>
+      <div class="note"><b>Model parameters.</b> Severe ceiling: DBT 17% on 100% of super and Pool C CGT 23.5% on the full balance. Modelled case: DBT 17% on residual wash-schedule taxable dollars, plus 15% on an assumed 50% unrealised gain in Pool C. Death itself is not necessarily a Pool C disposal; later beneficiary tax depends on cost base and disposal. Confirm specifics with a licensed adviser.</div>
+    </section>

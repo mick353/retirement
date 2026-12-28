@@ -4,7 +4,8 @@ import test from "node:test";
 import vm from "node:vm";
 import { ModuleKind, ScriptTarget, transpileModule } from "typescript";
 
-const dashboard = await readFile(new URL("../app/retirement-dashboard.tsx", import.meta.url), "utf8");
+import { readDashboardSource } from "../tools/dashboard-source.mjs";
+const dashboard = await readDashboardSource();
 const atlas = await readFile(new URL("../public/atlas.js", import.meta.url), "utf8");
 const atlasHtml = await readFile(new URL("../public/atlas.html", import.meta.url), "utf8");
 const v23 = await readFile(new URL("../public/deep-model.html", import.meta.url), "utf8");
@@ -27,6 +28,14 @@ test("Hostplus central case and ABP timing controls retain their governed regres
   assert.equal(core.firstPensionFinancialYear(100_000, 60, "2027-07-01").financialYearDays, 366);
   assert.equal(core.firstPensionFinancialYear(100_000, 65, "2027-07-01").minimum, 5000);
   assert.throws(()=>core.firstPensionFinancialYear(100_000,60,"2027-02-30"), /valid pension commencement/);
+});
+
+test("birthday-ending rows defer each minimum-rate step until the following row", () => {
+  for (const [age, before, after] of [[65,.04,.05], [75,.05,.06], [80,.06,.07], [85,.07,.09], [90,.09,.11], [95,.11,.14]]) {
+    assert.equal(core.abpMinimumRateForEndingAge(age), before);
+    assert.equal(core.abpMinimumRateForEndingAge(age + 1), after);
+    assert.equal(core.abpMinimumRateAtAgeOn1July(age), after);
+  }
 });
 
 test("the payment calendar differentiates living costs, fortnightly PSS and the fund minimum", () => {

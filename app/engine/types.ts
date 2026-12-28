@@ -1,0 +1,62 @@
+export type { TaxYear } from "../retirement-core";
+export type RailKey = "A" | "B";
+export type PssElectionKey = "60-40" | "65-35" | "70-30" | "100";
+export type PssProjectionBasisKey = "source-825" | "prudent-630";
+export type Rail = {
+  key: RailKey;
+  short: string;
+  name: string;
+  purpose: string;
+  source: string;
+  grossPension: number;
+  netPension: number;
+  lumpSum: number;
+  hostplus: number;
+  capital: number;
+  dbSpecialValue: number;
+  poolA: number;
+  poolC: number;
+  fas: number;
+  electionKey: PssElectionKey | "rail-a";
+  electionLabel: string;
+  pensionPercent: number;
+  lumpPercent: number;
+  lumpTaxFree: number;
+  lumpTaxableTaxed: number;
+  lumpTaxableUntaxed: number;
+  tbcHeadroom: number;
+  tbcExcess: number;
+  washTaxableShare: number;
+  washEvidence: string;
+};
+
+export type PssElection = {
+  key: PssElectionKey;
+  label: string;
+  pensionPercent: number;
+  lumpPercent: number;
+  grossPension: number;
+  netPensionPf: number;
+  netPension: number;
+  lumpSum: number;
+  lumpTaxFree: number;
+  lumpTaxableTaxed: number;
+  lumpTaxableUntaxed: number;
+  fas: number;
+  source: string;
+};
+
+export type PssProjectionBasis = {
+  key: PssProjectionBasisKey;
+  label: string;
+  shortLabel: string;
+  fundEarnings: number;
+  salaryGrowth: number;
+  cpi: number;
+  realFundEarnings: number;
+  realSalaryGrowth: number;
+  sourceStatus: "source-backed" | "partial-source";
+  sourceDate: string | null;
+  elections: Partial<Record<PssElectionKey, PssElection>>;
+  note: string;
+};

@@ -1,0 +1,178 @@
+    <!-- PROFILE BAR -->
+    <div class="profile-bar collapsed" id="profile-controls">
+      <div class="control-bar-head">
+        <div class="control-bar-title">
+          <h3>Profile <span class="control-caption">PSS source, election and opening pools</span></h3>
+          <div class="profile-row">
+            <span class="pill" data-profile="michael">Rail A · March control</span>
+            <span class="pill active" data-profile="custom">Rail B / editable</span>
+            <span class="profile-input-status" id="profile-input-status" role="status">Source figures active</span>
+            <span class="muted smaller" id="profile-summary"></span>
+          </div>
+        </div>
+        <button type="button" class="control-bar-toggle" id="profile-controls-toggle" aria-expanded="false" aria-controls="profile-controls-body">
+          <span id="profile-controls-toggle-label">Edit profile &amp; PSS</span><span class="control-bar-toggle-icon" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+      <div class="profile-controls-body" id="profile-controls-body" hidden>
+      <div class="pss-election-studio" aria-labelledby="pss-election-title">
+        <div>
+          <strong id="pss-election-title">Rail B PSS pension / lump-sum election</strong>
+          <span class="muted smaller">Choose one provider projection basis, then one election. V23 carries both through pension, lump sum, TBC allocation, components, wash, spending and estate outputs.</span>
+        </div>
+        <div class="pss-basis-options" role="group" aria-label="PSS provider projection basis">
+          <button class="pss-basis-card active" type="button" id="pss-basis-current" aria-pressed="true"><span>Current CSC source</span><b>8.2% fund · 5% salary · 2.5% CPI</b><small>Verified four-election source set</small></button>
+          <button class="pss-basis-card" type="button" id="pss-basis-prudent" aria-pressed="false"><span>Prudent sensitivity</span><b>6% fund · 5% salary · 3% CPI</b><small>Verified 60/40, 65/35, 70/30 and 100%</small></button>
+        </div>
+        <div class="pss-basis-boundary" id="pss-basis-boundary" role="note"></div>
+        <div class="pss-election-options" role="group" aria-label="Rail B PSS election">
+          <button class="pill" type="button" data-pss-election="60-40">60 / 40</button>
+          <button class="pill" type="button" data-pss-election="65-35">65 / 35</button>
+          <button class="pill" type="button" data-pss-election="70-30">70 / 30</button>
+          <button class="pill" type="button" data-pss-election="100">100% pension</button>
+        </div>
+        <div class="muted smaller" id="pss-election-summary"></div>
+        <div class="muted smaller"><b>Source boundary:</b> each provider estimate carries its own FAS, pension, lump and exact tax components. Both bases have four direct elections; prudent 100% uses the later 9 September source and FAS $162,485.36.</div>
+      </div>
+      <div class="custom-form" id="customForm">
+        <p class="note" id="custom-profile-status" role="status">Edit an opening assumption and press Tab or Enter to update V23. The Hostplus value is the projected balance at retirement. Command Centre uses separate source assumptions.</p>
+        <div class="custom-grid">
+          <label>Retirement age <input type="number" id="cf_retire" step="1" min="55" max="70" value="60"/></label>
+          <label>Gross PSS pension (pa) <input type="number" id="cf_grossPension" step="1" value="78382"/></label>
+          <label>Net PSS pension (pa) <input type="number" id="cf_netPension" step="1" value="76042"/></label>
+          <label>PSS lump sum <input type="number" id="cf_lump" step="1" value="574802"/></label>
+          <label>Hostplus at retirement <input type="number" id="cf_hostplus" min="0" step="0.01" value="317448"/></label>
+          <label>TBC at retirement <input type="number" id="cf_tbc" step="1" value="@@number(TRANSFER_BALANCE_CAP)"/></label>
+          <label>Profile default investment floor ($k) <input type="number" id="cf_floor" step="10" value="1200"/></label>
+          <label>Target ($k) <input type="number" id="cf_target" step="10" value="1500"/></label>
+          <label>Strong ($k) <input type="number" id="cf_strong" step="10" value="1750"/></label>
+          <label>Default gap for band reset (pa) <input type="number" id="cf_gap" step="500" value="24000"/></label>
+        </div>
+        <div class="custom-profile-actions">
+          <button class="btn" type="button" id="reset-custom-profile" disabled>Reset custom figures</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- CONTROL BAR -->
+    <div class="control-bar collapsed" id="plan-controls">
+      <div class="control-bar-head">
+        <div class="control-bar-title">
+          <h3>Plan controls <span class="control-caption">Change once · every V23 page updates</span></h3>
+          <div class="control-bar-summary" aria-live="polite">
+            <span id="plan-control-rule-label">Annual gap by age band</span>
+            <strong id="lbl-gap-summary"></strong>
+            <small id="plan-control-context"></small>
+          </div>
+        </div>
+        <button type="button" class="control-bar-toggle" id="plan-controls-toggle" aria-expanded="false" aria-controls="plan-controls-body">
+          <span id="plan-controls-toggle-label">Edit controls</span><span class="control-bar-toggle-icon" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+      <div class="control-bar-body" id="plan-controls-body" hidden>
+      <div class="slider-grid">
+        <div class="slider-block band-block primary-spend-control" id="spend-control">
+          <div class="lab"><label for="sel_spendmode">Spending rule</label><span class="val" id="lbl-spendmode"></span></div>
+          <select id="sel_spendmode">
+            <option value="flatTotal">Total annual spending</option>
+            <option value="fixed">Spending by age (age bands)</option>
+            <option value="returnPct">% of investment earnings above PSS</option>
+            <option value="drawPct">% of mandatory draw above PSS</option>
+          </select>
+          <form class="flat-spend-form" id="v23-flat-spend-form" hidden>
+            <label for="v23-flat-spend">Annual spending budget ($ after tax)</label>
+            <div class="flat-spend-fields">
+              <input id="v23-flat-spend" type="number" min="0" step="any" required inputmode="decimal" aria-describedby="v23-flat-spend-detail">
+              <button type="submit" class="btn">Apply spending</button>
+            </div>
+            <div class="note" id="v23-flat-spend-detail" role="status"></div>
+          </form>
+          <div id="v23-age-band-editor">
+          <div id="band-rows"></div>
+          <div class="band-actions">
+            <button type="button" class="pill" id="btn-add-band">+ Add band</button>
+            <button type="button" class="pill" id="btn-reset-bands">Reset age bands</button>
+            <button type="button" class="pill" id="btn-band-preset-flat">One gap band</button>
+            <button type="button" class="pill" id="btn-band-preset-ramp">Ramp</button>
+            <button type="button" class="pill" id="btn-band-preset-frontload">Front-load</button>
+          </div>
+          <div class="band-actions preset-actions">
+            <button type="button" class="pill" data-scenario-preset="base">Base lifestyle</button>
+            <button type="button" class="pill" data-scenario-preset="travel">Travel-heavy 60s</button>
+            <button type="button" class="pill" data-scenario-preset="floor">Floor protection</button>
+            <button type="button" class="pill" data-scenario-preset="legacy">Legacy maximiser</button>
+            <button type="button" class="pill" data-scenario-preset="shock">Shock recovery</button>
+     <button type="button" class="pill" data-scenario-preset="drawcap">Draw-capped (100% of minimum)</button>
+          </div>
+          <div class="band-mini">
+            <canvas id="band-mini-chart"></canvas>
+          </div>
+          </div>
+        </div>
+        <div class="slider-block highlight">
+          <div class="lab"><span>📍 Target age for capital checks</span><span class="val" id="lbl-targetage"></span></div>
+          <input type="range" id="sl_targetage" min="70" max="95" step="1" value="75"/>
+        </div>
+        <div class="slider-block highlight">
+          <div class="lab"><label for="v23_investment_floor">Minimum total investments ($)</label><span class="val" id="lbl-investment-floor"></span></div>
+          <input type="number" id="v23_investment_floor" min="0" step="any" inputmode="decimal" aria-describedby="v23-investment-floor-note">
+          <div class="note" id="v23-investment-floor-note"></div>
+          <div class="lab"><label for="v23_later_check_age">Later check age</label></div>
+          <input type="number" id="v23_later_check_age" max="95" step="1" inputmode="numeric" placeholder="Optional" aria-describedby="v23-later-check-note">
+          <div class="note" id="v23-later-check-note">Add an age after your target to check funded spending and total investments again.</div>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span id="lbl-gapgrowth-basis">Real growth above inflation</span><span class="val" id="lbl-gapgrowth"></span></div>
+          <input type="range" id="sl_gapgrowth" min="0" max="3" step="0.5" value="0"/>
+        </div>
+        <div class="slider-block highlight">
+          <div class="lab"><label for="sel_poolcpolicy">Pool C spending policy</label><span class="val" id="lbl-poolcpolicy"></span></div>
+          <select id="sel_poolcpolicy">
+            <option value="preserve">Preserve Pool C — show any gap shortfall</option>
+            <option value="after-abp">Use Pool C after Pools A and B are exhausted</option>
+            <option value="above-reserve">Use only the amount above a Pool C reserve</option>
+          </select>
+          <div class="v23-reserve-fields" id="v23-poolc-reserve-fields" hidden>
+            <label for="v23_poolc_reserve">Keep invested in Pool C ($)</label>
+            <input type="number" id="v23_poolc_reserve" min="0" step="any" inputmode="decimal" placeholder="Enter a reserve" aria-describedby="poolc-policy-note">
+            <label><input type="checkbox" id="v23_poolc_oneoffs"> Also use the amount above the reserve for one-offs</label>
+          </div>
+          <div class="note" id="poolc-policy-note" style="margin-top:8px"></div>
+        </div>
+        <div class="slider-block" id="v23-spend-percentage" hidden>
+          <div class="lab"><span id="lbl-spendbasis">Spend % of annual investment earnings</span><span class="val" id="lbl-spendreturn"></span></div>
+          <input type="range" id="sl_spendreturn" min="0" max="100" step="5" value="50"/>
+        </div>
+        <div class="slider-block band-block" id="v23-spend-percentage-detail" hidden>
+          <div class="note" id="spend-mode-note"></div>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span>Likely real return</span><span class="val" id="lbl-likely"></span></div>
+          <input type="range" id="sl_likely" min="2" max="7.5" step="0.000001" data-increment="0.5" value="6.5"/>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span>Volatility (std dev)</span><span class="val" id="lbl-vol"></span></div>
+          <input type="range" id="sl_vol" min="4" max="20" step="1" value="12"/>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span>Requested one-off at retirement</span><span class="val" id="lbl-oo"></span></div>
+          <input type="range" id="sl_oo" min="0" max="400000" step="1" data-increment="10000" value="0"/>
+          <div class="note" id="one-off-funding-note" role="status" hidden></div>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span>Pool C ETF drag (distribution tax)</span><span class="val" id="lbl-poolcdrag"></span></div>
+          <input type="range" id="sl_poolcdrag" min="0" max="1.5" step="0.05" value="0.35"/>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><span>MC runs</span><span class="val" id="lbl-runs"></span></div>
+          <input type="range" id="sl_runs" min="100" max="2000" step="100" value="500"/>
+        </div>
+        <div class="slider-block">
+          <div class="lab"><label for="v23_essentials">Essential spending ($/yr after tax)</label></div>
+          <input type="number" id="v23_essentials" min="0" step="any" inputmode="decimal" placeholder="Optional" aria-describedby="v23-essentials-note">
+          <p class="muted smaller" id="v23-essentials-note">Tests the minimum you need to spend each year. Your annual budget and withdrawals stay as entered.</p>
+        </div>
+      </div>
+      </div>
+    </div>

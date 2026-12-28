@@ -645,7 +645,7 @@ export function calculateFlatRetirementLedger(input: FlatRetirementLedgerInput):
     const openingPoolA = poolA;
     const openingPoolC = poolC;
     const poolABeforeDraw = openingPoolA * (1 + annualReturn);
-    const mandatoryDraw = openingPoolA * abpMinimumRateAtAgeOn1July(Math.max(0, age - 1));
+    const mandatoryDraw = openingPoolA * abpMinimumRateForEndingAge(age);
     const lifestyleGap = Math.max(0, input.spend - input.netPension);
     // Retain the opening-balance cap on gains and respect available capital on losses.
     const draw = Math.min(openingPoolA, Math.max(0, poolABeforeDraw), Math.max(mandatoryDraw, lifestyleGap));
@@ -728,4 +728,36 @@ export function compareFlatBudgets(plan: BudgetProjection, draft: number, ages: 
     });
   }
   return results[0].map((current, i) => ({ current, preview: results[1][i], runs: paths.length }));
+}
+
+// A projection row ends on this birthday. Apply the opening age's band.
+export function abpMinimumRateForEndingAge(age: number) {
+  return abpMinimumRateAtAgeOn1July(Math.max(0, age - 1));
+}
+
+export type TaxYear = "2026-27" | "2027-28";
+
+export function incomeTax(gross: number, year: TaxYear) {
+  const lowerRate = year === "2026-27" ? 0.15 : 0.14;
+  let tax = 0;
+  if (gross > 18_200) tax += (Math.min(gross, 45_000) - 18_200) * lowerRate;
+  if (gross > 45_000) tax += (Math.min(gross, 135_000) - 45_000) * 0.30;
+  if (gross > 135_000) tax += (Math.min(gross, 190_000) - 135_000) * 0.37;
+  if (gross > 190_000) tax += (gross - 190_000) * 0.45;
+  return Math.max(0, tax);
+}
+
+export function salaryNet(gross: number, year: TaxYear) {
+  return gross - incomeTax(gross, year) - gross * 0.02;
+}
+
+export function grossForNet(target: number, year: TaxYear) {
+  let lo = target;
+  let hi = Math.max(500_000, target);
+  while (salaryNet(hi, year) < target) hi *= 2;
+  for (let i = 0; i < 70; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (salaryNet(mid, year) < target) lo = mid; else hi = mid;
+  }
+  return hi;
 }

@@ -1,0 +1,172 @@
+    <section class="page" id="page-montecarlo">
+      <div class="note warn"><b>Simulation boundary:</b> these sampled paths are a planning stress test, not a forecast probability. Each path runs the same three-pool cashflow and draw-routing engine as V23. They use a capped normal return distribution and do not model fees, legislation, provider financial-year payment timing, market regimes or personal spending shocks. Treat the selected return as net of fees.</div>
+      <div class="panel">
+        <h2>Which years can you fund?</h2>
+        <p class="muted smaller" id="mc_funding_note"></p>
+        <div class="funding-checks" id="mc_funding"></div>
+      </div>
+      <div class="cards" id="mc_cards"></div>
+      <div class="panel">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>Monte Carlo capital fan (P10 / P25 / P50 / P75 / P90)</h2><div class="muted smaller">Seeded, capped Box-Muller returns each year. Pool A grows tax-free, Pool B at (return − 15% earnings tax), and Pool C after its stated drag. Milestone markers at ages 65, 75, 80.</div></div><button class="btn" id="btn-mc-new-seed" type="button">New repeatable sample</button></div>
+        <div class="chart-wrap tall"><canvas id="mc_chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-histogram">
+      <div class="note">Distribution of Monte Carlo outcomes at the selected target age. Shows the spread of capital across all simulation runs — the shape reveals concentration risk.</div>
+      <div class="cards" id="hist_cards"></div>
+      <div class="panel">
+        <h2 id="hist_title">Outcome distribution at target age</h2>
+        <div class="chart-wrap tall"><canvas id="hist_chart"></canvas></div>
+      </div>
+      <div class="panel"><h2>Distribution statistics</h2><p id="hist_thresholds" class="note"></p><table id="hist_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-longevity">
+      <div class="note" id="lon_basis"></div>
+      <div class="cards" id="lon_cards"></div>
+      <div class="panel">
+        <h2>Capital survival frequency — floor-breach sensitivity by age</h2>
+        <div class="chart-wrap tall"><canvas id="lon_chart"></canvas></div>
+      </div>
+      <div class="panel"><h2>Survival frequency at key ages</h2><table id="lon_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-sequence">
+      <div class="panel">
+        <h2>What if the stronger years come first?</h2>
+        <p id="sq_note" class="note"></p>
+        <div class="chart-wrap tall"><canvas id="sq_chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-sensitivity">
+      <div class="panel">
+        <h2>Sensitivity scenarios</h2>
+        <table id="ss_tbl"></table>
+      </div>
+      <div class="panel">
+        <h2>Capital under each scenario</h2>
+        <div class="chart-wrap"><canvas id="ss_chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-breakeven">
+      <div class="cards" id="be_cards"></div>
+      <div class="panel">
+        <h2 id="be_chart_title">Capital at target age vs real return assumption</h2>
+        <div class="muted smaller">A higher return can increase spending under a percentage rule. Read every range. The model checks 0% to 18% at 0.25 percentage point steps and refines crossings to about 0.01 point. Narrow intervals between samples can be missed. These results test investment balances only. Check paid and unpaid spending separately.</div>
+        <div class="chart-wrap tall"><canvas id="be_chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-stress">
+      <div class="panel">
+        <h2>Stress test — base vs adverse path</h2>
+        <div class="muted smaller">Adverse path: 30% drawdown in retirement year 1, recovery at half the likely real return for 5 years, then likely thereafter.</div>
+        <div class="chart-wrap tall"><canvas id="st_chart"></canvas></div>
+      </div>
+      <div class="panel"><h2>Stress sensitivity at key ages</h2><table id="st_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-probability">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Target-hit frequency by real return</h2>
+          <div class="chart-wrap"><canvas id="pr_byreturn"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Target-hit frequency by age (likely return)</h2>
+          <div class="chart-wrap"><canvas id="pr_byage"></canvas></div>
+        </div>
+      </div>
+      <div class="panel"><h2>Simulation summary</h2><table id="pr_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-tornado">
+      <div class="cards" id="to_cards"></div>
+      <div class="panel">
+        <h2 id="to_chart_title">Tornado — driver impact on capital at target age</h2>
+        <div class="muted smaller">Each pair shows how much investments change at your target age. For return order, A puts the weaker years first and B the stronger years first. Either can finish ahead.</div>
+        <div class="chart-wrap tall"><canvas id="to_chart"></canvas></div>
+      </div>
+      <div class="panel"><h2>Tornado detail</h2><table id="tor_tbl"></table></div>
+    </section>
+
+    <section class="page" id="page-health">
+      <div class="panel">
+        <h2>Health-event scenarios</h2>
+        <div class="note" style="margin:0 0 12px"><b>Long-tail check:</b> these scenarios now run through age 105. Ongoing-care and long-term-care costs continue to that age; this is a stress test, not a forecast of care needs or costs.</div>
+        <div class="health-row" id="health_row"></div>
+        <div class="spacer"></div>
+        <div id="health_summary"></div>
+        <div class="chart-wrap tall"><canvas id="hl_chart"></canvas></div>
+        <table id="hlt_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-cpishock">
+      <div class="panel">
+        <h2>CPI shock — sustained inflation pulse</h2>
+        <div class="slider-grid">
+          <div class="slider-block">
+            <div class="lab"><span>CPI shock magnitude</span><span class="val" id="lbl-cpi"></span></div>
+            <input type="range" id="sl_cpi" min="0" max="15" step="0.5" value="6"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Shock duration (yrs)</span><span class="val" id="lbl-cpidur"></span></div>
+            <input type="range" id="sl_cpidur" min="1" max="8" step="1" value="3"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>First affected year ending at age</span><span class="val" id="lbl-cpiage"></span></div>
+            <input type="range" id="sl_cpiage" min="55" max="95" step="1" value="63"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Real return drag</span><span class="val" id="lbl-cpidrag"></span></div>
+            <input type="range" id="sl_cpidrag" min="0" max="5" step="0.5" value="2"/>
+          </div>
+        </div>
+        <div class="muted smaller">During each year of the modelled shock, your PSS pension buys less and investment returns are lower by the amount you set. The model uses eligible pools to cover any extra spending gap and shows what it cannot fund. Set both percentages to zero to see the baseline.</div>
+        <p class="note" id="cp_interval" role="status"></p>
+        <div class="chart-wrap tall"><canvas id="cp_chart"></canvas></div>
+        <div id="cp_summary"></div>
+        <table id="cpi_tbl"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-scencomp">
+      <div class="note">Compare two named scenarios side-by-side. Adjust the left scenario via the main sliders; configure the right via the selectors below.</div>
+      <div class="panel" style="margin-bottom:0">
+        <h3>Right scenario settings</h3>
+        <div class="slider-grid">
+          <div class="slider-block">
+            <div class="lab"><span>Right: Real return</span><span class="val" id="sc_lbl_ret"></span></div>
+            <input type="range" id="sc_sl_ret" min="3" max="10" step="0.5" value="4"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Right: Annual gap</span><span class="val" id="sc_lbl_gap"></span></div>
+            <input type="range" id="sc_sl_gap" min="0" max="80000" step="1000" value="30000"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Right: Volatility</span><span class="val" id="sc_lbl_vol"></span></div>
+            <input type="range" id="sc_sl_vol" min="4" max="20" step="1" value="15"/>
+          </div>
+        </div>
+      </div>
+      <div class="sc-grid">
+        <div class="panel">
+          <h2 id="sc_left_title">Scenario A — Current (likely)</h2>
+          <div class="cards" id="sc_left_cards"></div>
+          <div class="chart-wrap"><canvas id="sc_left_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2 id="sc_right_title">Scenario B — Alternative</h2>
+          <div class="cards" id="sc_right_cards"></div>
+          <div class="chart-wrap"><canvas id="sc_right_chart"></canvas></div>
+        </div>
+      </div>
+      <div class="panel sc-delta">
+        <h2>Delta (B − A)</h2>
+        <div class="cards" id="sc_delta_cards"></div>
+      </div>
+    </section>

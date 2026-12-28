@@ -1,0 +1,142 @@
+    <section class="page" id="page-saveslots">
+      <div class="note"><b>Comparison save slots.</b> Save the current dashboard settings into A/B/C, reload them later, or compare against the current live settings. Stored locally in this browser.</div>
+      <div class="cards" id="slot_cards"></div>
+      <div class="panel"><h2>Saved scenario comparison</h2><table id="slot_tbl"></table></div>
+      <div class="panel adviser-notes"><h2>Scenario notes</h2><textarea data-note-key="saveslots" placeholder="Add notes about saved scenarios A/B/C..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
+
+    <section class="page" id="page-poolcetf">
+      <div class="note">Compares Pool C returns under different ETF strategies. The drag from distribution tax at your marginal rate materially affects long-run compounding. All returns are real (today's dollars).</div>
+      <div class="cards" id="petf_cards"></div>
+      <div class="panel">
+        <h2>ETF strategy configuration</h2>
+        <div class="slider-grid">
+          <div class="slider-block">
+            <div class="lab"><span>Global ETF (VGS/BGBL) gross real return</span><span class="val" id="petf_lbl_vgs"></span></div>
+            <input type="range" id="petf_sl_vgs" min="2" max="10" step="0.25" value="6.5"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Tech-tilted ETF (NDQ) gross real return</span><span class="val" id="petf_lbl_ndq"></span></div>
+            <input type="range" id="petf_sl_ndq" min="2" max="14" step="0.25" value="9"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Marginal tax rate</span><span class="val" id="petf_lbl_tax"></span></div>
+            <input type="range" id="petf_sl_tax" min="15" max="47" step="2" value="32"/>
+          </div>
+          <div class="slider-block">
+            <div class="lab"><span>Distribution yield (% of return paid as income)</span><span class="val" id="petf_lbl_yield"></span></div>
+            <input type="range" id="petf_sl_yield" min="5" max="50" step="5" value="20"/>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Pool C balance under each ETF strategy</h2>
+          <div class="chart-wrap"><canvas id="petf_chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h2>Annual drag comparison</h2>
+          <table id="petf_tbl"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-audit">
+      <div class="note">Professional audit page: separates locked source inputs from live assumptions.</div>
+      <div class="cards" id="audit_cards"></div>
+      <div class="grid-2">
+        <div class="panel"><h2>Assumption register</h2><table id="audit_tbl"></table></div>
+        <div class="panel"><h2>Source file register</h2><table id="audit_source_tbl"></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-reviewdelta">
+      <div class="note">For a projection using your statement balances and the last saved plan, open <button class="btn" type="button" onclick="showPage('recalibrate')">Annual recalibration</button>.</div>
+      <div class="note good"><b>What changed since last review?</b> Enter the previous review snapshot and this page compares it against the current model path at the same age.</div>
+      <div class="recal-form">
+        <label>Review age <input type="number" id="rv_age" step="1" min="60" max="95" value="65"/></label>
+        <label>Last review Pool A ($) <input type="number" id="rv_poolA" min="0" step="any" value="900000"/></label>
+        <label>Last review Pool B ($) <input type="number" id="rv_poolB" min="0" step="any" value="50000"/></label>
+        <label>Last review Pool C ($) <input type="number" id="rv_poolC" min="0" step="any" value="100000"/></label>
+        <label>Actual annual spending above net PSS ($) <input type="number" id="rv_gap" min="0" step="any" value="24000"/></label>
+      </div>
+      <p class="note" id="rv_error" role="status" hidden></p>
+      <div id="rv_results">
+      <div class="cards" id="rv_cards"></div>
+      <div class="grid-2">
+        <div class="panel"><h2>Ahead / behind bridge</h2><div class="chart-wrap"><canvas id="rv_chart"></canvas></div></div>
+        <div class="panel"><h2>Planning prompts to review</h2><div class="decision-grid" id="rv_reco"></div></div>
+      </div>
+      <div class="panel"><h2>Delta detail</h2><table id="rv_tbl"></table></div>
+      </div>
+      <div class="panel adviser-notes"><h2>Adviser notes</h2><textarea data-note-key="reviewdelta" placeholder="Add notes about the annual review variance..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
+
+    <section class="page" id="page-triggers">
+      <div class="note warn"><b>Action triggers.</b> These are not predictions. They are pre-agreed governance rules so future decisions are calmer and less ad hoc.</div>
+      <div class="cards" id="trigger_cards"></div>
+      <div class="grid-2">
+        <div class="panel"><h2>Trigger register</h2><table id="trigger_tbl"></table></div>
+        <div class="panel"><h2>Trigger timeline</h2><div class="chart-wrap"><canvas id="trigger_chart"></canvas></div></div>
+      </div>
+      <div class="panel adviser-notes"><h2>Adviser notes</h2><textarea data-note-key="triggers" placeholder="Add notes about action triggers and governance thresholds..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
+
+    <section class="page" id="page-recalibrate">
+      <div class="panel">
+        <h2>Annual recalibration · what changed since I saved?</h2>
+        <p>Use balances from the same statement date, in today's dollars, after any opening expense. Enter zero for an empty pool. These figures stay on this page and clear on reload.</p>
+        <div class="recal-form">
+          <label>Statement date (optional) <input type="date" id="rc_date"></label>
+          <label>Age at statement <input type="number" id="rc_age" step="1" min="55" max="95" value="60" aria-describedby="rc_age_help"></label>
+          <label>Actual Pool A · pension account ($) <input type="number" id="rc_poolA" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Actual Pool B · accumulation ($) <input type="number" id="rc_poolB" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Actual Pool C · outside super ($) <input type="number" id="rc_poolC" min="0" step="any" placeholder="Enter balance"></label>
+          <label>Spending from here <select id="rc_mode"><option value="plan">Continue my plan</option><option value="fixed">Fixed gap above net pension</option></select></label>
+          <label id="rc_gap_label" hidden>Extra above net PSS ($/year) <input type="number" id="rc_gap" min="0" step="any" placeholder="Enter an amount, including zero"></label>
+        </div>
+        <p class="note" id="rc_age_help"></p>
+        <p class="note" id="rc_error" role="status" hidden></p>
+        <div class="flex-row">
+          <button class="btn" id="btn-rc-run">Run recalibration</button>
+          <button type="button" class="btn" onclick="openV23SpendingControls()">Edit plan controls</button>
+          <button type="button" class="btn" onclick="setProfileControlsExpanded(true);document.getElementById('profile-controls-toggle').focus()">Edit profile &amp; PSS</button>
+          <button type="button" class="btn" onclick="showPage('saveslots')">View saved plans</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="rc_sheet">
+          <h2>Annual review · saved, current and actual</h2>
+          <p id="rc_reference"></p>
+          <div id="rc_compare"></div>
+          <p id="rc_explain" class="note"></p>
+          <p id="rc_print_note" hidden></p>
+        </div>
+        <label><input id="rc_notes" type="checkbox"> Include my private What changed? note in this printout</label>
+        <button type="button" id="rc_print" class="btn">Print one-page review</button>
+      </div>
+      <div class="panel" id="rc_result_panel" style="display:none">
+        <h2>Projection from your balances</h2>
+        <div class="cards" id="rc_cards"></div>
+        <div class="chart-wrap" style="margin-top:14px"><canvas id="rc_chart"></canvas></div>
+        <table id="rc_tbl" style="margin-top:14px"></table>
+      </div>
+    </section>
+
+    <section class="page" id="page-checklist">
+      <div class="note good"><b>Annual review checklist.</b> Complete this each year (or at each model review) to keep the plan current. Tick items as you go — progress saves in your browser.</div>
+      <div class="flex-row" style="margin-bottom:10px">
+        <span id="checklist_progress" class="status-pill">0 / 0 complete</span>
+        <button class="btn" id="btn-checklist-reset">Reset all</button>
+        <button class="btn" id="btn-checklist-print">Print checklist</button>
+      </div>
+      <div id="checklist_container"></div>
+    </section>
+
+    <section class="page" id="page-decisions">
+      <div class="note good">Decision log: avoid re-litigating settled choices unless a source input changes materially.</div>
+      <div class="decision-grid" id="dec_cards"></div>
+      <div class="panel"><h2>Decision register</h2><table id="dec_tbl"></table></div>
+      <div class="panel"><h2>Version history</h2><table id="change_tbl"></table></div>
+      <div class="panel adviser-notes"><h2>Decision notes</h2><textarea data-note-key="decisions" placeholder="Add notes about decisions, sources, or review triggers..."></textarea><div class="note-meta">Saved in this browser. Download a full backup to include these notes.</div></div>
+    </section>
