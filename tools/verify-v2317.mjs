@@ -173,6 +173,19 @@ export async function checkExplorer(p,base){
   await el("#visualCompareRail").click();assert.notEqual(await el("#visualTableWrap").innerText(),table);
   await scenario("explore",160000,"70-30",".052534");
   await p.getByText("Return comparison",{exact:true}).first().click();
-  await el("#capitalChart").waitFor();
-  assert.equal(await el("#capitalChart").evaluate(c=>Chart.getChart(c).data.datasets.filter(x=>/active/.test(x.label)).length),1);
+  // The iframe can expose the canvas before its trailing Chart.js script loads.
+  const canvas=el("#capitalChart");
+  await canvas.waitFor();
+  const active=await canvas.evaluate(async c=>{
+    const deadline=performance.now()+10000;
+    while(performance.now()<deadline){
+      const chart=globalThis.Chart?.getChart(c);
+      if(chart?.canvas===c && c.isConnected && chart.width>0 && chart.height>0){
+        return chart.data.datasets.filter(x=>/active/.test(x.label)).length;
+      }
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+    throw new Error("Return comparison chart did not render on the visible canvas");
+  });
+  assert.equal(active,1);
 }
