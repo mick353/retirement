@@ -1,0 +1,176 @@
+<nav class="v23-page-links" aria-label="Main retirement pages"><a id="v23-command-link" href="./">Command Centre</a><a id="v23-atlas-link" href="./?section=scenario&amp;tool=explore">Visual explorer</a></nav>
+<dialog class="v23-overlay" id="v23-handoff-dialog" aria-labelledby="v23-handoff-heading">
+  <div class="v23-modal v23-handoff-preview">
+    <h3 id="v23-handoff-heading" tabindex="-1" autofocus>Preview the flat comparison</h3>
+    <p id="v23-handoff-values"></p>
+    <p id="v23-handoff-limits"></p>
+    <p>Command Centre preserves Pool C and uses its own flat-spending ledger and source opening figures. Your detailed V23 plan stays available here.</p>
+    <label><input type="checkbox" id="v23-handoff-goals"> Use my V23 investment goal and later check in Command Centre</label>
+    <div class="decision-receipt" id="v23-handoff-comparison"></div>
+    <form method="dialog" class="decision-summary-actions">
+      <a class="btn" id="v23-handoff-open" href="./">Open flat comparison</a>
+      <button class="btn" type="submit" autofocus>Stay in V23</button>
+    </form>
+  </div>
+</dialog>
+<dialog class="v23-overlay" id="v23-settings-dialog" aria-labelledby="v23-settings-heading">
+  <div class="v23-modal v23-handoff-preview">
+    <h3 id="v23-settings-heading">Export your V23 plan</h3>
+    <p>A plan-only file includes model inputs such as pension and opening balances, your spending rule, investment checks and calculation ID. Your adviser notes, saved scenarios and checklist stay in this browser.</p>
+    <details><summary>Preview the plan-only file</summary><pre class="settings-json-preview" id="v23-settings-json" tabindex="0"></pre></details>
+    <p>Use the full backup to include your notes, saved scenarios and checklist.</p>
+    <form method="dialog" class="decision-summary-actions">
+      <button class="btn v23-primary" value="plan-only">Download plan only</button>
+      <button class="btn" value="backup">Download full backup</button>
+      <button class="btn" value="cancel" autofocus>Close</button>
+    </form>
+  </div>
+</dialog>
+<dialog class="v23-overlay" id="v23-handoff-review" aria-labelledby="v23-handoff-heading">
+  <div class="v23-modal">
+    <h3 id="v23-handoff-heading">Review before changing your plan</h3>
+    <p id="v23-handoff-message"></p>
+    <div class="import-review-scroll v23-tblwrap" tabindex="0" role="region" aria-label="Current and proposed plan"><table id="v23-draft-table"></table></div>
+    <p id="v23-local-explanation"></p>
+    <p>V23 keeps its own simulation count and specialist settings. Checkpoints omitted by Command Centre stay local where valid. The two workspaces can model spending differently.</p>
+    <div class="decision-summary-actions">
+      <button class="btn" id="v23-cancel-draft">Cancel</button>
+      <button class="btn v23-primary" id="v23-apply-aligned">Apply to V23</button>
+      <button class="btn" id="v23-keep-local">Apply with my V23 settings</button>
+      <a class="btn" id="v23-use-command" href="./">Use in Command Centre</a>
+    </div>
+    <p id="v23-handoff-error" role="alert"></p>
+  </div>
+</dialog>
+<dialog class="v23-overlay" id="v23-history" aria-labelledby="v23-history-heading">
+  <div class="v23-modal">
+    <h3 id="v23-history-heading">Plan history</h3>
+    <p>Review up to 12 earlier plans on this browser. Choose one to compare it with today’s plan before restoring. Your notes, checklist and saved scenarios stay in place.</p>
+    <div id="v23-history-items"></div>
+    <form method="dialog" class="decision-summary-actions"><button class="btn" type="submit" autofocus>Close</button>
+      <button class="btn" id="v23-clear-history" type="button">Clear plan history</button></form>
+    <p>Clearing this list leaves the separate recovery copy and your exported backups alone.</p>
+  </div>
+</dialog>
+<dialog class="v23-overlay" id="v23-import-dialog" aria-labelledby="v23-import-heading">
+  <div class="v23-modal v23-handoff-preview">
+    <h3 id="v23-import-heading" tabindex="-1" autofocus>Review V23 settings import</h3>
+    <p id="v23-import-scope"></p>
+    <fieldset id="v23-slot-options" hidden></fieldset>
+    <p>Spending and balances use each plan’s own steady return and check ages. Amounts are in today’s dollars.</p>
+    <div class="import-review-scroll v23-tblwrap" role="region" aria-label="Current and incoming V23 plan" tabindex="0"><table id="v23-import-preview"></table></div>
+    <form method="dialog" class="decision-summary-actions">
+      <button class="btn" value="cancel">Cancel</button>
+      <button class="btn v23-primary" value="apply">Apply import</button>
+    </form>
+  </div>
+</dialog>
+<header>
+  <div class="brand">
+    <div class="logo">R</div>
+    <div>
+      <h1>Robinson Retirement Dashboard <span class="muted smaller">V23.17 · 20 Dec 2026</span></h1>
+      <div class="sub">Executive summary · Decision brief · Guardrails · TBC engine · Real dollars · planning controls with provider verification points</div>
+    </div>
+  </div>
+  <div class="controls" role="toolbar" aria-label="Dashboard actions. On a phone, swipe this row to reveal all actions.">
+    <button class="btn menu-toggle" id="btn-menu" aria-expanded="false">☰ Menu</button>
+    <button class="btn" id="btn-csv" title="Export simulation data as CSV">⬇ CSV</button>
+    <select id="sel-print-pack" title="Choose print pack">
+      <option value="current">Current page</option>
+      <option value="brief">Brief pack</option>
+      <option value="risk">Risk pack</option>
+      <option value="governance">Governance pack</option>
+      <option value="full" selected>Full dashboard (all pages)</option>
+    </select>
+    <button class="btn" id="btn-print">Print</button>
+    <a href="./" class="btn" style="color:var(--acc2);border-color:rgba(47,212,146,.45);text-decoration:none">📊 Integrated Summary</a>
+    <button class="btn" id="btn-export-settings" title="Download plan inputs or a full backup">Export settings</button>
+    <button class="btn" id="btn-import-settings" title="Review settings from a JSON file">Import</button>
+    <button class="btn" id="btn-v23-history" type="button">Plan history</button>
+    <button class="btn" id="btn-recover-v23" type="button" hidden>Recover previous plan</button>
+    <button class="btn" id="btn-undo-import" type="button" hidden>Undo import</button>
+    <button class="btn" id="btn-theme">☾ Theme</button>
+    <button class="btn" id="btn-reset">↺ Reset V23</button>
+    <input type="file" id="inp-import-settings" accept="application/json,.json" style="display:none"/>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side-nav">
+    <div class="nav-purpose"><b>Start with your plan</b>Everyday views are kept upfront. Specialist diagnostics remain available below when you need them.</div>
+    <div class="group">Set your plan</div>
+    <a data-page="income" class="spending-control-link" aria-label="Income and draws — primary spending control">Income &amp; draws</a>
+
+    <div class="group">Everyday review</div>
+    <a data-page="executive" class="active">Executive summary</a>
+    <a data-page="decisionbrief">Decision brief</a>
+    <a data-page="trajectory">Capital trajectory</a>
+    <a data-page="guardrails">Guardrail spending</a>
+    <a data-page="estate">Estate &amp; DBT analysis</a>
+    <a data-page="montecarlo">Monte Carlo fan</a>
+    <a data-page="reviewdelta">What changed?</a>
+    <a data-page="triggers">Action triggers</a>
+    <a data-page="checklist">Annual review checklist</a>
+
+    <details class="nav-advanced" id="v23-advanced-nav">
+      <summary><span>Advanced analysis<small>23 specialist views · nothing removed</small></span></summary>
+      <div class="group">Structure &amp; mechanics</div>
+      <a data-page="overview">Overview</a>
+      <a data-page="pre60">Pre-60 tracker</a>
+      <a data-page="twopool">Three-pool structure (A/B/C)</a>
+      <a data-page="reinvest">Drawdown &amp; reinvestment</a>
+      <a data-page="oneoff">One-off capacity</a>
+      <a data-page="bequest">Bequest projection</a>
+      <a data-page="wash">NCC wash &amp; DBT</a>
+
+      <div class="group">Risk diagnostics</div>
+      <a data-page="histogram">Outcome histogram</a>
+      <a data-page="longevity">Longevity risk</a>
+      <a data-page="sequence">Sequence of returns</a>
+      <a data-page="sensitivity">Sensitivity scenarios</a>
+      <a data-page="breakeven">Breakeven returns</a>
+      <a data-page="stress">Stress test</a>
+      <a data-page="probability">Simulation results</a>
+      <a data-page="tornado">Tornado sensitivity</a>
+
+      <div class="group">Scenarios</div>
+      <a data-page="health">Health events</a>
+      <a data-page="cpishock">CPI shock</a>
+      <a data-page="scencomp">Scenario comparison</a>
+      <a data-page="saveslots">Scenario save slots</a>
+      <a data-page="poolcetf">Pool C ETF tool</a>
+
+      <div class="group">Governance detail</div>
+      <a data-page="audit">Assumption audit</a>
+      <a data-page="recalibrate">Annual recalibration</a>
+      <a data-page="decisions">Decision log</a>
+    </details>
+  </nav>
+
+  <main>
+    <section id="v23-decision-summary" class="panel decision-at-a-glance" aria-labelledby="decision-summary-title" hidden>
+      <h2 id="decision-summary-title">Can this plan fund your retirement?</h2>
+      <p class="muted" id="v23-decision-basis"></p>
+      <div class="cards" id="v23-decision-outcomes"></div>
+      <p class="decision-proof-note" id="v23-funding-explanation" hidden></p>
+      <div class="decision-summary-actions">
+        <button type="button" class="btn" data-decision-destination="decision-draft-tools">Compare alternatives</button>
+        <a href="#income" class="btn" data-page="income">Review spending by year</a>
+        <button type="button" class="btn" id="v23-set-essentials">Set essential spending</button>
+        <a href="#triggers" class="btn" data-page="triggers">Review action triggers</a>
+      </div>
+    </section>
+    <section id="v23-shared-banner" aria-label="Command Centre hand-off" hidden>
+      <div>
+        <div role="status"><b id="v23-shared-title"></b><br><span id="v23-shared-active"></span></div>
+        <details><summary>Imported Command Centre assumptions</summary><span id="v23-shared-original"></span></details>
+      </div>
+      <div class="shared-actions">
+        <button type="button" id="v23-edit-spending">Edit spending in V23</button>
+        <button type="button" id="v23-restore-shared" hidden>Restore imported plan</button>
+        <a id="v23-shared-command-link" href="./">Back to Command Centre</a>
+      </div>
+    </section>
+    <div class="v23-plan-authority" id="v23-plan-authority" role="status" aria-live="polite"><div><b>Detailed V23 spending plan</b><span id="v23-plan-authority-copy">Loading the active age-band plan…</span></div><small id="v23-plan-authority-basis">V23 uses the detailed plan. Command Centre and its visual explorer use a flat-spending comparison, not this age-band schedule.</small></div>
+    <section id="v23-spending-verdict" aria-label="Active plan spending and investments"></section>

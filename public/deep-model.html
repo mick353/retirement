@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <title>Robinson Retirement Dashboard V23 — Guardrails · Decision Brief · Three-Pool</title>
 <script src="./vendor/chart.umd.js"></script>
-<script src="./retirement-engine.js?v=8"></script>
+<script src="./retirement-engine.js?v=12152207651309565692"></script>
 <style>
 /* ROBINSON RETIREMENT — DRAMATIC VISUAL REDESIGN v21 */
 
@@ -2118,11 +2118,41 @@ main{min-width:0;}
 <script>
 "use strict";
 const APP_VERSION = "v23.17";
-const TBC_AT_RETIREMENT = 2_100_000;
-const TBC_PLANNING_BUFFER = 5_000;
-const HOSTPLUS_AT_60 = 317_447.66;
 const RETIREMENT_ENGINE = window.RetirementEngine;
 if (!RETIREMENT_ENGINE) throw new Error("The canonical retirement engine did not load");
+const TBC_AT_RETIREMENT = RETIREMENT_ENGINE.TRANSFER_BALANCE_CAP;
+const TBC_PLANNING_BUFFER = RETIREMENT_ENGINE.TRANSFER_BALANCE_BUFFER;
+const HOSTPLUS_AT_60 = RETIREMENT_ENGINE.HOSTPLUS_OPENING_ANCHOR;
+
+/** @param {number} age Birthday ending the projection period. */
+function mandRate(age){
+  return RETIREMENT_ENGINE.abpMinimumRateForEndingAge(age);
+}
+
+/** @param {number} tsb Prior planning balance, with no bring-forward assumption. */
+function nccCapForTSB(tsb){
+  if(tsb>=TBC_AT_RETIREMENT)return 0;
+  return RETIREMENT_ENGINE.PSS_WASH_ANNUAL_LIMIT;
+}
+
+function salaryYearLabel(){return STATE.salaryTaxYear.replace("-","–");}
+/** @param {number} gross */
+function residentIncomeTax(gross){
+  return RETIREMENT_ENGINE.incomeTax(gross,STATE.salaryTaxYear==="2027-28"?"2027-28":"2026-27");
+}
+
+// Keep the workbench's original bisection bounds and arithmetic order.
+/** @param {number} netIncome */
+function grossSalaryEquivalent(netIncome){
+  let lo=Math.max(0,netIncome),hi=Math.max(500000,lo*2);
+  if(!Number.isFinite(hi))throw Error('Salary comparison exceeds the supported range.');
+  for(let i=0;i<70;i++){
+    const mid=lo+(hi-lo)/2;
+    const afterTax=mid-residentIncomeTax(mid)-mid*.02;
+    if(afterTax<netIncome)lo=mid;else hi=mid;
+  }
+  return hi;
+}
 const PSS_ELECTIONS = Object.freeze({
   "60-40":{key:"60-40",label:"60 / 40",pensionPct:60,lumpPct:40,grossPension:91_776.03,netPension:86_240.18,lumpSum:673_024.21,lumpTaxFree:160_278.23,lumpTaxableTaxed:512_745.98,lumpUntaxed:0,source:"00_SUPPLEMENTARY/PSS_Source_Docs/i-Estimator-1-9-2026_60-40.pdf"},
   "65-35":{key:"65-35",label:"65 / 35",pensionPct:65,lumpPct:35,grossPension:99_424.03,netPension:93_888.34,lumpSum:588_896.19,lumpTaxFree:140_243.46,lumpTaxableTaxed:448_652.73,lumpUntaxed:0,source:"00_SUPPLEMENTARY/PSS_Source_Docs/i-Estimator-1-9-2026_65-35.pdf"},
@@ -2164,11 +2194,11 @@ const PROFILES = {
     name:"Michael", retireAge:60,
     grossPension:78382, netPension:76042,
     lumpSum:574802, hostplus:317448,
-    tbc:2_100_000,
+    tbc:TBC_AT_RETIREMENT,
     floor:1200, target:1500, strong:1750,
     defaultGap:24000,
     defaultGapBands:[{age:60, amount:24000, unit:"dollar"}],
-    poolA_day1:840887, poolB_day1:0, poolC_day1:51362, tsbBuffer:5000,
+    poolA_day1:840887, poolB_day1:0, poolC_day1:51362, tsbBuffer:TBC_PLANNING_BUFFER,
     dbSpecialValue:1254112.64,lumpTaxFree:141581.47,lumpTaxableTaxed:433220.20,lumpUntaxed:0,washSourceGross:574801.67,washTaxableShare:433220.20/574801.67,washMax:5,
     washEvidence:"March 2026 Rail A iEstimator: PSS lump components are $141,581.47 tax-free, $433,220.20 taxable-taxed and $0 untaxed. Hostplus components remain unresolved and are not assigned the PSS component ratio.",
     washAge:61, washCapThrough:74,
@@ -2178,11 +2208,11 @@ const PROFILES = {
     name:"Custom", retireAge:60,
     grossPension:78382, netPension:76042,
     lumpSum:574802, hostplus:317448,
-    tbc:2_100_000,
+    tbc:TBC_AT_RETIREMENT,
     floor:1200, target:1500, strong:1750,
     defaultGap:24000,
     defaultGapBands:[{age:60, amount:24000, unit:"dollar"}],
-    poolA_day1:840887, poolB_day1:0, poolC_day1:51362, tsbBuffer:5000,
+    poolA_day1:840887, poolB_day1:0, poolC_day1:51362, tsbBuffer:TBC_PLANNING_BUFFER,
     dbSpecialValue:1254112.64,lumpTaxFree:141581.47,lumpTaxableTaxed:433220.20,lumpUntaxed:0,washSourceGross:574801.67,washTaxableShare:433220.20/574801.67,washMax:5,
     washEvidence:"March 2026 Rail A iEstimator: PSS lump components are $141,581.47 tax-free, $433,220.20 taxable-taxed and $0 untaxed. Hostplus components remain unresolved and are not assigned the PSS component ratio.",
     washAge:61, washCapThrough:74,
@@ -2273,7 +2303,7 @@ const STATE = {
   salaryTaxYear:"2026-27",
   lastFlatSpendTarget:null,
   savedAgeBands:null,
-  wash:{enabled:true,startAge:61,annual:130000,maxWashes:6,cutoffAge:75,targetDBT:10000,method:"separate",schedule:{},tsbBuffer:5000},
+  wash:{enabled:true,startAge:61,annual:RETIREMENT_ENGINE.PSS_WASH_ANNUAL_LIMIT,maxWashes:6,cutoffAge:75,targetDBT:10000,method:"separate",schedule:{},tsbBuffer:TBC_PLANNING_BUFFER},
   targetAge:75,
   investmentFloor:null,
   laterCheckAge:null,
@@ -2438,25 +2468,6 @@ function avgSimGap(rows,s,e){
   const picked=rows.filter(r=>!r.launchSnapshot&&r.age>=s&&r.age<=e);
   return picked.length?picked.reduce((sum,r)=>sum+r.gap,0)/picked.length:0;
 }
-function salaryYearLabel(){return STATE.salaryTaxYear.replace("-","–");}
-function residentIncomeTax(gross){
-  let tax=0;
-  if(gross>18200)tax+=(Math.min(gross,45000)-18200)*(STATE.salaryTaxYear==="2027-28"?.14:.15);
-  if(gross>45000)tax+=(Math.min(gross,135000)-45000)*.30;
-  if(gross>135000)tax+=(Math.min(gross,190000)-135000)*.37;
-  if(gross>190000)tax+=(gross-190000)*.45;
-  return Math.max(0,tax);
-}
-function grossSalaryEquivalent(netIncome){
-  let lo=Math.max(0,netIncome),hi=Math.max(500000,lo*2);
-  if(!Number.isFinite(hi))throw Error('Salary comparison exceeds the supported range.');
-  for(let i=0;i<70;i++){
-    const mid=lo+(hi-lo)/2;
-    const afterTax=mid-residentIncomeTax(mid)-mid*.02;
-    if(afterTax<netIncome)lo=mid;else hi=mid;
-  }
-  return hi;
-}
 function lifestylePhaseDefinitions(sim,p){
   const operating=sim.rows.filter(r=>!r.launchSnapshot);
   if(!operating.length)return[];
@@ -2573,14 +2584,6 @@ const fmtPctClean=(n,d=1)=>Number((n*100).toFixed(d)).toString()+"%";
 const fmtInputPctClean=(n,d=1)=>Number(n.toFixed(d)).toString()+"%";
 const moneyTick=v=>"$"+(Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":(v/1e3).toFixed(0)+"k");
 
-function mandRate(age){
-  // Rows are birthday-to-birthday planning periods. Apply the rate using age
-  // at the preceding 1 July so a threshold is not stepped up early. Actual
-  // providers calculate legal financial-year minima, including first-year pro-rating.
-  const ageAt1July=Math.max(0,age-1);
-  if(ageAt1July<65)return 0.04;if(ageAt1July<75)return 0.05;if(ageAt1July<80)return 0.06;
-  if(ageAt1July<85)return 0.07;if(ageAt1July<90)return 0.09;if(ageAt1July<95)return 0.11;return 0.14;
-}
 function profileWithInvestmentFloor(profile,floor){
   return floor==null?profile:{...profile,floor:floor/1000};
 }
@@ -3925,12 +3928,6 @@ function renderBequest(){
    Wash-only planning schedule. Separate interests preserve the original interest's component
    proportion; the merged method is retained only as an inefficient warning comparator. */
 const DBT_RATE=0.17;              // 15% + 2% Medicare on the taxed element to an adult non-dependant
-function nccCapForTSB(tsb){
-  // Model only the standard annual cap. Bring-forward eligibility and past
-  // contributions cannot be established from birthday snapshots.
-  if(tsb>=2100000)return 0;
-  return 130000;
-}
 function computeWashPath(p,rows,W=STATE.wash){
   const sv=Number(p.dbSpecialValue??(p.grossPension||0)*16);
   const sourceGross=Math.max(0,Number(p.washSourceGross??p.lumpSum??0));

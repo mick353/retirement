@@ -1,11 +1,11 @@
 (function () {
   "use strict";
 
-  const TBC = 2_100_000;
-  const TSB_BUFFER = 5_000;
+  const TBC = globalThis.RetirementEngine.TRANSFER_BALANCE_CAP;
+  const TSB_BUFFER = globalThis.RetirementEngine.TRANSFER_BALANCE_BUFFER;
   const HOME_FLOOR = 500_000;
   const GROSS_ESTATE_FLOOR = 1_000_000;
-  const WASH_AMOUNT = 130_000;
+  const WASH_AMOUNT = globalThis.RetirementEngine.PSS_WASH_ANNUAL_LIMIT;
   const MAX_FLAT_SPEND = 300_000;
   const THEME_STORAGE_KEY = "robinson-retirement-theme";
   const retirementEngine = globalThis.RetirementEngine;
@@ -131,30 +131,8 @@
   let visualPlayTimer = null;
   let toastTimer;
 
-  function incomeTax(gross, taxYear = state.taxYear) {
-    const lowerRate = taxYear === "2027-28" ? 0.14 : 0.15;
-    let tax = 0;
-    if (gross > 18_200) tax += (Math.min(gross, 45_000) - 18_200) * lowerRate;
-    if (gross > 45_000) tax += (Math.min(gross, 135_000) - 45_000) * 0.30;
-    if (gross > 135_000) tax += (Math.min(gross, 190_000) - 135_000) * 0.37;
-    if (gross > 190_000) tax += (gross - 190_000) * 0.45;
-    return Math.max(0, tax);
-  }
-
-  function salaryNet(gross, taxYear = state.taxYear) {
-    return gross - incomeTax(gross, taxYear) - gross * 0.02;
-  }
-
   function grossForNet(target, taxYear = state.taxYear) {
-    let low = target;
-    let high = Math.max(500_000, target);
-    while (salaryNet(high, taxYear) < target) high *= 2;
-    for (let index = 0; index < 70; index += 1) {
-      const midpoint = (low + high) / 2;
-      if (salaryNet(midpoint, taxYear) < target) low = midpoint;
-      else high = midpoint;
-    }
-    return high;
+    return retirementEngine.grossForNet(target, taxYear);
   }
 
   function operationalLedger(rail, spend, realReturn) {

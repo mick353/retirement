@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+import { readDashboardSource } from "./dashboard-source.mjs";
 const [css, dashboard, v23, atlasCss] = await Promise.all([
   readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-  readFile(new URL("../app/retirement-dashboard.tsx", import.meta.url), "utf8"),
+  readDashboardSource(),
   readFile(new URL("../public/deep-model.html", import.meta.url), "utf8"),
   readFile(new URL("../public/atlas.css", import.meta.url), "utf8"),
 ]);

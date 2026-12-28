@@ -37,3 +37,7 @@ ${compiled.outputText}
 await mkdir(path.dirname(outputPath), { recursive: true });
 await writeFile(outputPath, browserBundle, "utf8");
 console.log(`Retirement engine browser bundle written: ${path.relative(root, outputPath)}`);
+
+await import("./build-workbench.mjs");
+const { stampRelease } = await import("./stamp-release.mjs");
+await stampRelease(root);
