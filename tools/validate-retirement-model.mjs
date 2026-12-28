@@ -166,6 +166,36 @@ for (const [basisKey, expectedElections] of Object.entries(expectedElectionsByBa
  }
 }
 
+import { createHash } from "node:crypto";
+// V23.17, tree at 85287ed. Keep these independent of the current release.
+const fingerprint = value => createHash("sha256").update(JSON.stringify(value,
+  (_, n) => typeof n === "number" ? n.toFixed(6) : n)).digest("hex");
+const frozen = { workbench: fingerprint(v23("runModel({}).rows")) };
+for (const [basis, options] of Object.entries(expectedElectionsByBasis)) {
+  for (const key of Object.keys(options)) {
+    const rail = dashboard.railBForElection(key,basis);
+    frozen[basis + "/" + key] = fingerprint([
+      ...["2026-27", "2027-28"].flatMap(year => [
+        dashboard.operationalLedger(rail,160000,.05,year),
+        dashboard.monteCarloFan(rail,130000,.05,year,.12,60,20260814,90000),
+      ]),
+      ...dashboard.VR_AGES.flatMap(age => ["immediate","preserve"].map(mode =>
+        dashboard.vrScenarioPath(rail,basis,.05,age,mode))),
+    ]);
+  }
+}
+assert.deepEqual(frozen, {
+  "workbench": "b699acf7702cfd4154e7f1e60894deba71ad611040b1fd062299288fb591eeae",
+  "source-825/100": "ce8550d388adda86253bf0726384762edfc689a29e5228645c6d2d73e0425098",
+  "source-825/60-40": "4b7aee416cebbf9c0f422b11725cafb8ef027a5209f1616ade471a6add5d921a",
+  "source-825/65-35": "ecda01588b0dc42dd065c0150811562a3570e2439d6e0c5cf0ccfcecffc72652",
+  "source-825/70-30": "53f813ee517856b2b9ab59e0d3642bc77f445e28378050517c0d19c815f4f9f4",
+  "prudent-630/100": "659dbe7cb2529d49e61780b3c6d870553e83f98e52ee43465c9c86de55092d68",
+  "prudent-630/60-40": "fbc8c6fb9f94136116ae6d35ce909ad0ba8e4656eb09e7cc7873a272e65e23dc",
+  "prudent-630/65-35": "ebc44d267b9027b9ebda5501534406911b8f229f76c7b9a2bd16ed251fbbf3e6",
+  "prudent-630/70-30": "05c59f68b9d55e95d40f8d0eebf269889afa640c096a153162fc2b0c2188a1b1"
+}, "V23.17 baseline at six decimal places");
+
 const expectedRailA = { lumpTaxFree: 141_581.47, lumpTaxableTaxed: 433_220.20, lumpTaxableUntaxed: 0 };
 for (const [field, value] of Object.entries(expectedRailA)) {
   close(core.RAIL_A_SOURCE[field], value, `Canonical engine Rail A ${field}`);
@@ -667,3 +697,4 @@ assert.equal(new Set(v23PageIds).size, v23PageIds.length, "V23 navigation contai
 assert.match(v23NavSource, /<details class="nav-advanced"/, "V23 uses progressive disclosure for specialist analysis");
 validateLedgerMigration({ core, browserEngine, dashboard, atlasSource, compile, runCommonJs });
 console.log("Retirement dual-basis registry, canonical PSS-opening engine, age-band preservation, control synchronisation, plain-English funding measures, navigation disclosure, source-limited wash, surplus routing and zero-volatility invariants passed across Command Centre, Atlas and V23.");
+
