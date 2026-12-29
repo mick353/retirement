@@ -43,5 +43,5 @@ export function stampRelease(root) {
     const stamped = source.replaceAll("@@revision", revision);
     if (read(file) !== stamped) writeFileSync(join(root, file), stamped);
   }
-  console.log("V24 architecture / model", engine.RETIREMENT_ENGINE_VERSION, "/ offline revision", revision);
+  console.log("V25 architecture / model", engine.RETIREMENT_ENGINE_VERSION, "/ offline revision", revision);
 }

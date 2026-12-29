@@ -132,7 +132,7 @@
   let toastTimer;
 
   function grossForNet(target, taxYear = state.taxYear) {
-    return retirementEngine.grossForNet(target, taxYear);
+    return retirementEngine.grossForNet(target, taxYear === "2027-28" ? taxYear : "2026-27");
   }
 
   function operationalLedger(rail, spend, realReturn) {

@@ -318,7 +318,7 @@ function wireV23ImportReview(){
     try{
       historySource=pending.fromHistory?"History restore":recovery?"Recovery":"Settings import";
       applyRecords(records);
-      applyScenarioState(state);
+      if(applyScenarioState(state)===false)throw Error("Plan write failed");
       v23ImportUndo={state:previous,before,after:v23LocalRecords(),keys:Object.keys(records)};
       undo.hidden=false;
       const active=detailedPlanReceipt();
@@ -327,17 +327,29 @@ function wireV23ImportReview(){
         :receipt.modelRevision!==active.modelRevision?`Plan ${active.planId} restored using calculation version ${active.modelRevision}. The file was saved using ${receipt.modelRevision}.`
         :`Plan ${active.planId} restored with matching inputs and calculation version.`);
     }catch(error){
-      applyRecords(before);applyScenarioState(previous);
-      setV23ImportStatus("Could not apply the import. The previous plan has been restored.");
+      let restored=false;
+      try{
+        applyRecords(before);
+        restored=applyScenarioState(previous)===true;
+      }catch{ /* The recovery copy was saved before any changes. */ }
+      setV23ImportStatus(restored?"Could not apply the import. The previous plan has been restored.":
+        "Import interrupted. Storage could not confirm recovery. Check your local recovery copy before making further changes.");
     }
   });
   undo.addEventListener("click",()=>{
     if(!v23ImportUndo)return;
     const {state,before,after,keys}=v23ImportUndo;
     const restored=recoverV23Records({before,after});
-    applyRecords(Object.fromEntries(keys.map(key=>[key,restored[key]])));
-    historySource="Undid import";
-    applyScenarioState(state);
+    const current=captureScenarioState(),currentRecords=v23LocalRecords();
+    try{
+      applyRecords(Object.fromEntries(keys.map(key=>[key,restored[key]])));
+      historySource="Undid import";
+      if(applyScenarioState(state)===false)throw Error("Undo write failed");
+    }catch{
+      try{applyRecords(currentRecords);applyScenarioState(current);}catch{ /* Keep undo available. */ }
+      setV23ImportStatus("Undo interrupted. Check local storage and your recovery copy before continuing.");
+      return;
+    }
     v23ImportUndo=null;undo.hidden=true;
     document.getElementById("btn-import-settings").focus();
     setV23ImportStatus(`Import undone. Restored plan ${detailedPlanReceipt().planId}. Later edits to saved records were kept.`);

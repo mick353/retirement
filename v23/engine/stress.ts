@@ -1,5 +1,5 @@
 /* ========== SEQUENCE ENGINE ========== */
-function inverseNormal(p){
+function inverseNormal(p: number){
   const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
   const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
   const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
@@ -9,7 +9,7 @@ function inverseNormal(p){
   if(p<=phigh){q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
   q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
 }
-function runWithSequence(order,opts){
+function runWithSequence(order: "best"|"worst"|"smooth",opts: ProjectionOptions){
   const p=opts.profile||getProfile();
   const startAge=opts.startAge??p.retireAge,endAge=opts.endAge??95;
   const years=endAge-startAge;const mean=opts.mean??STATE.likely;const sd=opts.sd??STATE.vol;
@@ -27,17 +27,17 @@ function runWithSequence(order,opts){
 const BREAKEVEN_MAX_RETURN=0.18;
 // Budget rules can move with investment returns. A single binary search
 // across both endpoints misses attainable capital in the middle.
-function breakevenCurve(opts={},evaluate=null){
+function breakevenCurve(opts: ProjectionOptions={},evaluate: ((rate:number)=>number)|null=null){
   const profile=opts.profile||getProfile();
   const endAge=opts.targetAge??STATE.targetAge;
-  const capitalAt=evaluate??(rate=>runModel({...opts,profile,endAge,abpReturn:rate,accumReturn:rate*.85}).rows.at(-1).total);
+  const capitalAt=evaluate??(rate=>runModel({...opts,profile,endAge,abpReturn:rate,accumReturn:rate*.85}).rows.at(-1)!.total);
   const points=Array.from({length:Math.round(BREAKEVEN_MAX_RETURN*400)+1},(_,i)=>{
     const rate=i/400;
     return {rate,capital:capitalAt(rate)};
   });
   return {capitalAt,points};
 }
-function breakevenRanges(goal,{capitalAt,points}){
+function breakevenRanges(goal: number,{capitalAt,points}: ReturnType<typeof breakevenCurve>){
   const ranges=[];
   let start=points[0].capital>=goal?points[0].rate:null;
   for(let i=1;i<points.length;i++){
@@ -53,13 +53,13 @@ function breakevenRanges(goal,{capitalAt,points}){
     if(wasAbove){ranges.push({start,end:low});start=null;}
     else start=high;
   }
-  if(start!==null)ranges.push({start,end:points.at(-1).rate});
+  if(start!==null)ranges.push({start,end:points.at(-1)!.rate});
   return ranges;
 }
-function findBreakevenReturn(targetCapAtAge,opts={}){
+function findBreakevenReturn(targetCapAtAge: number,opts: ProjectionOptions={}){
   return breakevenRanges(targetCapAtAge,breakevenCurve(opts))[0]?.start??null;
 }
-function findMaxOneOff(opts={}){
+function findMaxOneOff(opts: OneOffOptions={}){
   const p=opts.profile||getProfile();
   const floor=(opts.floor??p.floor)*1000;
   const ageIdx=STATE.targetAge-p.retireAge;
@@ -67,10 +67,10 @@ function findMaxOneOff(opts={}){
   const poolCPolicy=opts.poolCPolicy??STATE.poolCPolicy;
   const poolCReserve=opts.poolCReserve===undefined?STATE.poolCReserve:opts.poolCReserve;
   const useReserveForOneOffs=opts.useReserveForOneOffs??STATE.useReserveForOneOffs;
-  const project=amount=>runModel({profile:p,abpReturn:abpR,accumReturn:abpR*0.85,poolCPolicy,poolCReserve,useReserveForOneOffs,endAge:STATE.targetAge,oneOff:amount}).rows;
-  const meetsRequirements=rows=>rows[0].oneOffShortfall<RETIREMENT_ENGINE.FUNDING_TOLERANCE
+  const project: (amount:number)=>LedgerRow[]=amount=>runModel({profile:p,abpReturn:abpR,accumReturn:abpR*0.85,poolCPolicy,poolCReserve,useReserveForOneOffs,endAge:STATE.targetAge,oneOff:amount}).rows;
+  const meetsRequirements: (rows:LedgerRow[])=>boolean=rows=>rows[0].oneOffShortfall<RETIREMENT_ENGINE.FUNDING_TOLERANCE
     &&rows[ageIdx].total>=floor
-    &&(opts.essentials==null||rows.slice(1).every(row=>opts.essentials-row.fundedTotalSpend<RETIREMENT_ENGINE.FUNDING_TOLERANCE));
+    &&(opts.essentials==null||rows.slice(1).every(row=>opts.essentials!-row.fundedTotalSpend<RETIREMENT_ENGINE.FUNDING_TOLERANCE));
   const baseline=project(0);
   if(!meetsRequirements(baseline))return null;
   const opening=baseline[0];
@@ -98,13 +98,13 @@ const HEALTH_SCENARIOS={
   longTerm:{label:"Long-term ($50k pa from 80)",bumps:Array.from({length:26},(_,i)=>({age:80+i,amount:50000}))}
 };
 
-function runHealth(scenarioKey,opts={}){
+function runHealth(scenarioKey: keyof typeof HEALTH_SCENARIOS,opts: ModelOptions={}){
   const scenario=HEALTH_SCENARIOS[scenarioKey]||HEALTH_SCENARIOS.none;
   const healthCostsByAge=new Map(scenario.bumps.map(({age,amount})=>[age,amount]));
   return runModel({...opts,healthCostsByAge}).rows;
 }
 
-function runCPI(opts={}){
+function runCPI(opts: ModelOptions={}){
   const p=opts.profile||getProfile();
   const startAge=opts.startAge??p.retireAge,endAge=opts.endAge??95;
   const baseReturn=opts.abpReturn??STATE.likely;
@@ -112,7 +112,7 @@ function runCPI(opts={}){
   const drag=STATE.cpiDrag/100;
   const shockStart=STATE.cpiAge;
   const shockEnd=shockStart+STATE.cpiDur-1;
-  const inShock=age=>age>startAge&&age>=shockStart&&age<=shockEnd;
+  const inShock: (age:number)=>boolean=age=>age>startAge&&age>=shockStart&&age<=shockEnd;
   const annualReturns=[],annualPension=[];
   for(let age=startAge+1;age<=endAge;age++){
     const shocked=inShock(age);
@@ -127,7 +127,7 @@ function runCPI(opts={}){
   }));
 }
 
-function runStress(opts={}){
+function runStress(opts: ModelOptions={}){
   const p=opts.profile||getProfile();const startAge=p.retireAge,endAge=95;const baseR=STATE.likely;
   const seq=[];for(let y=0;y<endAge-startAge+1;y++){let r;if(y===0)r=-0.30;else if(y<=5)r=baseR/2;else r=baseR;seq.push({A:r,B:r*0.85});}
   return runModel({profile:p,annualReturns:seq});

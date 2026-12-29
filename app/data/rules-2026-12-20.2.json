@@ -1,0 +1,297 @@
+{
+  "revision": "2026-12-20.2",
+  "previousSource": "9a652b521f94e94e39782e2483117f62659b5116",
+  "review": "2026-12-29 V24 parity, no new statutory approval",
+  "register": [
+    {
+      "fields": [
+        "revision"
+      ],
+      "units": "model revision",
+      "period": "2026-12-20",
+      "source": "public/model-reference.txt",
+      "status": "Released V24"
+    },
+    {
+      "fields": [
+        "resident",
+        "thresholds",
+        "upperRates",
+        "comparisonLevy"
+      ],
+      "units": "annual AUD thresholds and fractional rates",
+      "period": "2026-27 and 2027-28 as selected",
+      "source": "9a652b5 app/retirement-core.ts incomeTax and salaryNet, public/model-reference.txt Tax and salary equivalence",
+      "status": "Illustrative comparison, verify before changing"
+    },
+    {
+      "fields": [
+        "minimum",
+        "finalRate"
+      ],
+      "units": "exclusive July age and annual fraction",
+      "period": "All projection years under V24 assumptions",
+      "source": "9a652b5 abpMinimumRateAtAgeOn1July, public/model-reference.txt",
+      "status": "Planning schedule, actual dates and provider calculations may differ"
+    },
+    {
+      "fields": [
+        "transferCap",
+        "standardAnnualWash"
+      ],
+      "units": "AUD cap and AUD per financial year",
+      "period": "V24 projection including 2033 retirement",
+      "source": "9a652b5 app/retirement-core.ts and public/model-reference.txt",
+      "status": "Assumed unchanged. Recheck legislative year and eligibility before use"
+    },
+    {
+      "fields": [
+        "planningBuffer",
+        "poolCDrag"
+      ],
+      "units": "AUD buffer and annual fraction",
+      "period": "V24 projection",
+      "source": "9a652b5 app/retirement-core.ts",
+      "status": "Model assumptions"
+    },
+    {
+      "fields": [
+        "hostplus"
+      ],
+      "units": "AUD balance and annual fraction",
+      "period": "V24 starting and retirement projection",
+      "source": "9a652b5 HOSTPLUS_WORKBOOK_PERIODS, public/model-reference.txt",
+      "status": "Projection only, not current account evidence"
+    }
+  ],
+  "rules": {
+    "revision": "2026-12-20.2",
+    "resident": {
+      "2026-27": {
+        "from": "2026-07-01",
+        "firstRate": 0.15
+      },
+      "2027-28": {
+        "from": "2027-07-01",
+        "firstRate": 0.14
+      }
+    },
+    "thresholds": [
+      18200,
+      45000,
+      135000,
+      190000
+    ],
+    "upperRates": [
+      0.3,
+      0.37,
+      0.45
+    ],
+    "comparisonLevy": 0.02,
+    "minimum": [
+      [
+        65,
+        0.04
+      ],
+      [
+        75,
+        0.05
+      ],
+      [
+        80,
+        0.06
+      ],
+      [
+        85,
+        0.07
+      ],
+      [
+        90,
+        0.09
+      ],
+      [
+        95,
+        0.11
+      ]
+    ],
+    "finalRate": 0.14,
+    "transferCap": 2100000,
+    "planningBuffer": 5000,
+    "standardAnnualWash": 130000,
+    "poolCDrag": 0.0035,
+    "hostplus": {
+      "opening": 317447.66,
+      "starting": 24522,
+      "baselineReturn": 0.08
+    }
+  },
+  "elections": {
+    "source-825": {
+      "key": "source-825",
+      "label": "Current CSC source basis",
+      "shortLabel": "8.2 / 5 / 2.5",
+      "fundEarnings": 0.082,
+      "salaryGrowth": 0.05,
+      "cpi": 0.025,
+      "realFundEarnings": 0.05560975609756125,
+      "realSalaryGrowth": 0.024390243902439046,
+      "sourceStatus": "source-backed",
+      "sourceDate": "1 September 2026",
+      "elections": {
+        "100": {
+          "key": "100",
+          "label": "100% pension / no lump",
+          "pensionPercent": 100,
+          "lumpPercent": 0,
+          "grossPension": 152960.05,
+          "netPensionPf": 5504.01,
+          "netPension": 143104.26,
+          "lumpSum": 0,
+          "lumpTaxFree": 0,
+          "lumpTaxableTaxed": 0,
+          "lumpTaxableUntaxed": 0,
+          "fas": 168256.05,
+          "source": "1 Sep 2026 CSC iEstimator · 100% pension"
+        },
+        "60-40": {
+          "key": "60-40",
+          "label": "60% pension / 40% lump",
+          "pensionPercent": 60,
+          "lumpPercent": 40,
+          "grossPension": 91776.03,
+          "netPensionPf": 3316.93,
+          "netPension": 86240.18,
+          "lumpSum": 673024.21,
+          "lumpTaxFree": 160278.23,
+          "lumpTaxableTaxed": 512745.98,
+          "lumpTaxableUntaxed": 0,
+          "fas": 168256.05,
+          "source": "1 Sep 2026 CSC iEstimator · 60/40"
+        },
+        "65-35": {
+          "key": "65-35",
+          "label": "65% pension / 35% lump",
+          "pensionPercent": 65,
+          "lumpPercent": 35,
+          "grossPension": 99424.03,
+          "netPensionPf": 3611.09,
+          "netPension": 93888.34,
+          "lumpSum": 588896.19,
+          "lumpTaxFree": 140243.46,
+          "lumpTaxableTaxed": 448652.73,
+          "lumpTaxableUntaxed": 0,
+          "fas": 168256.05,
+          "source": "1 Sep 2026 CSC iEstimator · 65/35"
+        },
+        "70-30": {
+          "key": "70-30",
+          "label": "70% pension / 30% lump",
+          "pensionPercent": 70,
+          "lumpPercent": 30,
+          "grossPension": 107072.03,
+          "netPensionPf": 3905.24,
+          "netPension": 101536.24,
+          "lumpSum": 504768.16,
+          "lumpTaxFree": 120208.67,
+          "lumpTaxableTaxed": 384559.49,
+          "lumpTaxableUntaxed": 0,
+          "fas": 168256.05,
+          "source": "1 Sep 2026 CSC iEstimator · 70/30"
+        }
+      },
+      "note": "All four election outputs and their tax components are read directly from the active CSC iEstimator PDFs."
+    },
+    "prudent-630": {
+      "key": "prudent-630",
+      "label": "Prudent sensitivity basis",
+      "shortLabel": "6 / 5 / 3",
+      "fundEarnings": 0.06,
+      "salaryGrowth": 0.05,
+      "cpi": 0.03,
+      "realFundEarnings": 0.029126213592232997,
+      "realSalaryGrowth": 0.01941747572815533,
+      "sourceStatus": "source-backed",
+      "sourceDate": "1 and 9 September 2026",
+      "elections": {
+        "100": {
+          "key": "100",
+          "label": "100% pension / no lump",
+          "pensionPercent": 100,
+          "lumpPercent": 0,
+          "grossPension": 147713.96,
+          "netPensionPf": 5214.45,
+          "netPension": 135575.7,
+          "lumpSum": 0,
+          "lumpTaxFree": 0,
+          "lumpTaxableTaxed": 0,
+          "lumpTaxableUntaxed": 0,
+          "fas": 162485.36,
+          "source": "9 Sep 2026 CSC iEstimator · 100% pension · 6/5/3"
+        },
+        "60-40": {
+          "key": "60-40",
+          "label": "60% pension / 40% lump",
+          "pensionPercent": 60,
+          "lumpPercent": 40,
+          "grossPension": 88571.01,
+          "netPensionPf": 3102.79,
+          "netPension": 80672.54,
+          "lumpSum": 649520.78,
+          "lumpTaxFree": 177975.75,
+          "lumpTaxableTaxed": 471545.03,
+          "lumpTaxableUntaxed": 0,
+          "fas": 162380.2,
+          "source": "1 Sep 2026 CSC iEstimator · 60/40 · 6/5/3"
+        },
+        "65-35": {
+          "key": "65-35",
+          "label": "65% pension / 35% lump",
+          "pensionPercent": 65,
+          "lumpPercent": 35,
+          "grossPension": 95951.93,
+          "netPensionPf": 3386.67,
+          "netPension": 88053.42,
+          "lumpSum": 568330.69,
+          "lumpTaxFree": 155728.77,
+          "lumpTaxableTaxed": 412601.91,
+          "lumpTaxableUntaxed": 0,
+          "fas": 162380.2,
+          "source": "1 Sep 2026 CSC iEstimator · 65/35 · 6/5/3"
+        },
+        "70-30": {
+          "key": "70-30",
+          "label": "70% pension / 30% lump",
+          "pensionPercent": 70,
+          "lumpPercent": 30,
+          "grossPension": 103332.85,
+          "netPensionPf": 3670.55,
+          "netPension": 95434.3,
+          "lumpSum": 487140.59,
+          "lumpTaxFree": 133481.8,
+          "lumpTaxableTaxed": 353658.78,
+          "lumpTaxableUntaxed": 0,
+          "fas": 162380.2,
+          "source": "1 Sep 2026 CSC iEstimator · 70/30 · 6/5/3"
+        }
+      },
+      "note": "All four elections are direct CSC outputs. The 60/40, 65/35 and 70/30 estimates use the 1 September snapshot and FAS $162,380.20; the 100% pension estimate uses the later 9 September snapshot and FAS $162,485.36."
+    }
+  },
+  "railA": {
+    "grossPension": 78382.04,
+    "netPension": 76041.68,
+    "lumpSum": 574801.66,
+    "hostplus": 317447.66,
+    "capital": 892249.32,
+    "dbSpecialValue": 1254112.64,
+    "poolA": 840887.36,
+    "poolC": 51361.96,
+    "fas": 143700.42,
+    "lumpTaxFree": 141581.47,
+    "lumpTaxableTaxed": 433220.2,
+    "lumpTaxableUntaxed": 0,
+    "tbcHeadroom": 845887.36,
+    "tbcExcess": 0,
+    "washTaxableShare": 0.7536864107177421
+  }
+}

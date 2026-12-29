@@ -14,7 +14,7 @@ export async function readDashboardSource() {
     for (const { fileName } of ts.preProcessFile(text).importedFiles) {
       if (!fileName.startsWith(".")) continue;
       const dependency = new URL(fileName, file);
-      if (!["engine/", "ui/", "data/"].some(dir => dependency.href.startsWith(app.href + dir))) continue;
+      if (dependency.href !== app.href + "retirement-core" && !["engine/", "ui/", "data/"].some(dir => dependency.href.startsWith(app.href + dir))) continue;
       const source = [".ts", ".tsx"].map(ext => new URL(dependency.href + ext)).find(existsSync);
       if (!source) throw new Error("Unresolved dashboard import " + dependency.href);
       await visit(source);

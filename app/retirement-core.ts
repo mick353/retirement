@@ -1,5 +1,29 @@
-export const HOSTPLUS_STARTING_BALANCE = 24_522;
-export const HOSTPLUS_BASELINE_RETURN = 0.08;
+// Frozen model assumptions. The revision identifies the source calculation,
+// independent of the packaging release. Never roll to a future year implicitly.
+const rules20261220 = {
+  revision: "2026-12-20.2",
+  resident: {
+    "2026-27": { from: "2026-07-01", firstRate: .15 },
+    "2027-28": { from: "2027-07-01", firstRate: .14 },
+  },
+  thresholds: [18_200, 45_000, 135_000, 190_000],
+  upperRates: [.30, .37, .45],
+  comparisonLevy: .02,
+  minimum: [[65, .04], [75, .05], [80, .06], [85, .07], [90, .09], [95, .11]],
+  finalRate: .14,
+  transferCap: 2_100_000,
+  planningBuffer: 5_000,
+  standardAnnualWash: 130_000,
+  poolCDrag: .0035,
+  hostplus: { opening: 317_447.66, starting: 24_522, baselineReturn: .08 },
+} as const;
+
+// Keep prior rule sets callable when adding a later revision.
+export const RULE_LIBRARY = { [rules20261220.revision]: rules20261220 } as const;
+export const MODEL_RULES = RULE_LIBRARY["2026-12-20.2"];
+
+export const HOSTPLUS_STARTING_BALANCE = MODEL_RULES.hostplus.starting;
+export const HOSTPLUS_BASELINE_RETURN: number = MODEL_RULES.hostplus.baselineReturn;
 
 type ProjectionPeriod = {
   sacrificeFraction: number;
@@ -42,13 +66,10 @@ export function projectHostplusAt60(
 }
 
 export function abpMinimumRateAtAgeOn1July(age: number) {
-  if (age < 65) return 0.04;
-  if (age < 75) return 0.05;
-  if (age < 80) return 0.06;
-  if (age < 85) return 0.07;
-  if (age < 90) return 0.09;
-  if (age < 95) return 0.11;
-  return 0.14;
+  for (const [exclusiveAge, rate] of MODEL_RULES.minimum) {
+    if (age < exclusiveAge) return rate;
+  }
+  return MODEL_RULES.finalRate;
 }
 
 export function firstFinancialYearMinimum(
@@ -355,12 +376,12 @@ export function fundingMissTimeline(paths: PathFundingMisses[], kind: FundingMis
  * Pool B, one-off and policy-aware workbench ledger until that richer domain
  * can be migrated with its own parity contract.
  */
-export const RETIREMENT_ENGINE_VERSION = "2026-12-20.2";
-export const TRANSFER_BALANCE_CAP = 2_100_000;
-export const TRANSFER_BALANCE_BUFFER = 5_000;
-export const HOSTPLUS_OPENING_ANCHOR = 317_447.66;
-export const PSS_WASH_ANNUAL_LIMIT = 130_000;
-export const POOL_C_MODELLED_DRAG = 0.0035;
+export const RETIREMENT_ENGINE_VERSION = MODEL_RULES.revision;
+export const TRANSFER_BALANCE_CAP = MODEL_RULES.transferCap;
+export const TRANSFER_BALANCE_BUFFER = MODEL_RULES.planningBuffer;
+export const HOSTPLUS_OPENING_ANCHOR = MODEL_RULES.hostplus.opening;
+export const PSS_WASH_ANNUAL_LIMIT = MODEL_RULES.standardAnnualWash;
+export const POOL_C_MODELLED_DRAG = MODEL_RULES.poolCDrag;
 
 export type PssElectionKey = "60-40" | "65-35" | "70-30" | "100";
 export type PssProjectionBasisKey = "source-825" | "prudent-630";
@@ -735,20 +756,22 @@ export function abpMinimumRateForEndingAge(age: number) {
   return abpMinimumRateAtAgeOn1July(Math.max(0, age - 1));
 }
 
-export type TaxYear = "2026-27" | "2027-28";
+export type TaxYear = keyof typeof MODEL_RULES.resident;
 
 export function incomeTax(gross: number, year: TaxYear) {
-  const lowerRate = year === "2026-27" ? 0.15 : 0.14;
+  const [a, b, c, d] = MODEL_RULES.thresholds;
+  const [second, third, top] = MODEL_RULES.upperRates;
+  const lowerRate = MODEL_RULES.resident[year === "2026-27" ? year : "2027-28"].firstRate;
   let tax = 0;
-  if (gross > 18_200) tax += (Math.min(gross, 45_000) - 18_200) * lowerRate;
-  if (gross > 45_000) tax += (Math.min(gross, 135_000) - 45_000) * 0.30;
-  if (gross > 135_000) tax += (Math.min(gross, 190_000) - 135_000) * 0.37;
-  if (gross > 190_000) tax += (gross - 190_000) * 0.45;
+  if (gross > a) tax += (Math.min(gross, b) - a) * lowerRate;
+  if (gross > b) tax += (Math.min(gross, c) - b) * second;
+  if (gross > c) tax += (Math.min(gross, d) - c) * third;
+  if (gross > d) tax += (gross - d) * top;
   return Math.max(0, tax);
 }
 
 export function salaryNet(gross: number, year: TaxYear) {
-  return gross - incomeTax(gross, year) - gross * 0.02;
+  return gross - incomeTax(gross, year) - gross * MODEL_RULES.comparisonLevy;
 }
 
 export function grossForNet(target: number, year: TaxYear) {

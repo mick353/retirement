@@ -2,7 +2,7 @@
    Wash-only planning schedule. Separate interests preserve the original interest's component
    proportion; the merged method is retained only as an inefficient warning comparator. */
 const DBT_RATE=0.17;              // 15% + 2% Medicare on the taxed element to an adult non-dependant
-function computeWashPath(p,rows,W=STATE.wash){
+function computeWashPath(p: Profile,rows: LedgerRow[],W=STATE.wash){
   const sv=Number(p.dbSpecialValue??(p.grossPension||0)*16);
   const sourceGross=Math.max(0,Number(p.washSourceGross??p.lumpSum??0));
   const taxableShare=sourceGross>0?Math.max(0,Math.min(1,Number(p.lumpTaxableTaxed??0)/sourceGross)):0;

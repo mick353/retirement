@@ -14,9 +14,9 @@ const PSS_PROJECTION_BASES=Object.freeze({
   "source-825":{key:"source-825",label:"Current CSC source basis",shortLabel:"8.2 / 5 / 2.5",fundEarnings:.082,salaryGrowth:.05,cpi:.025,realFundEarnings:1.082/1.025-1,realSalaryGrowth:1.05/1.025-1,sourceStatus:"source-backed",sourceDate:"1 September 2026",elections:PSS_ELECTIONS},
   "prudent-630":{key:"prudent-630",label:"Prudent sensitivity basis",shortLabel:"6 / 5 / 3",fundEarnings:.06,salaryGrowth:.05,cpi:.03,realFundEarnings:1.06/1.03-1,realSalaryGrowth:1.05/1.03-1,sourceStatus:"source-backed",sourceDate:"1 and 9 September 2026",elections:PSS_PRUDENT_ELECTIONS}
 });
-function normaliseProjectionBasis(value){return RETIREMENT_ENGINE.normaliseProjectionBasis(value);}
-function normaliseElectionForBasis(basisKey,value){return RETIREMENT_ENGINE.normaliseElectionForBasis(basisKey,value);}
-function railBProfileForElection(key="60-40",basisKey="source-825"){
+function normaliseProjectionBasis(value: unknown){return RETIREMENT_ENGINE.normaliseProjectionBasis(value);}
+function normaliseElectionForBasis(basisKey: Basis,value: unknown){return RETIREMENT_ENGINE.normaliseElectionForBasis(basisKey,value);}
+function railBProfileForElection(key: Election="60-40",basisKey: Basis="source-825"): Profile{
   const opening=RETIREMENT_ENGINE.railBOpeningPosition(key,basisKey);
   const label=opening.lumpPercent>0?`${opening.pensionPercent} / ${opening.lumpPercent}`:"100% pension";
   const tbcHeadroom=Math.max(0,opening.tbcHeadroom-TBC_PLANNING_BUFFER);
@@ -34,7 +34,7 @@ function railBProfileForElection(key="60-40",basisKey="source-825"){
   };
 }
 
-const PROFILES = {
+const PROFILES: Record<"michael" | "custom",Profile> = {
   michael: {
     name:"Michael", retireAge:60,
     grossPension:78382, netPension:76042,
@@ -67,33 +67,33 @@ const PROFILES = {
 
 const V23_DEFAULT_CUSTOM_PROFILE={...PROFILES.custom};
 let customProfileBase=V23_DEFAULT_CUSTOM_PROFILE;
-const V23_CUSTOM_FIELDS={
+const V23_CUSTOM_FIELDS: Record<string,keyof ProfileInputs>={
   cf_retire:"retireAge",cf_grossPension:"grossPension",cf_netPension:"netPension",
   cf_lump:"lumpSum",cf_hostplus:"hostplus",cf_tbc:"tbc",cf_gap:"defaultGap",
   cf_floor:"floor",cf_target:"target",cf_strong:"strong"
 };
-const V23_CUSTOM_PSS_FIELDS=["grossPension","netPension","lumpSum"];
-const V23_DATED_OPENING_FIELDS=[...V23_CUSTOM_PSS_FIELDS,"hostplus"];
+const V23_CUSTOM_PSS_FIELDS: (keyof ProfileInputs)[]=["grossPension","netPension","lumpSum"];
+const V23_DATED_OPENING_FIELDS: (keyof ProfileInputs)[]=[...V23_CUSTOM_PSS_FIELDS,"hostplus"];
 
-function validateCustomProfileInputs(inputs){
-  const entries=Object.values(V23_CUSTOM_FIELDS).map(key=>[key,inputs?.[key]]);
-  return Object.fromEntries(entries.filter(([key,value])=>Number.isFinite(value)&&value>=0&&
-    (key!=="retireAge"||(Number.isInteger(value)&&value>=55&&value<=70))));
+function validateCustomProfileInputs(inputs: CustomInputs): CustomInputs{
+  const entries: [keyof ProfileInputs,number|undefined][]=Object.values(V23_CUSTOM_FIELDS).map(key=>[key,inputs?.[key]]);
+  return Object.fromEntries(entries.filter(([key,value])=>Number.isFinite(value)&&value!>=0&&
+    (key!=="retireAge"||(Number.isInteger(value)&&value!>=55&&value!<=70))));
 }
 
-function profileWithCustomInputs(base,inputs){
+function profileWithCustomInputs(base: Profile,inputs: CustomInputs): Profile{
   const overrides=validateCustomProfileInputs(inputs);
-  const profile={...base,...overrides};
+  const profile: Profile={...base,...overrides};
   if(!Object.keys(overrides).length)return profile;
   profile.customInputs=overrides;
   const customAge=Object.hasOwn(overrides,"retireAge")&&overrides.retireAge!==base.retireAge;
   const datedInputs=V23_DATED_OPENING_FIELDS.every(key=>Object.hasOwn(overrides,key));
-  if(customAge&&(!datedInputs||(overrides.retireAge<60&&overrides.hostplus!==0))){
+  if(customAge&&(!datedInputs||(overrides.retireAge!<60&&overrides.hostplus!==0))){
     profile.pendingRetireAge=profile.retireAge;
     profile.retireAge=base.retireAge;
     for(const key of V23_DATED_OPENING_FIELDS)profile[key]=base[key];
   }
-  if(["grossPension","lumpSum","hostplus","tbc"].some(key=>profile[key]!==base[key])){
+  if(["grossPension","lumpSum","hostplus","tbc"].some(key=>profile[key as keyof ProfileInputs]!==base[key as keyof ProfileInputs])){
     const total=profile.lumpSum+profile.hostplus;
     profile.dbSpecialValue=profile.grossPension*16;
     const headroom=Math.max(0,profile.tbc-profile.dbSpecialValue);
@@ -115,17 +115,17 @@ function profileWithCustomInputs(base,inputs){
   return profile;
 }
 
-function customSourceProfile(election,basis){
+function customSourceProfile(election: Election|null,basis: Basis){
   return election?railBProfileForElection(election,basis):V23_DEFAULT_CUSTOM_PROFILE;
 }
 
-function restoreCustomInputs(inputs){
+function restoreCustomInputs(inputs: CustomInputs){
   STATE.customProfileInputs=validateCustomProfileInputs(inputs);
   PROFILES.custom=profileWithCustomInputs(customProfileBase,STATE.customProfileInputs);
 }
 
-function planningInputsOnly(inputs){
+function planningInputsOnly(inputs: CustomInputs|undefined): CustomInputs{
   const dated=inputs?.retireAge!==undefined&&inputs.retireAge!==60;
   const openingFields=dated?V23_DATED_OPENING_FIELDS:V23_CUSTOM_PSS_FIELDS;
-  return Object.fromEntries(Object.entries(inputs||{}).filter(([key])=>key!=="retireAge"&&!openingFields.includes(key)));
+  return Object.fromEntries(Object.entries(inputs||{}).filter(([key])=>key!=="retireAge"&&!openingFields.includes(key as keyof ProfileInputs)));
 }
