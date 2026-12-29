@@ -1,12 +1,12 @@
 const CACHE_PREFIX = "robinson-retirement-pages-";
-const CACHE = `${CACHE_PREFIX}v16674443811387609302`;
+const CACHE = `${CACHE_PREFIX}v17266662198847709316`;
 const SCOPE = new URL(self.registration.scope);
 const scopedUrl = (path = "") => new URL(path, SCOPE).toString();
 const REPORT_PAGES = ["deep-model", "atlas", "atlas-prototype", "model-reference"];
 const APP_SHELL = [
-  ...REPORT_PAGES.map(page => scopedUrl(`${page}.html?v=16674443811387609302`)),
-  scopedUrl("atlas.css?v=16674443811387609302"), scopedUrl("atlas.js?v=16674443811387609302"), scopedUrl("atlas-entry.js?v=16674443811387609302"),
-  scopedUrl("retirement-engine.js?v=16674443811387609302"), scopedUrl("model-reference.txt?v=16674443811387609302"),
+  ...REPORT_PAGES.map(page => scopedUrl(`${page}.html?v=17266662198847709316`)),
+  scopedUrl("atlas.css?v=17266662198847709316"), scopedUrl("atlas.js?v=17266662198847709316"), scopedUrl("atlas-entry.js?v=17266662198847709316"),
+  scopedUrl("retirement-engine.js?v=17266662198847709316"), scopedUrl("model-reference.txt?v=17266662198847709316"),
   scopedUrl("vendor/chart.umd.js"), scopedUrl("manifest.webmanifest"), scopedUrl("favicon.svg"),
 ];
 

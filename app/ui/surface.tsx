@@ -59,7 +59,7 @@ function SurfaceWithdrawalComparison({ age, spend, withReserveDraw, withoutReser
     { title: "Use Pool C to cover gaps", rule: "Chart rule. The pension and Pool A pay first, then Pool C covers any gap it can.", result: withReserveDraw },
     { title: "Keep Pool C in reserve", rule: "Lab rule. Spending comes from the pension and Pool A. Pool C stays invested.", result: withoutReserveDraw },
   ];
-  return <div className="surface-policy-comparison" aria-label={`Withdrawal rules through age ${age}`}>
+  return <div className="surface-policy-comparison" role="group" aria-label={`Withdrawal rules through age ${age}`}>
     <p>Same target of {money(spend)} a year. Spending figures cover age 60 to {age} in today's dollars.</p>
     <div className="surface-policy-grid">
       {policies.map(({ title, rule, result }) => {
@@ -317,7 +317,7 @@ export function DecisionSurface({ rail, spend, realReturn, targetAge, theme, onA
       </div>
       <Badge tone="modelled">Modelled in today's dollars</Badge>
     </div>
-    <div className="surface-current" aria-label="Current plan investment balances">
+    <div className="surface-current" role="group" aria-label="Current plan investment balances">
       <p><b>Current plan</b> · {money(spend)} net spending a year · {pct(realReturn, 2)} real return after inflation · target age {targetAge}</p>
       <SurfaceWithdrawalComparison age={targetAge} spend={spend} withReserveDraw={current} withoutReserveDraw={reserveOnly} />
     </div>
