@@ -19,7 +19,8 @@ function printSelectedPack(){
     .map(id=>document.getElementById(id)).filter(details=>details&&!details.open):[];
   openedForPrint.forEach(details=>{details.open=true;});
   // render every included page so its DOM + charts exist while it is visible
-  if(packMode)pages.forEach(id=>{if(PAGE_RENDERERS[id]){try{PAGE_RENDERERS[id]();}catch(e){}}});
+  if(pages.includes("page-probability")&&(packMode||probabilityTimer!==null))renderProbability(true);
+  if(packMode)pages.forEach(id=>{if(id!=="page-probability"&&PAGE_RENDERERS[id]){try{PAGE_RENDERERS[id]();}catch(e){}}});
   // force every chart to redraw at its now-visible size, animation off, before the print snapshot
   const settle=()=>{try{Object.values(STATE.charts||{}).forEach(c=>{if(c&&c.resize){c.resize();c.update("none");}});}catch(e){}};
   requestAnimationFrame(()=>requestAnimationFrame(settle));
@@ -131,6 +132,7 @@ function showPage(id){
   const page=document.getElementById(id);
   if(page)page.classList.add("active");
   document.querySelectorAll(`nav.side a[data-page="${id.replace(/^page-/,"")}"]`).forEach(l=>{l.classList.add("active");l.setAttribute("aria-current","page");const details=l.closest("details");if(details)details.open=true;});
+  cancelProbability();
   currentPage=id;
   const summary=document.getElementById("v23-decision-summary");
   if(summary)summary.hidden=id!=="page-decisionbrief";

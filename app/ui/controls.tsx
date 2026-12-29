@@ -7,7 +7,7 @@ export function AdjustableControl({ label, value, min, max, step, baseline, scal
   return (
     <label className="precision-control">
       <span>{label}<b>{format(value)}</b></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <input type="range" aria-label={label} aria-valuetext={format(value)} min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
       <div className="precision-entry">
         <button type="button" aria-label={`Decrease ${label}`} onClick={() => set((value - step) * scale)}>−</button>
         <PlanNumberInput ariaLabel={`${label} precise value`} value={displayValue} min={min * scale} max={max * scale}

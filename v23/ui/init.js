@@ -7,6 +7,9 @@ function init(){
   applyStateToInputs();
   applyChartTheme();
   wireNav();
+  window.addEventListener("beforeprint",()=>{
+    if(probabilityTimer!==null)renderProbability(true);
+  });
   wireProfileControls();
   wirePlanControls();
   wireSliders();

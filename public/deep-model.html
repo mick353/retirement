@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <title>Robinson Retirement Dashboard V23 — Guardrails · Decision Brief · Three-Pool</title>
 <script src="./vendor/chart.umd.js"></script>
-<script src="./retirement-engine.js?v=14867491486603325998"></script>
+<script src="./retirement-engine.js?v=16674443811387609302"></script>
 <style>
 /* ROBINSON RETIREMENT — DRAMATIC VISUAL REDESIGN v21 */
 
@@ -219,6 +219,9 @@ nav.side a.spending-control-link.active{color:var(--text);border-color:var(--acc
 main{display:flex;flex-direction:column;gap:16px;min-width:0}
 section.page{display:none;flex-direction:column;gap:14px}
 section.page.active{display:flex}
+#pr_results{display:contents}
+/* Do not transition inherited visibility while swapping pending/finished results, even in reduced-motion mode. */
+#pr_results,#pr_results *{transition-property:none}
 body.print-pack section.page{display:none}
 body.print-pack section.page.print-pack-include{display:flex}
 
@@ -1853,6 +1856,8 @@ main{min-width:0;}
     </section>
 
     <section class="page" id="page-probability">
+      <div id="pr_status" role="status" hidden></div>
+      <div id="pr_results">
       <div class="grid-2">
         <div class="panel">
           <h2>Target-hit frequency by real return</h2>
@@ -1864,6 +1869,7 @@ main{min-width:0;}
         </div>
       </div>
       <div class="panel"><h2>Simulation summary</h2><table id="pr_tbl"></table></div>
+      </div>
     </section>
 
     <section class="page" id="page-tornado">
@@ -2871,7 +2877,9 @@ function modelPercentile(sorted,q){
   if(q===.5)return (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
   return sorted[Math.floor((sorted.length-1)*q)];
 }
-function runMC(opts){
+// Yield only between complete paths. Both interactive and synchronous consumers
+// use the same path order, seed arithmetic, ledger and floating-point operations.
+function* samplePaths(opts){
   const p=opts.profile||getProfile();
   const N=opts.runs??STATE.runs;
   const startAge=p.retireAge;const endAge=opts.endAge??95;
@@ -2885,6 +2893,7 @@ function runMC(opts){
   const samples=[];for(let y=0;y<years;y++)samples.push(new Float64Array(N));
   const funding=opts.includeFunding?RETIREMENT_ENGINE.fundingPathCounts(years):null;
   for(let r=0;r<N;r++){
+    if(r>0&&r%64===0)yield;
     const random=seededRandom(STATE.simulationSeed+r*7919+Math.round(p.lumpSum||0));
     const seq=[];for(let y=0;y<years;y++){const z=gauss(random);const ret=Math.max(-.55,Math.min(.45,mean+sd*z));seq.push({A:ret,B:ret*0.85});}
     const sim=runModel({profile:p,endAge,annualReturns:seq,gapBands,gapGrowth,spendMode,spendReturnPct,oneOff,
@@ -2892,13 +2901,21 @@ function runMC(opts){
     for(let y=0;y<years;y++)samples[y][r]=sim.rows[y].total;
     if(funding)RETIREMENT_ENGINE.countFundingPath(funding,spendingYears(sim.rows),p.floor*1000,STATE.essentialSpending);
   }
+  const targetIdx=STATE.targetAge-startAge;
+  const samplesAtTarget=Array.from(samples[Math.min(targetIdx,years-1)]);
+  return {p,N,years,startAge,samples,samplesAtTarget,funding};
+}
+
+function runMC(opts){
+  const paths=samplePaths(opts);
+  let step=paths.next();
+  while(!step.done)step=paths.next();
+  const {p,N,years,startAge,samples,samplesAtTarget,funding}=step.value;
   const pcts=[10,25,50,75,90];const result=pcts.map(()=>[]);
   for(let y=0;y<years;y++){
     const arr=Array.from(samples[y]).sort((a,b)=>a-b);
     pcts.forEach((p,i)=>result[i].push(modelPercentile(arr,p/100)));
   }
-  const targetIdx=STATE.targetAge-startAge;
-  const samplesAtTarget=Array.from(samples[Math.min(targetIdx,years-1)]);
   const targets=[p.floor*1000,p.target*1000,p.strong*1000,2_000_000];
   const probs=targets.map(T=>samplesAtTarget.filter(v=>v>=T).length/N);
   return{years,pcts,percentiles:result,samplesAtTarget,probs,targets,startAge,samples,funding};
@@ -4332,24 +4349,72 @@ function renderStress(){
 }
 
 /* ========== PROBABILITY ========== */
-function renderProbability(){
-  const p=getProfile();const tc=getThemeColors();const ta=STATE.targetAge;const idx=tIdx();
-  const mc=runMC({profile:p,runs:STATE.runs,mean:STATE.likely,sd:STATE.vol});
+// This view needs raw balances, never sorted annual percentiles. Retain the
+// likely-return sample and only one sensitivity sample at a time.
+function* probabilityResults(){
+  const p=getProfile();
+  const mc=yield* samplePaths({profile:p});
+  const returnRates=[];const byReturn=[];
+  for(let r=0.03;r<=0.09+1e-9;r+=0.01){
+    returnRates.push(r);
+    const {samplesAtTarget:s}=yield* samplePaths({profile:p,mean:r});
+    byReturn.push({
+      floor:s.filter(v=>v>=p.floor*1000).length/s.length*100,
+      target:s.filter(v=>v>=p.target*1000).length/s.length*100,
+      strong:s.filter(v=>v>=p.strong*1000).length/s.length*100
+    });
+  }
+  return {p,mc,returnRates,byReturn};
+}
+
+// Only one continuation can be queued. A changed plan or navigation drops it
+// before any further paths are sampled. Print snapshots must finish inline.
+let probabilityTimer=null;
+function cancelProbability(){
+  if(probabilityTimer!==null)clearTimeout(probabilityTimer);
+  probabilityTimer=null;
+}
+function renderProbability(immediate=false){
+  cancelProbability();
+  const status=document.getElementById("pr_status");
+  const results=document.getElementById("pr_results");
+  results.style.visibility="hidden";
+  document.getElementById("pr_tbl").replaceChildren();
+  status.hidden=false;
+  status.textContent="Calculating simulation results…";
+  const job=probabilityResults();
+  function advance(){
+    // Queue first so the browser timer delay overlaps this slice of work.
+    if(!immediate)probabilityTimer=setTimeout(advance,0);
+    try{
+      const deadline=immediate?Infinity:performance.now()+10;
+      do{
+        const step=job.next();
+        if(step.done){
+          cancelProbability();
+          displayProbability(step.value);
+          results.style.visibility="";
+          status.hidden=true;
+          status.textContent="";
+          return;
+        }
+      }while(immediate||performance.now()<deadline);
+    }catch(error){
+      cancelProbability();
+      status.textContent="Simulation failed. Check your settings and retry.";
+      throw error;
+    }
+  }
+  if(immediate)advance();
+  else probabilityTimer=setTimeout(advance,0);
+}
+function displayProbability({p,mc,returnRates,byReturn}){
+  const tc=getThemeColors();const ta=STATE.targetAge;
   const samples=mc.samplesAtTarget;
   const outcomes=[v=>v>0,v=>v>=p.floor*1000,v=>v>=p.target*1000,v=>v>=p.strong*1000,v=>v>=2_000_000];
   const frequency=(balances,meets)=>balances.filter(meets).length/balances.length*100;
   const pcts=outcomes.map(meets=>Math.round(frequency(samples,meets)));
   const labels=["Any capital","≥ floor","≥ target","≥ strong","≥ "+fmt$(2_000_000)];
-  const returnRates=[];for(let r=0.03;r<=0.09+1e-9;r+=0.01)returnRates.push(r);
-  const byReturn=returnRates.map(r=>{
-    const run=runMC({profile:p,runs:STATE.runs,mean:r,sd:STATE.vol,gapBands:STATE.gapBands});
-    const s=run.samplesAtTarget;
-    return {
-      floor:s.filter(v=>v>=p.floor*1000).length/s.length*100,
-      target:s.filter(v=>v>=p.target*1000).length/s.length*100,
-      strong:s.filter(v=>v>=p.strong*1000).length/s.length*100
-    };
-  });
   makeChart("pr_byreturn",{type:"line",data:{labels:returnRates.map(r=>(r*100).toFixed(0)+"%"),datasets:[
     {label:"Sample ≥ floor",data:byReturn.map(r=>r.floor),borderColor:tc.good,tension:.2,pointRadius:3},
     {label:"Sample ≥ target",data:byReturn.map(r=>r.target),borderColor:tc.acc3,tension:.2,pointRadius:3},
@@ -6234,7 +6299,8 @@ function printSelectedPack(){
     .map(id=>document.getElementById(id)).filter(details=>details&&!details.open):[];
   openedForPrint.forEach(details=>{details.open=true;});
   // render every included page so its DOM + charts exist while it is visible
-  if(packMode)pages.forEach(id=>{if(PAGE_RENDERERS[id]){try{PAGE_RENDERERS[id]();}catch(e){}}});
+  if(pages.includes("page-probability")&&(packMode||probabilityTimer!==null))renderProbability(true);
+  if(packMode)pages.forEach(id=>{if(id!=="page-probability"&&PAGE_RENDERERS[id]){try{PAGE_RENDERERS[id]();}catch(e){}}});
   // force every chart to redraw at its now-visible size, animation off, before the print snapshot
   const settle=()=>{try{Object.values(STATE.charts||{}).forEach(c=>{if(c&&c.resize){c.resize();c.update("none");}});}catch(e){}};
   requestAnimationFrame(()=>requestAnimationFrame(settle));
@@ -6346,6 +6412,7 @@ function showPage(id){
   const page=document.getElementById(id);
   if(page)page.classList.add("active");
   document.querySelectorAll(`nav.side a[data-page="${id.replace(/^page-/,"")}"]`).forEach(l=>{l.classList.add("active");l.setAttribute("aria-current","page");const details=l.closest("details");if(details)details.open=true;});
+  cancelProbability();
   currentPage=id;
   const summary=document.getElementById("v23-decision-summary");
   if(summary)summary.hidden=id!=="page-decisionbrief";
@@ -7337,6 +7404,9 @@ function init(){
   applyStateToInputs();
   applyChartTheme();
   wireNav();
+  window.addEventListener("beforeprint",()=>{
+    if(probabilityTimer!==null)renderProbability(true);
+  });
   wireProfileControls();
   wirePlanControls();
   wireSliders();
