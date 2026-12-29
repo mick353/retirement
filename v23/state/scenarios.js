@@ -45,7 +45,7 @@ function applyScenarioState(s){
   }
   restoreSpendingDrafts(s);
   syncFlatSpendBand();
-  applyStateToInputs();updateLabels();renderBandRows();rerenderAll();saveState();
+  applyStateToInputs();updateLabels();renderBandRows();rerenderAll();return saveState();
 }
 function slotKey(slot){return `v23_slot_${slot}`;}
 function legacySlotKey(slot){return `v21c1_slot_${slot}`;}

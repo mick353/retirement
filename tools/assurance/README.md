@@ -1,0 +1,22 @@
+# V25 independent arithmetic assurance
+
+Run these commands in the checkout after npm run build:engine. They use the generated browser engine and workbench, plus the actual TypeScript simulation and VR modules. Rebuild before measuring a different revision. These tools neither change the application nor read user plans.
+
+    node --test tests/v25-assurance.test.mjs
+    node tools/assurance/matrix.mjs
+    python tools/assurance/oracle.py
+
+The Node tests belong to the standard suite. The full matrix and Python 3.10+ arithmetic comparison are additional local release gates. The verifier uses only the Python standard library and the existing Node project dependencies. The optional positional argument to oracle.py is an offline source receipt. Keep the receipt and original PDFs outside both repositories and deployment packages.
+
+## What each gate measures
+
+* The full deterministic matrix covers both CSC bases, four elections per basis, both reserve policies, eight constant returns and 801 spending levels from $76,000 to $300,000 inclusive. It checks cash and funding identities at every birthday in 102,528 distinct 35-year flat projections. These are constructed cases, not independent market histories or forecasts. The largest allowed absolute residual is $0.000001.
+* The standard Node checks cover boundary budgets, 500 generated plans with varying ages, drag, balances and return sequences, and one-year restarts. Six single-fault mutations run in memory. They address early age steps, missing drag, double reinvestment, unsupported spending, loss-year overdraw and missing reserve proceeds. A stale mutation site or compilation error fails the test. Six detected faults do not establish complete mutation coverage.
+* observe.mjs reports actual outputs. oracle.py never imports production formulas or uses production closing balances as subsequent expected inputs. It computes independent 42-digit decimal projections and checks amounts before display rounding to $0.000001 absolute tolerance. The stochastic replay uses a separate Python generator, binary64 transcendental functions and decimal cash calculations. The Command Centre clamps the normal inputs and uses nearest ranks. The workbench uses lower ranks with an averaged median for even samples. Paths use their own existing offsets. The selected streams require no tail substitutions. A reproducible path is not evidence of a calibrated probability model.
+* The independent workbench cases include opening health costs, phased one-offs, age bands, accumulation balances, adaptive guardrails, reserve constraints, ceiling transfers and pension surplus. The verifier checks 144 deterministic flat and 120 workbench plans plus 960 seeded trajectories. It compares all three investment estate chart series, two source-limited wash methods, both salary comparison years, 126 commencement cases, 192 illustrative VR outcomes and 36 workbook-style Hostplus projections.
+* The CSC fixtures reflect the March 2026 Rail A and September 2026 Rail B i-Estimator documents. The prudent all-pension projection uses 9 September despite the earlier filename. Net pensions annualise the displayed threshold-claiming fortnightly amount by 26. Preserve one-cent differences between components and the quoted total for Rail A and the two affected prudent elections. The workbench uses rounded special value for residual headroom, while the opening allocation uses cents. The distinct calculations are intentional compatibility checks.
+* A private source receipt is a JSON array with one record per election, the basis and key used by SOURCE, the document date in D/M/YYYY format and grossPension, netPension, lumpSum, lumpTaxFree, lumpTaxableTaxed, lumpTaxableUntaxed and fas as decimal strings. The verifier checks identities, dates and all seven amounts exactly. Without it, embedded snapshots still run, but no current source read is claimed.
+
+## Interpretation
+
+These checks verify selected model behaviour against separately implemented assumptions. They do not validate future returns, statutory eligibility, current provider balances, legal tax liability, missing Hostplus tax components or every possible policy combination. The Python implementation is separate software within this project, not an external professional audit. Preserve existing historical fixtures. Investigate any variance before changing the oracle, production code or source assumptions.

@@ -1,13 +1,13 @@
 import { Badge, CollapsiblePanel, SectionHeading } from "./controls";
 
 export const SOURCES = [
-  ["00_READ_FIRST_RETIREMENT_BASELINE_2026-09-09.md", "Authority map", "Current"],
-  ["Robinson_Retirement_Master_2026-09-09.md", "Dual-rail master reference", "Authoritative"],
+  ["00_READ_FIRST_RETIREMENT_BASELINE_2026-09-10.md", "Authority map", "Current"],
+  ["Robinson_Retirement_Master_2026-09-10.md", "Dual-rail master reference", "Authoritative"],
   ["Robinson_Retirement_Spending_Estate_Frontier_Analysis_2026-07-18.md", "Historical Rail B spending / estate research", "Superseded inputs"],
   ["Robinson_Retirement_V23_Workbench_OFFLINE.html", "2 September offline reference snapshot", "Reference"],
   ["Robinson_Retirement_ModelV5.0_Baseline_2026-07-18.xlsx", "Historical three-pool optimiser workbook", "Rail A mechanics"],
   ["PSS_Defined_Benefit_Calculator_V8_Baseline_2026-07-18.xlsx", "Historical net-pension calculator", "Rail A mechanics"],
-  ["00_SUPPLEMENTARY/PSS_Source_Docs/README_CURRENT_SOURCE_STATUS_2026-09-09.md", "Current PSS source and evidence-status guide", "Current"],
+  ["00_SUPPLEMENTARY/PSS_Source_Docs/README_CURRENT_SOURCE_STATUS_2026-09-10.md", "Current PSS source and evidence-status guide", "Current"],
   ["00_SUPPLEMENTARY/PSS_Source_Docs/i-Estimator-1-9-2026_60-40.pdf", "September 60/40 election source", "Rail B source"],
   ["00_SUPPLEMENTARY/PSS_Source_Docs/i-Estimator-1-9-2026_65-35.pdf", "September 65/35 election source", "Rail B source"],
   ["00_SUPPLEMENTARY/PSS_Source_Docs/i-Estimator-1-9-2026_70-30.pdf", "September 70/30 election source", "Rail B source"],
@@ -20,13 +20,13 @@ export const SOURCES = [
   ["00_SUPPLEMENTARY/PSS_Source_Docs/Paystub_2026_08_26.pdf", "Prior payroll and backpay evidence supporting the corrected salary lineage", "Supporting evidence"],
   ["00_SUPPLEMENTARY/PSS_Source_Docs/PSS_Annual_Statement_2025_2025-12-20.pdf", "Prior FAS, ABM and benefit components", "Historical source"],
   ["00_SUPPLEMENTARY/PSS_Source_Docs/Statement 2026.pdf", "Annual statement still reports the superseded $131,437 birthday salary; retain as disputed until CSC reissues", "Pending reissue"],
-  ["00_SUPPLEMENTARY/Research_Reports/Robinson_PSSDB_VR_Deep_Research_2026-07-18.md", "VR mechanics and models", "Specialist"],
-  ["00_SUPPLEMENTARY/Research_Reports/Robinson_NCC_Wash_Drawdown_Research_2026-07-18.md", "NCC wash and draw sequencing", "Specialist"],
-  ["00_SUPPLEMENTARY/Research_Reports/Australian_Salary_Net_Gross_Analysis_2026-07-18.md", "Salary-equivalent bridge", "Reference"],
-  ["00_SUPPLEMENTARY/Research_Reports/Robinson_Global_Position_Deep_Analysis_2026-07-18.md", "Comparative retirement position", "Reference"],
-  ["00_SUPPLEMENTARY/Research_Reports/Robinson_Source_Folder_Recheck_2026-09-09.md", "Reconciliation and mismatch audit", "Audit"],
+  ["00_SUPPLEMENTARY/Research_Reports/Robinson_PSSDB_VR_Review_2026-09-10.md", "VR mechanics and models", "Specialist"],
+  ["00_SUPPLEMENTARY/Research_Reports/Robinson_NCC_Wash_Drawdown_Research_2026-09-10.md", "NCC wash and draw sequencing", "Specialist"],
+  ["00_SUPPLEMENTARY/Research_Reports/Australian_Salary_Net_Gross_Analysis_2026-09-10.md", "Salary-equivalent bridge", "Reference"],
+  ["00_SUPPLEMENTARY/Research_Reports/Robinson_Global_Position_Review_2026-09-10.md", "Comparative retirement position", "Reference"],
+  ["00_SUPPLEMENTARY/Research_Reports/Robinson_Source_Folder_Recheck_2026-09-10.md", "Reconciliation and mismatch audit", "Audit"],
   ["00_SUPPLEMENTARY/Research_Reports/Retirement_Analysis_AU_US_UK_2026-05-31.pdf", "International system comparison", "Reference"],
-  ["03-Robinson_Retirement_App_Link_2026-07-18.txt", "Current published site links", "Current"],
+  ["03-Robinson_Retirement_App_Link_2026-09-10.txt", "Current published site links", "Current"],
 ];
 
 export function Evidence() {

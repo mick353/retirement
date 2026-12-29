@@ -372,7 +372,7 @@ function pagesList(){return [...document.querySelectorAll("nav.side a[data-page]
 function wrapTables(){
   document.querySelectorAll("main table").forEach(tb=>{
     if(tb.closest(".v23-tblwrap"))return;
-    const w=el("div",{class:"v23-tblwrap"});
+    const w=el("div",{class:"v23-tblwrap",tabindex:"0",role:"region","aria-label":tb.caption?.textContent||tb.getAttribute("aria-label")||"Scrollable results table"});
     tb.parentNode.insertBefore(w,tb);w.appendChild(tb);
   });
 }

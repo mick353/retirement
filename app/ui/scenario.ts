@@ -38,6 +38,18 @@ export function sharedPageUrl(path: string, scenario: ScenarioState, theme?: The
   return `${siteAsset(path)}${path.includes("?") ? "&" : "?"}${sharedScenarioParams(scenario, theme, carryGoals)}`;
 }
 
+export function scenarioWrites(currentScenario: ScenarioState, washCycles: number) {
+  return {
+    "robinson-retirement-shared-scenario": JSON.stringify({
+      version: 7, defaultsVersion: SCENARIO_DEFAULTS_VERSION, updatedAt: new Date().toISOString(), ...currentScenario,
+    }),
+    [COMMAND_CENTRE_GOALS_STORAGE_KEY]: JSON.stringify({
+      investmentFloor: currentScenario.investmentFloor, laterCheckAge: currentScenario.laterCheckAge,
+    }),
+    [WASH_CYCLES_KEY]: String(washCycles),
+  };
+}
+
 // Keep the shared URL and browser preferences in step only after initial hydration.
 export function usePlanPersistence({
   currentScenario, scenarioHydrated, theme, section, scenarioTool, explorerPanel, visualView, washCycles,
@@ -54,9 +66,7 @@ export function usePlanPersistence({
   useEffect(() => {
     if (!scenarioHydrated) return;
     try {
-      localStorage.setItem("robinson-retirement-shared-scenario", JSON.stringify({ version: 7, defaultsVersion: SCENARIO_DEFAULTS_VERSION, updatedAt: new Date().toISOString(), ...currentScenario }));
-      localStorage.setItem(COMMAND_CENTRE_GOALS_STORAGE_KEY, JSON.stringify({ investmentFloor: currentScenario.investmentFloor, laterCheckAge: currentScenario.laterCheckAge }));
-      localStorage.setItem(WASH_CYCLES_KEY, String(washCycles));
+      for (const [key, value] of Object.entries(scenarioWrites(currentScenario, washCycles))) localStorage.setItem(key, value);
     } catch { /* local preference only */ }
     const query=new URLSearchParams(sharedScenarioParams(currentScenario,theme));
     query.set("section",section);

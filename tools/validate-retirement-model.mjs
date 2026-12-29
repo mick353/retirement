@@ -7,7 +7,6 @@ import ts from "typescript";
 const normalise = (source) => source.replace(/\r\n/g, "\n");
 import { readDashboardSource } from "./dashboard-source.mjs";
 const dashboardSource = await readDashboardSource();
-const entrySource = normalise(await readFile(new URL("../app/retirement-dashboard.tsx", import.meta.url), "utf8"));
 const coreSource = normalise(await readFile(new URL("../app/retirement-core.ts", import.meta.url), "utf8"));
 const browserEngineSource = normalise(await readFile(new URL("../public/retirement-engine.js", import.meta.url), "utf8"));
 const atlasHtml = normalise(await readFile(new URL("../public/atlas.html", import.meta.url), "utf8"));
@@ -42,30 +41,16 @@ const atlasEngine = engineAddress(atlasHtml);
 assert.ok(atlasEngine, "Atlas loads a versioned shared engine");
 assert.equal(engineAddress(v23Source), atlasEngine, "V23 and Atlas load the same shared engine");
 assert.ok(serviceWorker.includes(`scopedUrl("${atlasEngine}")`), "Offline installs cache that shared engine");
-const reactStub = { useEffect: () => undefined, useMemo: (factory) => factory(), useRef: () => ({ current: null }), useState: (value) => [value, () => undefined] };
 // Execute the same engine modules as the app. Keep browser-only components out of the VM.
 const modules = new Map();
-for (const name of ["engine/vr", "engine/simulation", "data/benchmarks", "ui/format"]) {
+for (const name of ["engine/vr", "engine/simulation", "ui/command-model"]) {
   const source = await readFile(new URL("../app/" + name + ".ts", import.meta.url), "utf8");
   modules.set("./" + name, runCommonJs(compile(source), dependency => {
     if (dependency === "../retirement-core") return core;
     throw new Error("Unexpected engine dependency " + dependency);
   }));
 }
-const dashboard = runCommonJs(
-  compile(`${entrySource}\nmodule.exports = { RAILS, PSS_ELECTIONS, PSS_PRUDENT_ELECTIONS, PSS_ELECTION_ORDER, PSS_PROJECTION_BASES, normaliseProjectionBasis, normaliseElectionForBasis, railBForElection, washOutcome };`),
-  (name) => {
-    if (modules.has(name)) return modules.get(name);
-    if (name.startsWith("./ui/")) return {};
-    if (name === "react") return reactStub;
-    if (name === "react/jsx-runtime") return { Fragment: Symbol("Fragment"), jsx: () => null, jsxs: () => null };
-    if (name === "./retirement-core") return core;
-    if (name === "./retirement-spending") return { SpendingSummary: () => null, SpendingTradeoffs: () => null };
-    if (name === "./retirement-ai" || name === "./retirement-payment-calendar") return { default: () => null };
-    throw new Error(`Unexpected dashboard dependency: ${name}`);
-  },
-);
-
+const dashboard = modules.get("./ui/command-model");
 Object.assign(dashboard, modules.get("./engine/vr"), modules.get("./engine/simulation"), { grossForNet: core.grossForNet });
 for (const age of [65, 75, 80, 85, 90, 95]) {
   assert.equal(core.abpMinimumRateForEndingAge(age), core.abpMinimumRateAtAgeOn1July(age - 1));

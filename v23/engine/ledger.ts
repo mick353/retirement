@@ -1,5 +1,5 @@
 /* ========== TBC ALLOCATION ENGINE ========== */
-function calcTBCAllocation(grossPension,lumpSum,otherSuper,tbc){
+function calcTBCAllocation(grossPension: number,lumpSum: number,otherSuper: number,tbc: number){
   const sv=Math.round(grossPension*16);
   const headroom0=Math.max(0,tbc-sv);
   const lumpToABP=Math.min(lumpSum,headroom0);
@@ -12,25 +12,25 @@ function calcTBCAllocation(grossPension,lumpSum,otherSuper,tbc){
     poolA:lumpToABP+otherToABP,poolB:lumpToAccum+otherToAccum,headroomFinal};
 }
 
-function initialHeadroom(p,tbcAlloc){
+function initialHeadroom(p: Profile,tbcAlloc: ReturnType<typeof calcTBCAllocation>){
   const specialValue=p.customInputs?(p.dbSpecialValue??tbcAlloc.sv):tbcAlloc.sv;
   return p.poolA_day1!==undefined
     ? Math.max(0,p.tbc-specialValue-p.poolA_day1-(p.tsbBuffer??0))
     : tbcAlloc.headroomFinal;
 }
 
-function withdrawFromPools(amount,abp,acc){
+function withdrawFromPools(amount: number,abp: number,acc: number){
   const fromAcc=Math.min(amount,acc);const remaining=amount-fromAcc;
   const fromAbp=Math.min(remaining,abp);
   return{abp:abp-fromAbp,acc:acc-fromAcc,drawn:fromAcc+fromAbp};
 }
 
-function routeSurplus(surplus,headroom,abp,acc){
+function routeSurplus(surplus: number,headroom: number,abp: number,acc: number){
   const toABP=Math.min(surplus,headroom);const toPoolC=surplus-toABP;
   return{toABP,toPoolC,headroomAfter:Math.max(0,headroom-toABP)};
 }
 
-function fundOneOff(requested,abp,acc,poolC,poolCPolicy,poolCReserve){
+function fundOneOff(requested: number,abp: number,acc: number,poolC: number,poolCPolicy: PoolPolicy,poolCReserve: number|null){
   if(requested===0)return {abp,acc,poolC,oneOffRequested:0,oneOffDrawn:0,oneOffPoolCDrawn:0,oneOffFunded:0,oneOffShortfall:0};
   const withdrawal=withdrawFromPools(requested,abp,acc);
   const poolCDrawn=Math.min(Math.max(0,requested-withdrawal.drawn),RETIREMENT_ENGINE.poolCWithdrawalCapacity(poolC,poolCPolicy,poolCReserve));
@@ -42,7 +42,7 @@ function fundOneOff(requested,abp,acc,poolC,poolCPolicy,poolCReserve){
   };
 }
 
-function fundHealthEvent(requested,abp,acc,poolC,poolCPolicy,poolCReserve){
+function fundHealthEvent(requested: number,abp: number,acc: number,poolC: number,poolCPolicy: PoolPolicy,poolCReserve: number|null){
   const payment=fundOneOff(requested,abp,acc,poolC,poolCPolicy,poolCReserve);
   return {
     abp:payment.abp,acc:payment.acc,poolC:payment.poolC,
@@ -53,16 +53,16 @@ function fundHealthEvent(requested,abp,acc,poolC,poolCPolicy,poolCReserve){
 }
 
 /* ========== SIMULATION ENGINE ========== */
-function annualTotalBudget(target,growth,yearIndex){return Math.max(0,Number(target))*Math.pow(1+growth,yearIndex);}
+function annualTotalBudget(target: number,growth: number,yearIndex: number){return Math.max(0,Number(target))*Math.pow(1+growth,yearIndex);}
 function firstYearPlannedSpend(profile=getProfile()){
-  return runModel({profile,endAge:profile.retireAge+1}).rows[1].desiredTotal;
+  return runModel({profile,endAge:profile.retireAge+1}).rows[1].desiredTotal!;
 }
-function scheduledTotalBudget(flatTarget,band,mode,growth,yearIndex){
+function scheduledTotalBudget(flatTarget: number|null,band: Band|undefined,mode: SpendMode,growth: number,yearIndex: number){
   const target=flatTarget??(mode==="fixed"&&band?.unit==="totalDollar"?band.amount:null);
   return target===null?null:annualTotalBudget(target,growth,yearIndex);
 }
 
-function runModel(opts){
+function runModel(opts: ModelOptions){
   const p=opts.profile||getProfile();
   const tbcAlloc=calcTBCAllocation(p.grossPension,p.lumpSum,p.hostplus,p.tbc);
   const startAge=opts.startAge??p.retireAge;
@@ -79,7 +79,7 @@ function runModel(opts){
   const poolCReserve=validEssentialSpending(opts.poolCReserve===undefined?STATE.poolCReserve:opts.poolCReserve);
   const oneOffPoolCPolicy=poolCPolicy==="above-reserve"&&!(opts.useReserveForOneOffs??STATE.useReserveForOneOffs)?"preserve":poolCPolicy;
   const activeReserve=poolCPolicy==="above-reserve"?poolCReserve:null;
-  const reserveStatus=balance=>({
+  const reserveStatus: (balance:number)=>Pick<LedgerRow,"poolCReserve"|"poolCReserveGap">=balance=>({
     poolCReserve:activeReserve,
     poolCReserveGap:activeReserve===null?0:Math.max(0,activeReserve-balance),
   });
@@ -94,7 +94,7 @@ function runModel(opts){
   let acc=opts.startAcc??(p.poolB_day1??tbcAlloc.poolB);
   let poolC=opts.startPoolC??(p.poolC_day1??0);
   let headroom=opts.startHeadroom??initialHeadroom(p,tbcAlloc);
-  const rows=[];
+  const rows: LedgerRow[]=[];
   const openingPools={poolA:abp,poolB:acc,poolC};
   const launch=fundOneOff(oneOff>0&&oneOffAge===startAge?oneOff/oneOffSpread:0,abp,acc,poolC,oneOffPoolCPolicy,poolCReserve);
   ({abp,acc,poolC}=launch);
@@ -166,7 +166,7 @@ function runModel(opts){
   return{rows,tbcAlloc};
 }
 
-function adaptivePolicyDecision({openingCapital,desiredTotal,essentialTotal,p,multipliers}){
+function adaptivePolicyDecision({openingCapital,desiredTotal,essentialTotal,p,multipliers}: PolicyDecisionInputs){
   if(essentialTotal>desiredTotal)throw Error("Essential spending exceeds desired total spending.");
   const index=guardrailIndex(openingCapital,p);
   const allowed=multipliers||[.70,.90,1,1.20,1.35];

@@ -1,26 +1,26 @@
 /* ========== MONTE CARLO ========== */
-function seededRandom(seed){let state=(seed>>>0)||0x6d2b79f5;return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};}
+function seededRandom(seed: number){let state=(seed>>>0)||0x6d2b79f5;return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};}
 function gauss(random=Math.random){let u=0,v=0;while(!u)u=random();while(!v)v=random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 
-function spendingYears(rows){
+function spendingYears(rows: LedgerRow[]){
   return rows.map(row=>({age:row.age,capital:row.total,planned:row.targetSpend,funded:row.fundedTotalSpend}));
 }
-function openingPayment(launch){
+function openingPayment(launch: LedgerRow){
   const {oneOffRequested=0,oneOffFunded=0,oneOffShortfall=0}=launch;
   return {oneOffRequested,oneOffFunded,oneOffShortfall,openingMiss:oneOffShortfall>=RETIREMENT_ENGINE.FUNDING_TOLERANCE};
 }
-function checkPlanFunding(rows,age=STATE.targetAge,profile=getProfile(),essentials=STATE.essentialSpending){
+function checkPlanFunding(rows: LedgerRow[],age=STATE.targetAge,profile=getProfile(),essentials=STATE.essentialSpending){
   return {...RETIREMENT_ENGINE.assessSpending(spendingYears(rows),age,profile.floor*1000,essentials),...openingPayment(rows[0])};
 }
 
 // Ordered observations. Average the central pair for an even sample median.
 // Preserve the existing lower rank for nonmedian percentiles.
-function modelPercentile(sorted,q){
+function modelPercentile(sorted: number[],q: number){
   if(!sorted.length)return null;
   if(q===.5)return (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;
   return sorted[Math.floor((sorted.length-1)*q)];
 }
-function runMC(opts){
+function runMC(opts: ProjectionOptions){
   const p=opts.profile||getProfile();
   const N=opts.runs??STATE.runs;
   const startAge=p.retireAge;const endAge=opts.endAge??95;
@@ -41,7 +41,7 @@ function runMC(opts){
     for(let y=0;y<years;y++)samples[y][r]=sim.rows[y].total;
     if(funding)RETIREMENT_ENGINE.countFundingPath(funding,spendingYears(sim.rows),p.floor*1000,STATE.essentialSpending);
   }
-  const pcts=[10,25,50,75,90];const result=pcts.map(()=>[]);
+  const pcts=[10,25,50,75,90];const result: (number|null)[][]=pcts.map(()=>[]);
   for(let y=0;y<years;y++){
     const arr=Array.from(samples[y]).sort((a,b)=>a-b);
     pcts.forEach((p,i)=>result[i].push(modelPercentile(arr,p/100)));
