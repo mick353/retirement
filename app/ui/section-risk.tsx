@@ -141,7 +141,7 @@ export function renderRisk(model: DashboardModel) {
         <div className="flow-use recycle"><span>Reinvested to Pool C</span><strong>{money(row.reinvestment)}</strong><small>Unspent draw remains invested</small></div>
         <div className="flow-use drag"><span>Pool C tax drag</span><strong>{money(row.tax)}</strong><small>0.35% modelled distribution drag</small></div>
       </div>
-      <div className="cashflow-capital-grid" aria-label={`Capital movement in ${row.year}`}>
+      <div className="cashflow-capital-grid" role="group" aria-label={`Capital movement in ${row.year}`}>
         <article><span>Opening Pool A</span><b>{money(openingPoolA)}</b><small>Hostplus pension capital before the year&apos;s draw</small></article>
         <article><span>Opening Pool C</span><b>{money(openingPoolC)}</b><small>External ETF reserve before growth and drag</small></article>
         <article><span>Net investment growth</span><b>{money(row.investmentGrowth)}</b><small>{pct(returns?.[rowIndex - 1] ?? realReturn, 1)} real return less Pool C drag</small></article>

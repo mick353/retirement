@@ -362,6 +362,13 @@ async function exerciseV23EdgeCases(page, base) {
   await visit("scencomp");
   // Prior journey left age bands in V23. Review the different incoming flat budget first.
   await page.locator("#v23-handoff-review").waitFor();
+  for (const id of ["v23-handoff-dialog", "v23-handoff-review"]) {
+    const dialog = page.locator("#" + id);
+    const heading = await dialog.getAttribute("aria-labelledby");
+    assert.equal(await page.locator("#" + heading).count(), 1);
+    assert.equal(await dialog.locator("#" + heading).count(), 1);
+  }
+  await page.getByRole("dialog", { name: /^(Choose which settings to use|Preview this example in V23)$/ }).waitFor();
   await Promise.all([page.waitForURL(u=>!u.searchParams.has("shared")),page.locator("#v23-apply-aligned").click()]);
   const restore = page.getByRole("button", { name: "Restore imported plan" });
   if (await restore.isVisible()) await restore.click();
