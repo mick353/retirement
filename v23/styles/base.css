@@ -208,6 +208,9 @@ nav.side a.spending-control-link.active{color:var(--text);border-color:var(--acc
 main{display:flex;flex-direction:column;gap:16px;min-width:0}
 section.page{display:none;flex-direction:column;gap:14px}
 section.page.active{display:flex}
+#pr_results{display:contents}
+/* Do not transition inherited visibility while swapping pending/finished results, even in reduced-motion mode. */
+#pr_results,#pr_results *{transition-property:none}
 body.print-pack section.page{display:none}
 body.print-pack section.page.print-pack-include{display:flex}
 

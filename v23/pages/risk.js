@@ -231,24 +231,72 @@ function renderStress(){
 }
 
 /* ========== PROBABILITY ========== */
-function renderProbability(){
-  const p=getProfile();const tc=getThemeColors();const ta=STATE.targetAge;const idx=tIdx();
-  const mc=runMC({profile:p,runs:STATE.runs,mean:STATE.likely,sd:STATE.vol});
+// This view needs raw balances, never sorted annual percentiles. Retain the
+// likely-return sample and only one sensitivity sample at a time.
+function* probabilityResults(){
+  const p=getProfile();
+  const mc=yield* samplePaths({profile:p});
+  const returnRates=[];const byReturn=[];
+  for(let r=0.03;r<=0.09+1e-9;r+=0.01){
+    returnRates.push(r);
+    const {samplesAtTarget:s}=yield* samplePaths({profile:p,mean:r});
+    byReturn.push({
+      floor:s.filter(v=>v>=p.floor*1000).length/s.length*100,
+      target:s.filter(v=>v>=p.target*1000).length/s.length*100,
+      strong:s.filter(v=>v>=p.strong*1000).length/s.length*100
+    });
+  }
+  return {p,mc,returnRates,byReturn};
+}
+
+// Only one continuation can be queued. A changed plan or navigation drops it
+// before any further paths are sampled. Print snapshots must finish inline.
+let probabilityTimer=null;
+function cancelProbability(){
+  if(probabilityTimer!==null)clearTimeout(probabilityTimer);
+  probabilityTimer=null;
+}
+function renderProbability(immediate=false){
+  cancelProbability();
+  const status=document.getElementById("pr_status");
+  const results=document.getElementById("pr_results");
+  results.style.visibility="hidden";
+  document.getElementById("pr_tbl").replaceChildren();
+  status.hidden=false;
+  status.textContent="Calculating simulation results…";
+  const job=probabilityResults();
+  function advance(){
+    // Queue first so the browser timer delay overlaps this slice of work.
+    if(!immediate)probabilityTimer=setTimeout(advance,0);
+    try{
+      const deadline=immediate?Infinity:performance.now()+10;
+      do{
+        const step=job.next();
+        if(step.done){
+          cancelProbability();
+          displayProbability(step.value);
+          results.style.visibility="";
+          status.hidden=true;
+          status.textContent="";
+          return;
+        }
+      }while(immediate||performance.now()<deadline);
+    }catch(error){
+      cancelProbability();
+      status.textContent="Simulation failed. Check your settings and retry.";
+      throw error;
+    }
+  }
+  if(immediate)advance();
+  else probabilityTimer=setTimeout(advance,0);
+}
+function displayProbability({p,mc,returnRates,byReturn}){
+  const tc=getThemeColors();const ta=STATE.targetAge;
   const samples=mc.samplesAtTarget;
   const outcomes=[v=>v>0,v=>v>=p.floor*1000,v=>v>=p.target*1000,v=>v>=p.strong*1000,v=>v>=2_000_000];
   const frequency=(balances,meets)=>balances.filter(meets).length/balances.length*100;
   const pcts=outcomes.map(meets=>Math.round(frequency(samples,meets)));
   const labels=["Any capital","≥ floor","≥ target","≥ strong","≥ "+fmt$(2_000_000)];
-  const returnRates=[];for(let r=0.03;r<=0.09+1e-9;r+=0.01)returnRates.push(r);
-  const byReturn=returnRates.map(r=>{
-    const run=runMC({profile:p,runs:STATE.runs,mean:r,sd:STATE.vol,gapBands:STATE.gapBands});
-    const s=run.samplesAtTarget;
-    return {
-      floor:s.filter(v=>v>=p.floor*1000).length/s.length*100,
-      target:s.filter(v=>v>=p.target*1000).length/s.length*100,
-      strong:s.filter(v=>v>=p.strong*1000).length/s.length*100
-    };
-  });
   makeChart("pr_byreturn",{type:"line",data:{labels:returnRates.map(r=>(r*100).toFixed(0)+"%"),datasets:[
     {label:"Sample ≥ floor",data:byReturn.map(r=>r.floor),borderColor:tc.good,tension:.2,pointRadius:3},
     {label:"Sample ≥ target",data:byReturn.map(r=>r.target),borderColor:tc.acc3,tension:.2,pointRadius:3},

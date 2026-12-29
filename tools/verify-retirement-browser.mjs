@@ -947,6 +947,13 @@ async function exerciseDecisionWorkbench(page, base) {
   assert.equal(portable.state.laterCheckAge, 85);
 
   await open(page, new URL(`?section=scenario&tool=lab&${shared}`, base));
+  const spendSlider = page.getByRole("slider", { name: "Flat net annual spend", exact: true });
+  await spendSlider.waitFor();
+  assert.equal(await spendSlider.getAttribute("aria-valuetext"), "$160,000");
+  await spendSlider.press("ArrowRight");
+  assert.equal(await spendSlider.getAttribute("aria-valuetext"), "$161,000");
+  await spendSlider.press("ArrowLeft");
+  assert.equal(await spendSlider.getAttribute("aria-valuetext"), "$160,000");
   const calendar = page.locator(".dated-payment");
   await calendar.locator(":scope > summary").click();
   assert.match(await calendar.innerText(), /21 Dec 2033 to 30 June? 2034.*192 of 365.*\$84,164.*\$9,290/s);
